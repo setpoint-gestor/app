@@ -1869,5 +1869,26 @@
     "jogadores": "Adriano, ALEX DE SOUZA",
     "jogadores_completo": "ADRIANO FEITOSA",
     "slotsExcluidos": []
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-11-29T12:11:36.587Z",
+    "dataLocal": "29/11/2026, 09:11:36",
+    "autor": "ALEX DE SOUZA",
+    "acao": "RECUSA_CONVITE_PARCIAL",
+    "motivo": "Convite recusado por Alex. O atleta foi removido e a reserva foi MANTIDA para os demais jogadores.",
+    "clube": "ECO21",
+    "quadra": "Quadra 1 - Coberta",
+    "horario": "14:00 - 15:00",
+    "duracao": "1 Hora",
+    "data": "30-11-2026",
+    "statusNoMomentoDaExclusao": "confirmada",
+    "organizadorDaReserva": "ADRIANO FEITOSA",
+    "confirmacoes": {
+      "Adriano": true
+    },
+    "jogadores": "Adriano",
+    "jogadores_completo": "ADRIANO FEITOSA",
+    "slotsExcluidos": []
   }
 ]
