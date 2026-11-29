@@ -1350,5 +1350,503 @@
     "acao": "EXCLUSÃO_AGENDAMENTO",
     "motivo": "Teste B",
     "timestamp": "2026-11-28T17:48:20.497Z"
+  },
+  {
+    "origem": "sistema",
+    "timestamp": "2026-11-29T10:02:15.159Z",
+    "dataLocal": "29/11/2026, 07:02:15",
+    "autor": "Rotina Automática de Sistema",
+    "acao": "EXCLUSÃO_HISTÓRICO",
+    "motivo": "Limpeza automática por decurso do prazo de exibição (3d)",
+    "clube": "ECO21",
+    "quadra": "Quadra 2 - Aberta",
+    "horario": "10:00 - 11:00",
+    "duracao": "1 Hora",
+    "data": "25-11-2026",
+    "statusNoMomentoDaExclusao": "confirmada",
+    "organizadorDaReserva": "Rildo",
+    "confirmacoes": {
+      "Rildo": true
+    },
+    "jogadores": "Aula",
+    "jogadores_completo": "Aula",
+    "slotsExcluidos": [
+      {
+        "quadra": "Quadra - 2",
+        "dia": 3,
+        "hora": 10
+      }
+    ]
+  },
+  {
+    "origem": "sistema",
+    "timestamp": "2026-11-29T10:02:15.159Z",
+    "dataLocal": "29/11/2026, 07:02:15",
+    "autor": "Rotina Automática de Sistema",
+    "acao": "EXCLUSÃO_HISTÓRICO",
+    "motivo": "Limpeza automática por decurso do prazo de exibição (3d)",
+    "clube": "ECO21",
+    "quadra": "Quadra 2 - Aberta",
+    "horario": "11:00 - 12:00",
+    "duracao": "1 Hora",
+    "data": "25-11-2026",
+    "statusNoMomentoDaExclusao": "confirmada",
+    "organizadorDaReserva": "Rildo",
+    "confirmacoes": {
+      "Rildo": true
+    },
+    "jogadores": "Aula",
+    "jogadores_completo": "Aula",
+    "slotsExcluidos": [
+      {
+        "quadra": "Quadra - 2",
+        "dia": 3,
+        "hora": 11
+      }
+    ]
+  },
+  {
+    "origem": "sistema",
+    "timestamp": "2026-11-29T10:02:15.160Z",
+    "dataLocal": "29/11/2026, 07:02:15",
+    "autor": "Rotina Automática de Sistema",
+    "acao": "EXCLUSÃO_HISTÓRICO",
+    "motivo": "Limpeza automática por decurso do prazo de exibição (3d)",
+    "clube": "ECO21",
+    "quadra": "Quadra 2 - Aberta",
+    "horario": "06:00 - 07:00",
+    "duracao": "1 Hora",
+    "data": "25-11-2026",
+    "statusNoMomentoDaExclusao": "confirmada",
+    "organizadorDaReserva": "Erick",
+    "confirmacoes": {
+      "Erick": true
+    },
+    "jogadores": "💦 Manutenção",
+    "jogadores_completo": "💦 Manutenção",
+    "slotsExcluidos": [
+      {
+        "quadra": "Quadra - 2",
+        "dia": 3,
+        "hora": 6
+      }
+    ]
+  },
+  {
+    "origem": "sistema",
+    "timestamp": "2026-11-29T10:02:15.160Z",
+    "dataLocal": "29/11/2026, 07:02:15",
+    "autor": "Rotina Automática de Sistema",
+    "acao": "EXCLUSÃO_HISTÓRICO",
+    "motivo": "Limpeza automática por decurso do prazo de exibição (3d)",
+    "clube": "ECO21",
+    "quadra": "Quadra 2 - Aberta",
+    "horario": "07:00 - 08:00",
+    "duracao": "1 Hora",
+    "data": "25-11-2026",
+    "statusNoMomentoDaExclusao": "confirmada",
+    "organizadorDaReserva": "Erick",
+    "confirmacoes": {
+      "Erick": true
+    },
+    "jogadores": "💦 Manutenção",
+    "jogadores_completo": "💦 Manutenção",
+    "slotsExcluidos": [
+      {
+        "quadra": "Quadra - 2",
+        "dia": 3,
+        "hora": 7
+      }
+    ]
+  },
+  {
+    "origem": "sistema",
+    "timestamp": "2026-11-29T10:02:15.160Z",
+    "dataLocal": "29/11/2026, 07:02:15",
+    "autor": "Rotina Automática de Sistema",
+    "acao": "EXCLUSÃO_HISTÓRICO",
+    "motivo": "Limpeza automática por decurso do prazo de exibição (3d)",
+    "clube": "ECO21",
+    "quadra": "Quadra 2 - Aberta",
+    "horario": "08:00 - 09:00",
+    "duracao": "1 Hora",
+    "data": "25-11-2026",
+    "statusNoMomentoDaExclusao": "confirmada",
+    "organizadorDaReserva": "Erick",
+    "confirmacoes": {
+      "Erick": true
+    },
+    "jogadores": "💦 Manutenção",
+    "jogadores_completo": "💦 Manutenção",
+    "slotsExcluidos": [
+      {
+        "quadra": "Quadra - 2",
+        "dia": 3,
+        "hora": 8
+      }
+    ]
+  },
+  {
+    "origem": "sistema",
+    "timestamp": "2026-11-29T10:02:15.160Z",
+    "dataLocal": "29/11/2026, 07:02:15",
+    "autor": "Rotina Automática de Sistema",
+    "acao": "EXCLUSÃO_HISTÓRICO",
+    "motivo": "Limpeza automática por decurso do prazo de exibição (3d)",
+    "clube": "ECO21",
+    "quadra": "Quadra 2 - Aberta",
+    "horario": "09:00 - 10:00",
+    "duracao": "1 Hora",
+    "data": "25-11-2026",
+    "statusNoMomentoDaExclusao": "confirmada",
+    "organizadorDaReserva": "Rildo",
+    "confirmacoes": {
+      "Rildo": true
+    },
+    "jogadores": "Aula",
+    "jogadores_completo": "Aula",
+    "slotsExcluidos": [
+      {
+        "quadra": "Quadra - 2",
+        "dia": 3,
+        "hora": 9
+      }
+    ]
+  },
+  {
+    "origem": "sistema",
+    "timestamp": "2026-11-29T10:02:15.160Z",
+    "dataLocal": "29/11/2026, 07:02:15",
+    "autor": "Rotina Automática de Sistema",
+    "acao": "EXCLUSÃO_HISTÓRICO",
+    "motivo": "Limpeza automática por decurso do prazo de exibição (3d)",
+    "clube": "ECO21",
+    "quadra": "Quadra 4 - Roger Federer",
+    "horario": "16:00 - 17:00",
+    "duracao": "1 Hora",
+    "data": "25-11-2026",
+    "statusNoMomentoDaExclusao": "confirmada",
+    "organizadorDaReserva": "Administração (Gestor)",
+    "confirmacoes": {
+      "Fils": true,
+      "Shelton": true
+    },
+    "jogadores": "Shelton, Fils",
+    "jogadores_completo": "BEN SHELTON, ARTHUR FILS",
+    "slotsExcluidos": [
+      {
+        "quadra": "Quadra - 4",
+        "dia": 3,
+        "hora": 16
+      }
+    ]
+  },
+  {
+    "origem": "sistema",
+    "timestamp": "2026-11-29T10:02:15.160Z",
+    "dataLocal": "29/11/2026, 07:02:15",
+    "autor": "Rotina Automática de Sistema",
+    "acao": "EXCLUSÃO_HISTÓRICO",
+    "motivo": "Limpeza automática por decurso do prazo de exibição (3d)",
+    "clube": "ECO21",
+    "quadra": "Quadra 4 - Roger Federer",
+    "horario": "17:00 - 18:00",
+    "duracao": "1 Hora",
+    "data": "25-11-2026",
+    "statusNoMomentoDaExclusao": "confirmada",
+    "organizadorDaReserva": "Administração (Gestor)",
+    "confirmacoes": {
+      "Cobolli": true,
+      "Medvedev": true
+    },
+    "jogadores": "Medvedev, Cobolli",
+    "jogadores_completo": "DANIIL MEDVEDEV, FLAVIO COBOLLI",
+    "slotsExcluidos": [
+      {
+        "quadra": "Quadra - 4",
+        "dia": 3,
+        "hora": 17
+      }
+    ]
+  },
+  {
+    "origem": "sistema",
+    "timestamp": "2026-11-29T10:02:15.160Z",
+    "dataLocal": "29/11/2026, 07:02:15",
+    "autor": "Rotina Automática de Sistema",
+    "acao": "EXCLUSÃO_HISTÓRICO",
+    "motivo": "Limpeza automática por decurso do prazo de exibição (3d)",
+    "clube": "ECO21",
+    "quadra": "Quadra 4 - Roger Federer",
+    "horario": "18:00 - 19:00",
+    "duracao": "1 Hora",
+    "data": "25-11-2026",
+    "statusNoMomentoDaExclusao": "confirmada",
+    "organizadorDaReserva": "Administração (Gestor)",
+    "confirmacoes": {
+      "Cobolli": true,
+      "Tiafoe": true
+    },
+    "jogadores": "Cobolli, Tiafoe",
+    "jogadores_completo": "FLAVIO COBOLLI, FRANCES TIAFOE",
+    "slotsExcluidos": [
+      {
+        "quadra": "Quadra - 4",
+        "dia": 3,
+        "hora": 18
+      }
+    ]
+  },
+  {
+    "origem": "sistema",
+    "timestamp": "2026-11-29T10:02:15.160Z",
+    "dataLocal": "29/11/2026, 07:02:15",
+    "autor": "Rotina Automática de Sistema",
+    "acao": "EXCLUSÃO_HISTÓRICO",
+    "motivo": "Limpeza automática por decurso do prazo de exibição (3d)",
+    "clube": "ECO21",
+    "quadra": "Quadra 4 - Roger Federer",
+    "horario": "19:00 - 20:00",
+    "duracao": "1 Hora",
+    "data": "25-11-2026",
+    "statusNoMomentoDaExclusao": "confirmada",
+    "organizadorDaReserva": "Administração (Gestor)",
+    "confirmacoes": {
+      "Medvedev": true,
+      "Tiafoe": true
+    },
+    "jogadores": "Medvedev, Tiafoe",
+    "jogadores_completo": "DANIIL MEDVEDEV, FRANCES TIAFOE",
+    "slotsExcluidos": [
+      {
+        "quadra": "Quadra - 4",
+        "dia": 3,
+        "hora": 19
+      }
+    ]
+  },
+  {
+    "origem": "sistema",
+    "timestamp": "2026-11-29T10:02:15.160Z",
+    "dataLocal": "29/11/2026, 07:02:15",
+    "autor": "Rotina Automática de Sistema",
+    "acao": "EXCLUSÃO_HISTÓRICO",
+    "motivo": "Limpeza automática por decurso do prazo de exibição (3d)",
+    "clube": "ECO21",
+    "quadra": "Quadra 5 - Rafael Nadal",
+    "horario": "16:00 - 17:00",
+    "duracao": "1 Hora",
+    "data": "25-11-2026",
+    "statusNoMomentoDaExclusao": "confirmada",
+    "organizadorDaReserva": "Administração (Gestor)",
+    "confirmacoes": {
+      "Jodar": true,
+      "Zverev": true
+    },
+    "jogadores": "Zverev, Jodar",
+    "jogadores_completo": "ALEXANDER ZVEREV, RAFAEL JODAR",
+    "slotsExcluidos": [
+      {
+        "quadra": "Quadra - 5",
+        "dia": 3,
+        "hora": 16
+      }
+    ]
+  },
+  {
+    "origem": "sistema",
+    "timestamp": "2026-11-29T10:02:15.160Z",
+    "dataLocal": "29/11/2026, 07:02:15",
+    "autor": "Rotina Automática de Sistema",
+    "acao": "EXCLUSÃO_HISTÓRICO",
+    "motivo": "Limpeza automática por decurso do prazo de exibição (3d)",
+    "clube": "ECO21",
+    "quadra": "Quadra 5 - Rafael Nadal",
+    "horario": "17:00 - 18:00",
+    "duracao": "1 Hora",
+    "data": "25-11-2026",
+    "statusNoMomentoDaExclusao": "confirmada",
+    "organizadorDaReserva": "Administração (Gestor)",
+    "confirmacoes": {
+      "Alcaraz": true,
+      "Tiafoe": true
+    },
+    "jogadores": "Alcaraz, Tiafoe",
+    "jogadores_completo": "CARLOS ALCARAZ, FRANCES TIAFOE",
+    "slotsExcluidos": [
+      {
+        "quadra": "Quadra - 5",
+        "dia": 3,
+        "hora": 17
+      }
+    ]
+  },
+  {
+    "origem": "sistema",
+    "timestamp": "2026-11-29T10:02:15.160Z",
+    "dataLocal": "29/11/2026, 07:02:15",
+    "autor": "Rotina Automática de Sistema",
+    "acao": "EXCLUSÃO_HISTÓRICO",
+    "motivo": "Limpeza automática por decurso do prazo de exibição (3d)",
+    "clube": "ECO21",
+    "quadra": "Quadra 5 - Rafael Nadal",
+    "horario": "18:00 - 19:00",
+    "duracao": "1 Hora",
+    "data": "25-11-2026",
+    "statusNoMomentoDaExclusao": "confirmada",
+    "organizadorDaReserva": "Administração (Gestor)",
+    "confirmacoes": {
+      "Alcaraz": true,
+      "Medvedev": true
+    },
+    "jogadores": "Alcaraz, Medvedev",
+    "jogadores_completo": "CARLOS ALCARAZ, DANIIL MEDVEDEV",
+    "slotsExcluidos": [
+      {
+        "quadra": "Quadra - 5",
+        "dia": 3,
+        "hora": 18
+      }
+    ]
+  },
+  {
+    "origem": "sistema",
+    "timestamp": "2026-11-29T10:02:15.160Z",
+    "dataLocal": "29/11/2026, 07:02:15",
+    "autor": "Rotina Automática de Sistema",
+    "acao": "EXCLUSÃO_HISTÓRICO",
+    "motivo": "Limpeza automática por decurso do prazo de exibição (3d)",
+    "clube": "ECO21",
+    "quadra": "Quadra 5 - Rafael Nadal",
+    "horario": "19:00 - 20:00",
+    "duracao": "1 Hora",
+    "data": "25-11-2026",
+    "statusNoMomentoDaExclusao": "confirmada",
+    "organizadorDaReserva": "Administração (Gestor)",
+    "confirmacoes": {
+      "Alcaraz": true,
+      "Cobolli": true
+    },
+    "jogadores": "Alcaraz, Cobolli",
+    "jogadores_completo": "CARLOS ALCARAZ, FLAVIO COBOLLI",
+    "slotsExcluidos": [
+      {
+        "quadra": "Quadra - 5",
+        "dia": 3,
+        "hora": 19
+      }
+    ]
+  },
+  {
+    "origem": "sistema",
+    "timestamp": "2026-11-29T10:02:15.160Z",
+    "dataLocal": "29/11/2026, 07:02:15",
+    "autor": "Rotina Automática de Sistema",
+    "acao": "EXCLUSÃO_HISTÓRICO",
+    "motivo": "Limpeza automática por decurso do prazo de exibição (3d)",
+    "clube": "ECO21",
+    "quadra": "Quadra 6 - Nokak Djokovic",
+    "horario": "17:00 - 18:00",
+    "duracao": "1 Hora",
+    "data": "25-11-2026",
+    "statusNoMomentoDaExclusao": "confirmada",
+    "organizadorDaReserva": "Administração (Gestor)",
+    "confirmacoes": {
+      "Shelton": true,
+      "Zverev": true
+    },
+    "jogadores": "Zverev, Shelton",
+    "jogadores_completo": "ALEXANDER ZVEREV, BEN SHELTON",
+    "slotsExcluidos": [
+      {
+        "quadra": "Quadra - 6",
+        "dia": 3,
+        "hora": 17
+      }
+    ]
+  },
+  {
+    "origem": "sistema",
+    "timestamp": "2026-11-29T10:02:15.160Z",
+    "dataLocal": "29/11/2026, 07:02:15",
+    "autor": "Rotina Automática de Sistema",
+    "acao": "EXCLUSÃO_HISTÓRICO",
+    "motivo": "Limpeza automática por decurso do prazo de exibição (3d)",
+    "clube": "ECO21",
+    "quadra": "Quadra 6 - Nokak Djokovic",
+    "horario": "18:00 - 19:00",
+    "duracao": "1 Hora",
+    "data": "25-11-2026",
+    "statusNoMomentoDaExclusao": "confirmada",
+    "organizadorDaReserva": "Administração (Gestor)",
+    "confirmacoes": {
+      "Fils": true,
+      "Zverev": true
+    },
+    "jogadores": "Zverev, Fils",
+    "jogadores_completo": "ALEXANDER ZVEREV, ARTHUR FILS",
+    "slotsExcluidos": [
+      {
+        "quadra": "Quadra - 6",
+        "dia": 3,
+        "hora": 18
+      }
+    ]
+  },
+  {
+    "origem": "sistema",
+    "timestamp": "2026-11-29T10:02:15.160Z",
+    "dataLocal": "29/11/2026, 07:02:15",
+    "autor": "Rotina Automática de Sistema",
+    "acao": "EXCLUSÃO_HISTÓRICO",
+    "motivo": "Limpeza automática por decurso do prazo de exibição (3d)",
+    "clube": "ECO21",
+    "quadra": "Quadra 7 - kids",
+    "horario": "17:00 - 18:00",
+    "duracao": "1 Hora",
+    "data": "25-11-2026",
+    "statusNoMomentoDaExclusao": "confirmada",
+    "organizadorDaReserva": "Administração (Gestor)",
+    "confirmacoes": {
+      "Fils": true,
+      "Jodar": true
+    },
+    "jogadores": "Fils, Jodar",
+    "jogadores_completo": "ARTHUR FILS, RAFAEL JODAR",
+    "slotsExcluidos": [
+      {
+        "quadra": "Quadra - 7",
+        "dia": 3,
+        "hora": 17
+      }
+    ]
+  },
+  {
+    "origem": "sistema",
+    "timestamp": "2026-11-29T10:02:15.160Z",
+    "dataLocal": "29/11/2026, 07:02:15",
+    "autor": "Rotina Automática de Sistema",
+    "acao": "EXCLUSÃO_HISTÓRICO",
+    "motivo": "Limpeza automática por decurso do prazo de exibição (3d)",
+    "clube": "ECO21",
+    "quadra": "Quadra 7 - kids",
+    "horario": "18:00 - 19:00",
+    "duracao": "1 Hora",
+    "data": "25-11-2026",
+    "statusNoMomentoDaExclusao": "confirmada",
+    "organizadorDaReserva": "Administração (Gestor)",
+    "confirmacoes": {
+      "Jodar": true,
+      "Shelton": true
+    },
+    "jogadores": "Shelton, Jodar",
+    "jogadores_completo": "BEN SHELTON, RAFAEL JODAR",
+    "slotsExcluidos": [
+      {
+        "quadra": "Quadra - 7",
+        "dia": 3,
+        "hora": 18
+      }
+    ]
   }
 ]
