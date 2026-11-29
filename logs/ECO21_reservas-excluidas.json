@@ -2106,5 +2106,33 @@
     ],
     "statusNoMomentoDaExclusao": "pendente",
     "timestamp": "2026-11-29T21:38:39.068Z"
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-11-29T21:39:00.711Z",
+    "dataLocal": "29/11/2026, 18:39:00",
+    "autor": "ADRIANO GOMES FEITOSA",
+    "acao": "EDICAO_AGENDAMENTO",
+    "motivo": "Reserva editada. Atletas alterados com sucesso.",
+    "clube": "ECO21",
+    "quadra": "Quadra 1 - Coberta",
+    "horario": "15:00 - 16:00",
+    "duracao": "1 Hora",
+    "data": "30-11-2026",
+    "statusNoMomentoDaExclusao": "confirmada",
+    "organizadorDaReserva": "ADRIANO GOMES FEITOSA",
+    "confirmacoes": {
+      "Adriano Feitosa": true,
+      "Alex": true
+    },
+    "jogadores": "Adriano Feitosa, Alex",
+    "jogadores_completo": "ADRIANO GOMES FEITOSA, ALEX DE SOUZA",
+    "slotsExcluidos": [
+      {
+        "quadra": "Quadra - 1",
+        "dia": 1,
+        "hora": 15
+      }
+    ]
   }
 ]
