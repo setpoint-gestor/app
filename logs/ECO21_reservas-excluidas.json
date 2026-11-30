@@ -2289,5 +2289,116 @@
     "jogadores": "Adriano Feitosa",
     "jogadores_completo": "ADRIANO GOMES FEITOSA",
     "slotsExcluidos": []
+  },
+  {
+    "origem": "sistema",
+    "timestamp": "2026-11-30T10:40:19.991Z",
+    "dataLocal": "30/11/2026, 07:40:19",
+    "autor": "Rotina Automática de Sistema",
+    "acao": "EXCLUSÃO_HISTÓRICO",
+    "motivo": "Limpeza automática por decurso do prazo de exibição (3d)",
+    "clube": "ECO21",
+    "quadra": "Quadra 2 - Aberta",
+    "horario": "16:00 - 17:00",
+    "duracao": "1 Hora",
+    "data": "26-11-2026",
+    "statusNoMomentoDaExclusao": "confirmada",
+    "organizadorDaReserva": "Administração (Gestor)",
+    "confirmacoes": {
+      "Aline Mazzant": true
+    },
+    "jogadores": "Aline Mazzant",
+    "jogadores_completo": "ALINE SILVA MAZZANT",
+    "slotsExcluidos": [
+      {
+        "quadra": "Quadra - 2",
+        "dia": 4,
+        "hora": 16
+      }
+    ]
+  },
+  {
+    "origem": "sistema",
+    "timestamp": "2026-11-30T10:40:19.992Z",
+    "dataLocal": "30/11/2026, 07:40:19",
+    "autor": "Rotina Automática de Sistema",
+    "acao": "EXCLUSÃO_HISTÓRICO",
+    "motivo": "Limpeza automática por decurso do prazo de exibição (3d)",
+    "clube": "ECO21",
+    "quadra": "Quadra 4 - Roger Federer",
+    "horario": "17:00 - 18:00",
+    "duracao": "1 Hora",
+    "data": "26-11-2026",
+    "statusNoMomentoDaExclusao": "confirmada",
+    "organizadorDaReserva": "Administração (Gestor)",
+    "confirmacoes": {
+      "Medvedev": true,
+      "Zverev": true
+    },
+    "jogadores": "Zverev, Medvedev",
+    "jogadores_completo": "ALEXANDER ZVEREV, DANIIL MEDVEDEV",
+    "slotsExcluidos": [
+      {
+        "quadra": "Quadra - 4",
+        "dia": 4,
+        "hora": 17
+      }
+    ]
+  },
+  {
+    "origem": "sistema",
+    "timestamp": "2026-11-30T10:40:19.992Z",
+    "dataLocal": "30/11/2026, 07:40:19",
+    "autor": "Rotina Automática de Sistema",
+    "acao": "EXCLUSÃO_HISTÓRICO",
+    "motivo": "Limpeza automática por decurso do prazo de exibição (3d)",
+    "clube": "ECO21",
+    "quadra": "Quadra 4 - Roger Federer",
+    "horario": "18:00 - 19:00",
+    "duracao": "1 Hora",
+    "data": "26-11-2026",
+    "statusNoMomentoDaExclusao": "confirmada",
+    "organizadorDaReserva": "Administração (Gestor)",
+    "confirmacoes": {
+      "Alcaraz": true,
+      "Zverev": true
+    },
+    "jogadores": "Alcaraz, Zverev",
+    "jogadores_completo": "CARLOS ALCARAZ, ALEXANDER ZVEREV",
+    "slotsExcluidos": [
+      {
+        "quadra": "Quadra - 4",
+        "dia": 4,
+        "hora": 18
+      }
+    ]
+  },
+  {
+    "origem": "sistema",
+    "timestamp": "2026-11-30T10:40:19.992Z",
+    "dataLocal": "30/11/2026, 07:40:19",
+    "autor": "Rotina Automática de Sistema",
+    "acao": "EXCLUSÃO_HISTÓRICO",
+    "motivo": "Limpeza automática por decurso do prazo de exibição (3d)",
+    "clube": "ECO21",
+    "quadra": "Quadra 5 - Rafael Nadal",
+    "horario": "17:00 - 18:00",
+    "duracao": "1 Hora",
+    "data": "26-11-2026",
+    "statusNoMomentoDaExclusao": "confirmada",
+    "organizadorDaReserva": "Administração (Gestor)",
+    "confirmacoes": {
+      "Alcaraz": true,
+      "Shelton": true
+    },
+    "jogadores": "Alcaraz, Shelton",
+    "jogadores_completo": "CARLOS ALCARAZ, BEN SHELTON",
+    "slotsExcluidos": [
+      {
+        "quadra": "Quadra - 5",
+        "dia": 4,
+        "hora": 17
+      }
+    ]
   }
 ]
