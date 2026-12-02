@@ -399,40 +399,6 @@ body.dark-mode .ico-torneios { background-color: #3a3410; color: #facc15; }
     color: #f43f5e;
 }
 
-/* RODAPÉ DUPLO EXPANDIDO GESTOR */
-.config-modal-footer.layout-duplo {
-    display: flex !important;
-    justify-content: space-between !important;
-    align-items: center !important;
-    gap: 16px !important;
-    padding: 16px 20px !important;
-}
-
-.btn-config-fechar {
-    flex: 1 !important;
-    height: 44px !important;
-    background-color: #dc3545 !important; /* Vermelho Coral */
-    color: #ffffff !important;
-    font-size: 16px !important;
-    font-weight: 700 !important;
-    border-radius: 8px !important;
-    border: none;
-    cursor: pointer;
-}
-
-.btn-config-salvar {
-    flex: 1 !important;
-    height: 44px !important;
-    background-color: #28a745 !important; /* Verde Esmeralda */
-    color: #ffffff !important;
-    font-size: 16px !important;
-    font-weight: 700 !important;
-    border-radius: 8px !important;
-    border: none;
-    cursor: pointer;
-    box-shadow: 0 4px 12px rgba(40, 167, 69, 0.15);
-}
-
 @keyframes fadeConfigIn {
     from { opacity: 0; transform: translateY(4px); }
     to { opacity: 1; transform: translateY(0); }
@@ -500,16 +466,6 @@ body.dark-mode .tabela-premium-config tr.linha-dia-fechada input[type="time"] { 
         padding: 0 2px !important;
     }
 
-    .config-modal-footer.layout-duplo {
-        padding: 12px 14px !important;
-        background-color: #ffffff;
-        border-top: 1px solid #e2e8f0;
-    }
-    
-    body.dark-mode .config-modal-footer.layout-duplo {
-        background-color: #1e1e1e;
-        border-top-color: #262626;
-    }
 }
 
 
@@ -992,39 +948,81 @@ body.dark-mode .tabela-grade-interativa .celula-torneios-atribuida {
 
 
 /* ======================================================== */
-/* 9. CABEÇALHO PREMIUM FULL-WIDTH (BARRA DE AULAS MATTE E TORNEIOS)   */ 
+/* 9. CABEÇALHOS TEMÁTICOS UNIFICADOS (PADRÃO DATAS ESPECIAIS) */ 
 /* ======================================================== */
-.modal-config-janela-fullscreen .header-painel {
-    background: linear-gradient(135deg, #e05c5c 0%, #f08080 100%); 
-    border-bottom: 2px solid #e06666; 
-    padding: 10px 24px !important; 
+.modal-config-janela-fullscreen .header-painel,
+.modal-config-janela-ampla .header-painel {
+    padding: 14px 18px !important;
+    border-bottom: none !important;
+    color: #ffffff !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
 }
 
-/* Modificador de Cor Âmbar/Dourado do Horário de Ranking */
-.modal-config-janela-fullscreen .header-painel.tema-torneios {
-    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
-    border-bottom: 2px solid #d97706 !important;
-}
-
-.modal-config-janela-fullscreen .header-painel h2 {
-    color: #ffffff !important; 
-    font-size: 19px !important; 
-    font-weight: 700 !important; 
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.15) !important; 
+.modal-config-janela-fullscreen .header-painel h2,
+.modal-config-janela-ampla .header-painel h2 {
+    color: #ffffff !important;
+    font-size: 19px !important;
+    font-weight: 700 !important;
     margin: 0 !important;
-    width: 100% !important;
-    text-align: center !important;  
+    width: auto !important;
+    text-align: left !important;
 }
 
-/* Compatibilidade da barra em Modo Escuro */
-body.dark-mode .modal-config-janela-fullscreen .header-painel {
-    background: linear-gradient(135deg, #9b4444 0%, #cd5c5c 100%); 
-    border-bottom-color: #a52a2a; 
+.modal-config-janela-fullscreen .header-painel span,
+.modal-config-janela-ampla .header-painel span {
+    color: #ffffff !important;
 }
 
-body.dark-mode .modal-config-janela-fullscreen .header-painel.tema-torneios {
+.modal-config-janela-fullscreen .header-painel .de-header-actions,
+.modal-config-janela-ampla .header-painel .de-header-actions {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+/* Tema 1: Horário Padrão (Cinza Ardósia Suave) */
+.modal-config-janela .header-painel.tema-padrao {
+    background: linear-gradient(135deg, #475569 0%, #64748b 100%) !important;
+}
+body.dark-mode .modal-config-janela .header-painel.tema-padrao {
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%) !important;
+}
+
+/* Tema 2: Grade de Aulas (Coral Suave Original) */
+.modal-config-janela .header-painel.tema-aulas {
+    background: linear-gradient(135deg, #e05c5c 0%, #f08080 100%) !important;
+}
+body.dark-mode .modal-config-janela .header-painel.tema-aulas {
+    background: linear-gradient(135deg, #9b4444 0%, #cd5c5c 100%) !important;
+}
+
+/* Tema 3: Treino Duplas (Cinza Suave — Harmônico com a célula de Duplas) */
+.modal-config-janela .header-painel.tema-duplas {
+    background: linear-gradient(135deg, #64748b 0%, #94a3b8 100%) !important;
+}
+body.dark-mode .modal-config-janela .header-painel.tema-duplas {
+    background: linear-gradient(135deg, #334155 0%, #475569 100%) !important;
+}
+
+/* Tema 4: Convidados (Coral Suave — Mesmo padrão de Aulas) */
+.modal-config-janela .header-painel.tema-convidados {
+    background: linear-gradient(135deg, #e05c5c 0%, #f08080 100%) !important;
+}
+body.dark-mode .modal-config-janela .header-painel.tema-convidados {
+    background: linear-gradient(135deg, #9b4444 0%, #cd5c5c 100%) !important;
+}
+
+/* Tema 5: Torneios / Ranking (Âmbar / Dourado — Forte à esquerda, suave à direita) */
+.modal-config-janela .header-painel.tema-torneios {
+    background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%) !important;
+}
+body.dark-mode .modal-config-janela .header-painel.tema-torneios {
     background: linear-gradient(135deg, #b45309 0%, #d97706 100%) !important;
-    border-bottom-color: #92400e !important;
 }
 
 
@@ -1114,10 +1112,10 @@ body.dark-mode .modal-config-janela-fullscreen .header-painel.tema-torneios {
         height: 100% !important;
     }
 
-    /* O BOTÃO FLUTUANTE DE LOTE NO MODO FULLSCREEN (Ancorado) */
+    /* O BOTÃO FLUTUANTE DE LOTE NO MODO FULLSCREEN (Ancorado sem rodapé) */
     .modal-config-janela-fullscreen .fab-atribuir-lote {
-        position: fixed !important; /* Trava na tela independente do scroll */
-        bottom: 15px !important; /* Flutua elegantemente logo acima do rodapé */
+        position: fixed !important;
+        bottom: 22px !important;
         left: 24px !important; 
     }
 
@@ -1281,3 +1279,605 @@ body.dark-mode #select-recebedor-convidado {
     color: #f8fafc !important;
     border-color: #444444 !important;
 }
+
+/* ======================================================== */
+/* 14. MÓDULO DATAS ESPECIAIS (OPÇÃO 1 • AUTO-SAVE)         */
+/* ======================================================== */
+
+/* Expansão da Janela para Datas Especiais (Sem Rodapé Fixo) */
+.modal-config-janela.modal-config-janela-datas-especiais {
+    width: 820px !important;
+    max-width: 96% !important;
+    height: auto !important;
+    max-height: 92vh !important;
+    border-radius: 16px !important;
+    margin: auto !important;
+}
+
+/* Impede o grid de 2 colunas do menu principal de espremer o conteúdo */
+#modal-horarios .modal-config-janela.modal-config-janela-datas-especiais .chassi-workspace {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    flex: 1 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+}
+
+/* Cabeçalho Roxo Enxuto (Título + Pílula Auto-Save + Voltar) */
+.modal-config-janela .header-painel.tema-datas-especiais {
+    background: linear-gradient(135deg, #6d28d9 0%, #8b5cf6 100%) !important;
+    border-bottom: none !important;
+    padding: 14px 18px !important;
+    color: #ffffff !important;
+}
+
+.modal-config-janela .header-painel.tema-datas-especiais h2,
+.modal-config-janela .header-painel.tema-datas-especiais span {
+    color: #ffffff !important;
+}
+
+.modal-config-janela .header-painel.tema-datas-especiais .de-header-actions {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+/* Pílula Discreta de Status do Auto-Save */
+.de-pill-autosave {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+.de-pill-autosave.salvando { background: rgba(251, 191, 36, 0.32); }
+.de-pill-autosave.salvo { background: rgba(34, 197, 94, 0.34); }
+.de-pill-autosave.alerta { background: rgba(239, 68, 68, 0.40); }
+.de-pill-autosave .material-icons { font-size: 15px; color: #ffffff !important; }
+
+.de-btn-icon-header {
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff !important;
+    border: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s;
+}
+.de-btn-icon-header:hover { background: rgba(255, 255, 255, 0.28); }
+.de-btn-icon-header .material-icons { color: #ffffff !important; font-size: 22px; }
+
+/* Corpo Principal */
+.de-body-wrap {
+    padding: 16px 0 22px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    text-align: left;
+}
+
+.de-topo-lista {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.de-topo-lista strong {
+    font-size: 14px;
+    color: #1e293b;
+}
+
+/* Botões e Inputs */
+.de-btn {
+    padding: 8px 13px;
+    border-radius: 9px;
+    border: none;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: transform 0.1s, opacity 0.15s;
+    font-family: inherit;
+}
+.de-btn:active { transform: scale(0.96); }
+.de-btn-roxo { background: #7c3aed; color: #ffffff; }
+.de-btn-outline { background: #f8fafc; color: #1e293b; border: 1px solid #e2e8f0; }
+.de-btn-danger-soft { background: #fff1f2; color: #dc2626; border: 1px solid #fecdd3; }
+
+.de-inp, .de-sel {
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #1e293b;
+    font-size: 13.5px;
+    font-family: inherit;
+    outline: none;
+    box-sizing: border-box;
+}
+.de-inp:focus, .de-sel:focus { border-color: #7c3aed; }
+.de-inp:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Switch iOS Compacto */
+.de-switch { position: relative; display: inline-block; width: 42px; height: 24px; flex-shrink: 0; }
+.de-switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+.de-slider {
+    position: absolute; inset: 0; background: #cbd5e1; border-radius: 24px; cursor: pointer; transition: .25s;
+}
+.de-slider:before {
+    content: ""; position: absolute; width: 18px; height: 18px; left: 3px; bottom: 3px;
+    background: #ffffff; border-radius: 50%; transition: .25s;
+}
+.de-switch input:checked + .de-slider { background: var(--cor-primaria, #2E8B57); }
+.de-switch input:checked + .de-slider:before { transform: translateX(18px); }
+
+/* Cards de Períodos */
+.de-lista-periodos {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.de-card-periodo {
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    transition: border-color 0.15s, background 0.15s;
+    cursor: pointer;
+}
+.de-card-periodo.selecionado {
+    border-color: #7c3aed;
+    background: var(--bg-celula-evento, #f3e8ff);
+}
+.de-card-periodo.inativo { opacity: 0.65; }
+
+.de-card-info-titulo { font-weight: 800; font-size: 14.5px; color: #1e293b; }
+.de-card-info-sub {
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 3px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.de-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 20px;
+}
+.de-pill-roxa { background: var(--bg-celula-evento, #f3e8ff); color: var(--txt-celula-evento, #6d28d9); border: 1px solid var(--borda-celula-evento, #d8b4fe); }
+.de-pill-vermelha { background: #fff1f2; color: #dc2626; border: 1px solid #fecdd3; }
+.de-pill-verde { background: #dcfce7; color: #15803d; }
+
+.de-card-controles {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Editor Inline */
+.de-painel-editor {
+    border-top: 1px dashed #cbd5e1;
+    padding-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.de-form-grid-topo {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 10px;
+}
+
+.de-campo-grupo label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #64748b;
+    margin-bottom: 4px;
+}
+.de-campo-grupo input { width: 100%; }
+
+.de-barra-atalhos {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.de-barra-atalhos-grupo { display: flex; gap: 8px; flex-wrap: wrap; }
+.de-hint-autosave { font-size: 11.5px; color: #64748b; }
+
+/* Tabela Clássica Evoluída */
+.de-tabela-wrap {
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    overflow-x: auto;
+}
+
+.de-tabela-datas {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    background: #ffffff;
+}
+.de-tabela-datas th, .de-tabela-datas td {
+    border-bottom: 1px solid #e2e8f0;
+    padding: 9px 8px;
+    text-align: center;
+    vertical-align: middle;
+}
+.de-tabela-datas th {
+    background: #f8fafc;
+    color: #64748b;
+    font-size: 11.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+.de-tabela-datas td:first-child {
+    text-align: left;
+    padding-left: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.de-tabela-datas tr.de-dia-fechado td {
+    background: #fff1f2;
+    color: #dc2626;
+}
+.de-tabela-datas tr.de-linha-intervalo td {
+    background: var(--bg-celula-evento, #f3e8ff);
+    text-align: left;
+    padding: 8px 12px;
+}
+
+.de-intervalo-flex {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 12.5px;
+}
+.de-intervalo-flex .de-inp-motivo {
+    flex: 1;
+    min-width: 150px;
+}
+
+.de-estado-vazio {
+    text-align: center;
+    padding: 28px 16px;
+    color: #64748b;
+    font-size: 13.5px;
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 12px;
+}
+
+/* Responsividade Mobile (Fluida, sem títulos de colunas e campos ajustados ao conteúdo) */
+@media (max-width: 767px) {
+    .modal-config-janela.modal-config-janela-datas-especiais {
+        width: 100vw !important;
+        max-width: 100vw !important;
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        border-radius: 0 !important;
+    }
+
+    /* Título em 100% na 1ª linha; Data Início e Data Fim lado a lado na 2ª linha */
+    .de-form-grid-topo {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+    .de-form-grid-topo .de-campo-grupo:first-child {
+        grid-column: 1 / -1;
+    }
+
+    /* Oculta os títulos das colunas somente no celular */
+    .de-tabela-datas thead {
+        display: none;
+    }
+
+    .de-tabela-wrap {
+        overflow-x: hidden;
+    }
+
+    .de-tabela-datas {
+        table-layout: auto;
+        width: 100%;
+        font-size: clamp(11px, 3vw, 12.5px);
+    }
+
+    .de-tabela-datas td {
+        padding: 7px 3px;
+        white-space: nowrap;
+    }
+
+    .de-tabela-datas td:first-child {
+        padding-left: 8px;
+        white-space: normal;
+        line-height: 1.15;
+    }
+
+    .de-tabela-datas td:last-child {
+        padding-right: 8px;
+        width: 1%;
+    }
+
+    /* Select e horários ocupando apenas o espaço necessário (mantendo o ícone de reloginho) */
+    .de-tabela-datas .de-sel {
+        width: auto;
+        min-width: 0;
+        padding: 5px 4px;
+        font-size: clamp(11px, 3vw, 12.5px);
+        text-align: center;
+    }
+
+    .de-tabela-datas .de-inp[type="time"] {
+        width: auto;
+        min-width: 0;
+        padding: 5px 4px;
+        font-size: clamp(11px, 3vw, 12.5px);
+    }
+
+    /* No celular, botão roxo vira apenas "+" compacto */
+    .de-txt-intervalo-desktop {
+        display: none;
+    }
+    .de-btn-add-intervalo {
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        font-size: 16px;
+        border-radius: 8px;
+    }
+
+    /* Mantém switch e lixeira sempre alinhados à direita nos cards */
+    .de-card-periodo {
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 12px;
+    }
+    .de-card-periodo > div:first-child {
+        flex: 1;
+        min-width: 0;
+    }
+    .de-card-controles {
+        flex-shrink: 0;
+    }
+}
+
+/* ==========================================================================
+   OPÇÃO 2: BOTÃO ⋮ DE AUTO-LIMPEZA E MINI-MODAL (DATAS ESPECIAIS)
+   ========================================================================== */
+.de-topo-lista-acoes {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.de-btn-opcoes-faxina {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid #ddd6fe;
+    background: #f5f3ff;
+    color: #7c3aed;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.15s ease;
+    flex-shrink: 0;
+}
+
+.de-btn-opcoes-faxina:hover {
+    background: #7c3aed;
+    border-color: #7c3aed;
+    color: #ffffff;
+}
+
+.de-badge-prazo-faxina {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    background: #7c3aed;
+    color: #ffffff;
+    border: 2px solid var(--bg-painel, #ffffff);
+    font-size: 9.5px;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 999px;
+    line-height: 1.2;
+    pointer-events: none;
+}
+
+.de-overlay-mini {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 9999;
+}
+
+.de-overlay-mini.aberto {
+    display: flex;
+}
+
+.de-mini-modal {
+    width: 100%;
+    max-width: 400px;
+    background: var(--bg-painel, #ffffff);
+    color: var(--txt-padrao, #334155);
+    border: 1px solid var(--borda-suave, #e2e8f0);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+}
+
+.de-mini-header {
+    background: linear-gradient(135deg, #7c3aed, #6d28d9);
+    color: #ffffff;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.de-mini-body {
+    padding: 16px 18px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.de-mini-desc {
+    font-size: 12.5px;
+    color: var(--txt-suave, #64748b);
+    line-height: 1.4;
+}
+
+.de-radio-card {
+    border: 1.5px solid var(--borda-suave, #e2e8f0);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    background: var(--bg-painel, #ffffff);
+    transition: all 0.15s ease;
+}
+
+.de-radio-card.ativo {
+    border-color: #7c3aed;
+    background: rgba(124, 58, 237, 0.08);
+}
+
+.de-radio-card strong {
+    display: block;
+    font-size: 13.5px;
+    color: var(--txt-titulo, #0f172a);
+}
+
+.de-radio-card small {
+    display: block;
+    font-size: 11.5px;
+    color: var(--txt-suave, #64748b);
+}
+
+.de-mini-autosave-hint {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-size: 11.5px;
+    color: var(--txt-suave, #64748b);
+    margin-top: 2px;
+}
+
+/* Suporte ao Modo Escuro Global (body.dark-mode) */
+body.dark-mode .de-btn-opcoes-faxina {
+    background: rgba(124, 58, 237, 0.16);
+    border-color: rgba(167, 139, 250, 0.35);
+    color: #c4b5fd;
+}
+
+body.dark-mode .de-badge-prazo-faxina {
+    border-color: #1e293b;
+}
+
+body.dark-mode .de-mini-modal {
+    background: #1e293b;
+    color: #e2e8f0;
+    border-color: #334155;
+}
+
+body.dark-mode .de-mini-desc,
+body.dark-mode .de-radio-card small,
+body.dark-mode .de-mini-autosave-hint {
+    color: #94a3b8;
+}
+
+body.dark-mode .de-radio-card {
+    background: #0f172a;
+    border-color: #334155;
+}
+
+body.dark-mode .de-radio-card strong {
+    color: #f8fafc;
+}
+
+body.dark-mode .de-radio-card.ativo {
+    background: rgba(124, 58, 237, 0.18);
+    border-color: #a78bfa;
+}
+
+@media (max-width: 767px) {
+    .de-topo-lista-acoes .de-btn-roxo {
+        height: 36px;
+        padding: 0 12px;
+        font-size: 12.5px;
+        border-radius: 10px;
+    }
+
+    .de-hint-autosave {
+        display: none !important;
+    }
+}
+
+/* Herança Automática do Modo Escuro (Controlado pelo Painel do Gestor) */
+body.dark-mode .de-topo-lista strong,
+body.dark-mode .de-card-info-titulo { color: #f8fafc; }
+body.dark-mode .de-card-info-sub,
+body.dark-mode .de-campo-grupo label,
+body.dark-mode .de-hint-autosave,
+body.dark-mode .de-estado-vazio { color: #94a3b8; }
+body.dark-mode .de-btn-outline { background: #252525; color: #f8fafc; border-color: #333333; }
+body.dark-mode .de-btn-danger-soft { background: rgba(220, 38, 38, 0.15); color: #f87171; border-color: rgba(248, 113, 113, 0.35); }
+body.dark-mode .de-inp,
+body.dark-mode .de-sel { background: #252525; color: #f8fafc; border-color: #444444; }
+body.dark-mode .de-card-periodo { background: #252525; border-color: #333333; }
+body.dark-mode .de-card-periodo.selecionado { background: var(--bg-celula-evento); border-color: #8b5cf6; }
+body.dark-mode .de-painel-editor { border-top-color: #333333; }
+body.dark-mode .de-tabela-wrap { border-color: #333333; }
+body.dark-mode .de-tabela-datas { background: #1e1e1e; color: #f8fafc; }
+body.dark-mode .de-tabela-datas th { background: #252525; color: #94a3b8; border-bottom-color: #333333; }
+body.dark-mode .de-tabela-datas td { border-bottom-color: #333333; }
+body.dark-mode .de-tabela-datas tr.de-dia-fechado td { background: rgba(220, 38, 38, 0.16); color: #f87171; }
+body.dark-mode .de-estado-vazio { background: #252525; border-color: #444444; }
