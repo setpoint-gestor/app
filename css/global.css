@@ -11,7 +11,11 @@
     --bg-celula-aula: lightcoral;
 	--bg-celula-manutencao: #e2e8f0;   /* 💦 Cinza claro oficial para manutenção */
     --bg-celula-dupla: #f2f2f2;        /* ⚙️ Mantido o cinza para o horário de duplas administrativo */
+    --bg-celula-evento: #f3e8ff;       /* 🟣 Lilás suave oficial para intervalos de Datas Especiais */
+    --txt-celula-evento: #6d28d9;
+    --borda-celula-evento: #d8b4fe;
     --txt-celula-tabela: #000000;
+	
 	
 	/* 🎨 Gradientes Inteligentes para a Tela "Ver Detalhes" */
     --gradiente-1-hora-detalhes: linear-gradient(135deg, #36b359 0%, #50c870 100%); 
@@ -29,6 +33,9 @@ body.dark-mode {
     --bg-celula-aula: lightcoral !important;  
     --bg-celula-manutencao: #334155 !important; /* 💦 Fundo grafite-azulado no modo escuro */	
     --bg-celula-dupla: #252525;   
+    --bg-celula-evento: rgba(124, 58, 237, 0.25); /* 🟣 Lilás translúcido no modo escuro */
+    --txt-celula-evento: #ddd6fe;
+    --borda-celula-evento: rgba(167, 139, 250, 0.45);
     --txt-celula-tabela: #ffffff !important;   /* Forçado para branco para dar leitura perfeita nos fundos escuros */
 }
 
@@ -318,6 +325,7 @@ select.input-app:focus {
 .toast.error   { background-color: #b91c1c; } 
 .toast.warning { background-color: #d97706; color: #ffffff; } 
 .toast.info    { background-color: #334155; } 
+.toast.evento  { background-color: #7c3aed; color: #ffffff; }
 
 /* Proteção para a "Super Pílula" de Extrato (Não arredondar textos grandes) */
 .toast.premium {
