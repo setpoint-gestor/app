@@ -1,4 +1,4 @@
-const CACHE_NAME = 'setpoint-gestor-v11'; // 🔄 Atualizado para v11 (Roteamento de clique Web Push no Safari iOS)
+const CACHE_NAME = 'setpoint-gestor-v12'; // 🔄 Sincronizado com Lote 1 da Auditoria Técnica
 const PUSH_BRIDGE_CACHE = 'setpoint-push-bridge';
 
 const urlsToCache = [
@@ -8,29 +8,30 @@ const urlsToCache = [
   './css/global.css?v=4',
   './css/cadastro.css?v=4',
   './css/quadras.css?v=4',
-  './css/planilha.css?v=4',
+  './css/planilha.css?v=5',
   './css/config.css?v=4',
   './css/regras.css?v=4',
   './css/logs.css?v=4',
   './css/ranking.css?v=4',
   './css/ia-concierge.css?v=4',
   './js/core.js?v=6',
-  './js/autenticacao.js?v=4',
-  './js/cadastro.js?v=4',
-  './js/quadras.js?v=4',
+  './js/autenticacao.js?v=5',
+  './js/cadastro.js?v=5',
+  './js/quadras.js?v=5',
   './js/planilha-core.js?v=6',
   './js/planilha-agendamento.js?v=4',
-  './js/planilha-acoes.js?v=4',
-  './js/config.js?v=4',
-  './js/regras.js?v=4',
-  './js/logs.js?v=4',
+  './js/planilha-acoes.js?v=5',
+  './js/config.js?v=5',
+  './js/regras.js?v=5',
+  './js/logs.js?v=5',
   './js/ranking-core.js?v=4',
   './js/ranking-torneio.js?v=4',
   './js/ranking-ui-pdf.js?v=4',
   './js/piramide.js?v=4',
   './js/grupos.js?v=4',
   './js/sorteio-potes.js?v=4',
-  './js/ia-jogador.js?v=4'
+  './js/ia-jogador.js?v=5',
+  './js/ia-gestor.js?v=1'
 ];
 
 self.addEventListener('install', event => {

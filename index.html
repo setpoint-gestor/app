@@ -1142,16 +1142,88 @@
 									</div>
 								</div>
 
-								<!-- 3. Restrição de Horário Nobre -->
-								<div class="ctrl-row">
-									<div class="ctrl-text">
-										<span class="ctrl-title">Restrição de Horário Nobre</span> 
-										<span class="ctrl-desc">Proíbe jogos de 2h no pico (ex: 18h às 21h).</span>
+								<!-- 3. Restrição de Horário Nobre (Card Envelopado Configurável) -->
+								<div class="card-agendar-box" id="box-horario-nobre" style="margin-top: 12px;">
+									<div class="acordeao-trigger-row" onclick="event.stopPropagation(); toggleGavetaHorarioNobreSaaS();">
+										<div style="display: flex; align-items: center; gap: 12px; flex: 1;">
+											<i class="material-icons" style="color: #f59e0b; font-size: 22px;">bolt</i>
+											<div class="ctrl-text">
+												<span class="ctrl-title">Restrição de Horário Nobre</span>
+												<span class="ctrl-desc" id="lbl-desc-horario-nobre">Define faixa de pico e regras de ocupação</span>
+											</div>
+										</div>
+										<div class="horario-nobre-acoes">
+											<span class="badge-contador" id="lbl-badge-horario-nobre">18h–23h • Duplas</span>
+											<div class="horario-nobre-controles">
+												<label class="switch" onclick="event.stopPropagation();">
+													<input type="checkbox" id="regra-horario-nobre" checked onchange="toggleSwitchHorarioNobreSaaS(this.checked)">
+													<span class="slider"></span>
+												</label>
+												<i class="material-icons icon-seta-acordeao">expand_more</i>
+											</div>
+										</div>
 									</div>
-									<label class="switch">
-										<input type="checkbox" id="regra-horario-nobre" checked>
-										<span class="slider"></span>
-									</label>
+
+									<div class="sub-drawer-box">
+										<div class="sub-list-box">
+											<div class="sub-list-row">
+												<div class="sub-item-info">
+													<span class="sub-item-title">Início do Horário Nobre</span>
+													<span class="sub-item-desc">Hora em que inicia a restrição de pico</span>
+												</div>
+												<select class="modern-select" id="regra-nobre-inicio" style="width: 110px;" onchange="atualizarResumoHorarioNobreSaaS()">
+													<option value="16">16:00</option>
+													<option value="17">17:00</option>
+													<option value="18" selected>18:00</option>
+													<option value="19">19:00</option>
+													<option value="20">20:00</option>
+												</select>
+											</div>
+											<div class="sub-list-row">
+												<div class="sub-item-info">
+													<span class="sub-item-title">Término do Horário Nobre</span>
+													<span class="sub-item-desc">Hora em que encerra a restrição de pico</span>
+												</div>
+												<select class="modern-select" id="regra-nobre-fim" style="width: 110px;" onchange="atualizarResumoHorarioNobreSaaS()">
+													<option value="19">19:00</option>
+													<option value="20">20:00</option>
+													<option value="21" selected>21:00</option>
+													<option value="22">22:00</option>
+													<option value="23">23:00</option>
+												</select>
+											</div>
+											<div class="sub-list-row">
+												<div class="sub-item-info">
+													<span class="sub-item-title">Dias Aplicáveis</span>
+													<span class="sub-item-desc">Dias da semana sujeitos à regra de pico</span>
+												</div>
+												<select class="modern-select" id="regra-nobre-dias" style="width: 135px;" onchange="atualizarResumoHorarioNobreSaaS()">
+													<option value="seg_sex" selected>Seg a Sex</option>
+													<option value="todos">Todos os dias</option>
+												</select>
+											</div>
+											<div class="sub-list-row">
+												<div class="sub-item-info">
+													<span class="sub-item-title">Somente reservas de 1 hora</span>
+													<span class="sub-item-desc">Bloqueia jogos de 2 horas neste período</span>
+												</div>
+												<label class="switch">
+													<input type="checkbox" id="regra-nobre-apenas-1h" checked onchange="atualizarResumoHorarioNobreSaaS()">
+													<span class="slider"></span>
+												</label>
+											</div>
+											<div class="sub-list-row">
+												<div class="sub-item-info">
+													<span class="sub-item-title">Somente jogos de duplas</span>
+													<span class="sub-item-desc">Exige obrigatoriamente 4 jogadores no pico</span>
+												</div>
+												<label class="switch">
+													<input type="checkbox" id="regra-nobre-apenas-duplas" onchange="atualizarResumoHorarioNobreSaaS()">
+													<span class="slider"></span>
+												</label>
+											</div>
+										</div>
+									</div>
 								</div>
 
 							</div>
@@ -1415,7 +1487,119 @@
 								</table>
 							</div>
 						</div>
+						
+						<div id="arena-visao-datas-especiais" class="visao-painel-config">
+							<div class="de-body-wrap">
+								<div class="de-topo-lista">
+									<strong id="lbl-qtd-datas-especiais">Períodos Cadastrados (0)</strong>
+									<div class="de-topo-lista-acoes">
+										<button type="button" class="de-btn de-btn-roxo" onclick="criarNovoPeriodoDataEspecialSaaS()">
+											<span class="material-icons" style="font-size: 16px;">add</span> Nova Data Especial
+										</button>
+										<button type="button" id="btn-de-config-faxina" class="de-btn-opcoes-faxina" onclick="abrirModalFaxinaDatasEspeciaisSaaS()" title="Configurar auto-limpeza de períodos vencidos">
+											<span class="material-icons" style="font-size: 20px;">more_vert</span>
+											<span id="badge-de-prazo-faxina" class="de-badge-prazo-faxina">7d</span>
+										</button>
+									</div>
+								</div>
+
+								<div id="lista-datas-especiais-saas" class="de-lista-periodos"></div>
+
+								<div id="editor-datas-especiais-saas" class="de-painel-editor" style="display: none;">
+									<div class="de-form-grid-topo">
+										<div class="de-campo-grupo">
+											<label for="inp-de-titulo">Título / Motivo Principal *</label>
+											<input type="text" id="inp-de-titulo" class="de-inp" placeholder="Ex: Recesso de Fim de Ano, Festa dos Sócios..." oninput="aoAlterarTituloDataEspecialSaaS(this.value)">
+										</div>
+										<div class="de-campo-grupo">
+											<label for="inp-de-inicio">Data Início *</label>
+											<input type="date" id="inp-de-inicio" class="de-inp" onchange="aoAlterarDatasDataEspecialSaaS('inicio')">
+										</div>
+										<div class="de-campo-grupo">
+											<label for="inp-de-fim">Data Fim *</label>
+											<input type="date" id="inp-de-fim" class="de-inp" onchange="aoAlterarDatasDataEspecialSaaS('fim')">
+										</div>
+									</div>
+
+									<div class="de-barra-atalhos">
+										<div class="de-barra-atalhos-grupo">
+											<button type="button" class="de-btn de-btn-outline" onclick="fecharTodosDiasDataEspecialSaaS()">
+												<span class="material-icons" style="font-size: 15px; color: #dc2626;">block</span> Fechar todos os dias
+											</button>
+											<button type="button" class="de-btn de-btn-outline" onclick="aplicarPrimeiroDiaDataEspecialSaaS()">
+												<span class="material-icons" style="font-size: 15px; color: #7c3aed;">content_copy</span> Aplicar 1º dia a todos
+											</button>
+										</div>
+										<span class="de-hint-autosave">Alterações salvas automaticamente</span>
+									</div>
+
+									<div class="de-tabela-wrap">
+										<table class="de-tabela-datas">
+											<thead>
+												<tr>
+													<th>Data</th>
+													<th>Status</th>
+													<th>Abertura</th>
+													<th>Fechamento</th>
+													<th>Intervalo</th>
+												</tr>
+											</thead>
+											<tbody id="tbody-datas-especiais-saas"></tbody>
+										</table>
+									</div>
+								</div>
+							</div>
+						</div>
 					</div>
+					
+					<!-- Mini-Modal: Auto-limpeza de Datas Especiais -->
+						<div id="modal-de-faxina-saas" class="de-overlay-mini" onclick="if(event.target === this) fecharModalFaxinaDatasEspeciaisSaaS()">
+							<div class="de-mini-modal">
+								<div class="de-mini-header">
+									<div style="display:flex; align-items:center; gap:8px; font-weight:800; font-size:15px;">
+										<span class="material-icons" style="font-size:19px;">auto_delete</span>
+										Auto-limpeza de Datas Especiais
+									</div>
+									<button type="button" class="de-btn-icon-header" style="width:34px; height:34px;" onclick="fecharModalFaxinaDatasEspeciaisSaaS()" title="Voltar">
+										<span class="material-icons" style="font-size:20px;">arrow_back</span>
+									</button>
+								</div>
+								<div class="de-mini-body">
+									<div class="de-mini-desc">
+										Defina quando o sistema deve remover automaticamente períodos já encerrados:
+									</div>
+
+									<label class="de-radio-card ativo" data-val="7" onclick="selecionarPrazoFaxinaDatasEspeciaisSaaS(7)">
+										<input type="radio" name="dePrazoFaxina" value="7" checked>
+										<div>
+											<strong>Após 7 dias (Padrão)</strong>
+											<small>Mantém a lista sempre limpa logo após o feriado passar.</small>
+										</div>
+									</label>
+
+									<label class="de-radio-card" data-val="30" onclick="selecionarPrazoFaxinaDatasEspeciaisSaaS(30)">
+										<input type="radio" name="dePrazoFaxina" value="30">
+										<div>
+											<strong>Após 30 dias</strong>
+											<small>Mantém o histórico do mês inteiro para consulta.</small>
+										</div>
+									</label>
+
+									<label class="de-radio-card" data-val="90" onclick="selecionarPrazoFaxinaDatasEspeciaisSaaS(90)">
+										<input type="radio" name="dePrazoFaxina" value="90">
+										<div>
+											<strong>Após 90 dias</strong>
+											<small>Mantém o histórico trimestral de eventos da arena.</small>
+										</div>
+									</label>
+
+									<div id="de-mini-autosave-hint" class="de-mini-autosave-hint">
+										<span class="material-icons" style="font-size:14px; color:#7c3aed;">cloud_done</span>
+										<span>Alterações salvas automaticamente</span>
+									</div>
+								</div>
+							</div>
+						</div>
 					
 					<div id="escopo-conteudo-quadras" class="area-sub-escopo">
 						<div id="quadras-visao-menu" class="visao-painel-config ativa">
@@ -1638,19 +1822,19 @@
 								<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;">
 									<div style="display: flex; flex-direction: column; gap: 4px;">
 										<label style="font-size: 12px; font-weight: bold; color: #64748b;">Taxa por Convidado (R$)</label>
-										<input type="text" id="txt-taxa-convidado" class="input-app" placeholder="0,00" style="width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; outline: none;" oninput="mascaraMoedaRealSaaS(this)">
+										<input type="text" id="txt-taxa-convidado" class="input-app" placeholder="0,00" style="width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; outline: none;" oninput="mascaraMoedaRealSaaS(this); agendarAutoSaveGradeSaaS('convidados');">
 									</div>
 									<div style="display: flex; flex-direction: column; gap: 4px;">
 										<label style="font-size: 12px; font-weight: bold; color: #64748b;">Recebedor Oficial</label>
-										<input type="text" id="select-recebedor-convidado" class="input-app" placeholder="Ex: Secretaria, Arena, Gestor..." style="width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; outline: none; background: white; height: 40px;">
+										<input type="text" id="select-recebedor-convidado" class="input-app" placeholder="Ex: Secretaria, Arena, Gestor..." style="width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; outline: none; background: white; height: 40px;" oninput="agendarAutoSaveGradeSaaS('convidados');">
 									</div>
 									<div style="display: flex; flex-direction: column; gap: 4px;">
 										<label style="font-size: 12px; font-weight: bold; color: #64748b;">Chave PIX da Arena</label>
-										<input type="text" id="txt-chave-pix-convidado" class="input-app" placeholder="CNPJ, E-mail, Celular..." style="width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; outline: none;">
+										<input type="text" id="txt-chave-pix-convidado" class="input-app" placeholder="CNPJ, E-mail, Celular..." style="width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; outline: none;" oninput="agendarAutoSaveGradeSaaS('convidados');">
 									</div>
 									<div style="display: flex; flex-direction: column; gap: 4px;">
 										<label style="font-size: 12px; font-weight: bold; color: #64748b;">WhatsApp Comprovantes</label>
-										<input type="tel" id="txt-whatsapp-convidado" class="input-app" placeholder="(00) 00000-0000" maxlength="15" style="width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; outline: none;" oninput="mascaraTelefoneSaaS(this)">
+										<input type="tel" id="txt-whatsapp-convidado" class="input-app" placeholder="(00) 00000-0000" maxlength="15" style="width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; outline: none;" oninput="mascaraTelefoneSaaS(this); agendarAutoSaveGradeSaaS('convidados');">
 									</div>
 								</div>
 							</div>
@@ -1784,7 +1968,7 @@
                 <div class="perfil-rodape">
                     <button class="btn-link" style="color: #0284c7; font-weight: 700; text-decoration: none; font-size: 13.5px; padding: 4px;" onclick="deslogarJogadorSaaS()">Trocar de Usuário</button>
                     <div style="display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 4px;">
-                        <span id="sheet-versao-app" style="font-size: 11px; color: #64748b; font-weight: 500;">SetPoint SaaS • Versão 2.0.6.5</span>
+                        <span id="sheet-versao-app" style="font-size: 11px; color: #64748b; font-weight: 500;">SetPoint SaaS • Versão 0.0.0.0</span>
                         <span class="pilula-beta-saas">BETA</span>
                     </div>
                 </div>
@@ -2016,13 +2200,13 @@
 
 					<div class="saas-row">
 						<label for="saas-quadra">Quadra:</label>
-						<select id="saas-quadra" class="saas-field" onchange="atualizarHorariosDisponiveisSaaS()">
+						<select id="saas-quadra" class="saas-field">
 						</select>
 					</div>
 
 					<div class="saas-row">
 						<label for="saas-dia">Dia:</label>
-						<select id="saas-dia" class="saas-field" onchange="atualizarHorariosDisponiveisSaaS()">
+						<select id="saas-dia" class="saas-field">
 						</select>
 					</div>
 					
@@ -2038,7 +2222,7 @@
 
 					<div class="saas-row">
 						<label for="saas-duracao">Duração:</label>
-						<select id="saas-duracao" class="saas-field" onchange="atualizarHorariosDisponiveisSaaS()">
+						<select id="saas-duracao" class="saas-field">
 							<option value="1">1 hora</option>
 							<option value="2">2 horas</option>
 							<option value="ranking" id="opt-duracao-ranking" style="display: none;">Ranking</option>
@@ -3648,6 +3832,7 @@
 							</div>
 							<div class="input-wrapper" id="wrap-s3-j1">
 								<input type="number" id="inp-s3-j1" class="input-placar" min="0" max="99" onkeyup="acionarArbitroInvisivelSaaS()">
+								<input type="number" id="inp-tb3-j1" class="input-tiebreak" min="0" max="99" style="display:none;" onkeyup="acionarArbitroInvisivelSaaS()">
 							</div>
 						</div>
 					</div>
@@ -3665,6 +3850,7 @@
 							</div>
 							<div class="input-wrapper" id="wrap-s3-j2">
 								<input type="number" id="inp-s3-j2" class="input-placar" min="0" max="99" onkeyup="acionarArbitroInvisivelSaaS()">
+								<input type="number" id="inp-tb3-j2" class="input-tiebreak" min="0" max="99" style="display:none;" onkeyup="acionarArbitroInvisivelSaaS()">
 							</div>
 						</div>
 					</div>
@@ -3868,53 +4054,6 @@
 			<!-- Lista de Classificação do Ranking --> 
 			<div id="body-leaderboard-scroll" class="body-leaderboard-list">
 				<p style="text-align: center; color: #888; margin-top: 30px;">Carregando posições...</p>
-			</div>
-
-		</div>
-	</div>
-	
-	<!-- MODAL CUSTOMIZADO: ZERAR RANKING GERAL -->
-	<div id="modal-zerar-ranking-geral" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 99999; align-items: center; justify-content: center; backdrop-filter: blur(2px);">
-		<div style="background: #ffffff; border-radius: 16px; padding: 24px; max-width: 460px; width: 90%; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1); text-align: left; animation: fadeInModal 0.2s ease-out;">
-			
-			<h3 style="margin: 0 0 16px 0; font-size: 18px; font-weight: 800; color: #1e293b; text-align: center;">
-				Balanço do Zeramento do Ranking
-			</h3>
-
-			<!-- ALERTA IRREVERSÍVEL -->
-			<div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 12px; margin-bottom: 12px;">
-				<div style="font-size: 12px; font-weight: 800; color: #dc2626; display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
-					⚠️ AÇÃO IRREVERSÍVEL DE ZERAMENTO
-				</div>
-				<div style="font-size: 11.5px; color: #991b1b; line-height: 1.4;">
-					Foram localizados registros ativos referentes à pontuação acumulada na Fila Mestre do clube.
-				</div>
-			</div>
-
-			<!-- BALANÇO DE DADOS -->
-			<div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin-bottom: 16px;">
-				<div style="font-size: 11px; font-weight: 800; color: #475569; text-transform: uppercase; margin-bottom: 8px;">
-					Balanço de dados que serão apagados:
-				</div>
-				<ul style="margin: 0; padding-left: 18px; font-size: 12px; color: #334155; line-height: 1.6;">
-					<li><b>Pontuação acumulada</b> de todos os atletas no Ranking Geral;</li>
-					<li><b>Posições atuais</b> na Fila Mestre do clube;</li>
-					<li>Histórico de edições e súmulas homologadas <b>NÃO</b> serão afetados.</li>
-				</ul>
-			</div>
-
-			<div style="font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 16px;">
-				Nota de Segurança: Deseja prosseguir?
-			</div>
-
-			<!-- BOTÕES DE AÇÃO -->
-			<div style="display: flex; gap: 12px;">
-				<button type="button" onclick="fecharModalZerarRankingGeralSaaS()" style="flex: 1; background: #64748b; color: #ffffff; border: none; padding: 10px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='#475569'" onmouseout="this.style.background='#64748b'">
-					Cancelar
-				</button>
-				<button type="button" onclick="executarZeramentoRankingGeralSaaS()" style="flex: 1; background: #dc2626; color: #ffffff; border: none; padding: 10px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; transition: background 0.2s;" onmouseover="this.style.background='#b91c1c'" onmouseout="this.style.background='#dc2626'">
-					Confirmar
-				</button>
 			</div>
 
 		</div>
@@ -4140,15 +4279,15 @@
 	</div>
 	
 	<script src="js/core.js?v=6"></script> 
-    <script src="js/autenticacao.js?v=4"></script>   
-    <script src="js/cadastro.js?v=4"></script>
-    <script src="js/quadras.js?v=4"></script>
+    <script src="js/autenticacao.js?v=5"></script>   
+    <script src="js/cadastro.js?v=5"></script>
+    <script src="js/quadras.js?v=5"></script>
 	<script src="js/planilha-core.js?v=6"></script>
 	<script src="js/planilha-agendamento.js?v=4"></script>
-	<script src="js/planilha-acoes.js?v=4"></script>
-    <script src="js/config.js?v=4"></script>
-    <script src="js/regras.js?v=4"></script>
-    <script src="js/logs.js?v=4"></script>	
+	<script src="js/planilha-acoes.js?v=5"></script>
+    <script src="js/config.js?v=5"></script>
+    <script src="js/regras.js?v=5"></script>
+    <script src="js/logs.js?v=5"></script>	
 	<script src="js/ranking-core.js?v=4"></script>
 	<script src="js/ranking-torneio.js?v=4"></script>
 	<script src="js/ranking-ui-pdf.js?v=4"></script>
@@ -4162,8 +4301,7 @@
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                // Ao forçar o sw.js?v=8, quebramos o cache do próprio Service Worker
-                navigator.serviceWorker.register('sw.js?v=11')
+                navigator.serviceWorker.register('sw.js?v=12')
                     .then(reg => {
                         console.log('✅ PWA: Service Worker ativado!', reg.scope);
                         
@@ -4180,7 +4318,7 @@
                         };
                     })
                     .catch(err => console.error('❌ PWA: Erro no Service Worker:', err));
-            });
+            }); 
         }
     </script>
 </body> 
