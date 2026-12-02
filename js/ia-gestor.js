@@ -135,6 +135,9 @@ function iniciarObservadorVisibilidadeFabGestor() {
 
         if (typeof isGestorLogado === 'undefined' || !isGestorLogado) {
             fab.style.display = 'none';
+            if (barra && barra.dataset.aberta === 'true') {
+                fecharBarraConciergeGestor();
+            }
             return;
         }
 
@@ -261,7 +264,11 @@ function fecharBarraConciergeGestor() {
         backdrop.style.opacity = '0';
         setTimeout(() => { backdrop.style.display = 'none'; }, 250);
     }
-    if (fab) fab.style.display = 'flex';
+    const telaDash = document.getElementById('tela-gestor-dashboard');
+    const telaQuadras = document.getElementById('tela-visao-quadras');
+    const podeExibirFab = (typeof isGestorLogado !== 'undefined' && isGestorLogado) &&
+                          ((telaDash && telaDash.classList.contains('ativa')) || (telaQuadras && telaQuadras.classList.contains('ativa')));
+    if (fab) fab.style.display = podeExibirFab ? 'flex' : 'none';
 
     const input = document.getElementById('ia-gestor-input-texto');
     if (input) {
@@ -524,7 +531,7 @@ function extrairPanoramaEOcupacaoGestor() {
     for (let i = 1; i <= qtdQuadras; i++) {
         const dadosQ = nomesQuadras[i];
         const nomeQ = typeof dadosQ === 'object' ? (dadosQ.nome || `Quadra ${i}`) : (dadosQ || `Quadra ${i}`);
-        const stQ = nomesQuadras['status_' + i] || 'liberada';
+        const stQ = quadrasCfg['status_' + i] || nomesQuadras['status_' + i] || 'liberada';
         statusQuadrasLista.push(`${nomeQ} (${stQ})`);
     }
 
@@ -534,8 +541,7 @@ function extrairPanoramaEOcupacaoGestor() {
     let ocupacaoPorQuadraHoje = [];
 
     for (let i = 1; i <= qtdQuadras; i++) {
-        const chaveQ = `Quadra - ${i}`;
-        const slots = todasReservas[chaveQ] || {};
+        const slots = todasReservas[`Quadra - ${i}`] || todasReservas[`Quadra${i}`] || todasReservas[`Quadra ${i}`] || {};
         let ocupadosHoje = [];
         let aulasHoje = 0;
         let rankingHoje = 0;
@@ -599,7 +605,7 @@ function extrairFinanceiroGestor() {
             const r = slots[slotKey];
             if (!r || r.status === 'aula_cancelada') return;
             if (r.borda === undefined && parseInt(r.duracao, 10) === 2) return;
-            if (!r.expiraEm || r.expiraEm <= agora) return;
+            if (r.status === 'pendente' && r.expiraEm && r.expiraEm <= agora) return;
 
             const dadosC = r.dadosConvidados || {};
             let pendentesNestaReserva = [];
@@ -715,8 +721,9 @@ function extrairStatusRankingEArbitragemGestor() {
             const r = slots[sKey];
             if (!r) return;
             if (r.borda === undefined && parseInt(r.duracao, 10) === 2) return;
-            if (r.statusPlacar === 'pendente_validacao') sumulasPendentes++;
-            if (r.statusPlacar === 'contestado') sumulasContestadas++;
+            const stPlacar = r.dadosPlacar?.statusPlacar || r.statusPlacar;
+            if (stPlacar === 'pendente_validacao') sumulasPendentes++;
+            if (stPlacar === 'contestado') sumulasContestadas++;
         });
     });
 
@@ -883,14 +890,18 @@ Responda EXCLUSIVAMENTE com um objeto JSON válido contendo:
 
             const dados = await resposta.json();
 
-            if (dados.candidates && dados.candidates[0].content) {
+            if (dados.candidates && dados.candidates[0]?.content?.parts?.[0]?.text) {
                 try {
-                    respostaIAObj = JSON.parse(dados.candidates[0].content.parts[0].text);
+                    const textoBruto = String(dados.candidates[0].content.parts[0].text)
+                        .replace(/```json\s*/gi, '')
+                        .replace(/```\s*/g, '')
+                        .trim();
+                    respostaIAObj = JSON.parse(textoBruto);
                     console.log(`🤖 [Gestor IA via Worker - ${modelo.nome}]:`, respostaIAObj);
+                    break;
                 } catch (e) {
-                    console.error("❌ Erro JSON Gestor IA:", e);
+                    console.error(`❌ Erro JSON Gestor IA (${modelo.nome}):`, e);
                 }
-                break;
             } else if (dados.error) {
                 if (dados.error.code === 429 || (dados.error.message && dados.error.message.includes('Quota exceeded'))) {
                     cotaEsgotadaDetectada = true;

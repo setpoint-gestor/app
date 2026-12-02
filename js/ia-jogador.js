@@ -505,7 +505,7 @@ function extrairContextoPlanilha() {
 
             const diaReserva = parseInt(r.dia) || parseInt(slotKey.split('_')[0]);
             const horaIni = String(r.hora || slotKey.split('_')[1]).padStart(2, '0') + ":00";
-            const textoSlot = `${horaIni} (${r.status === 'manutencao' ? 'Manutenção' : 'Ocupado'})`;
+            const textoSlot = `${horaIni} (${r.tipo === 'manutencao' ? 'Manutenção' : 'Ocupado'})`;
 
             if (diaReserva === diaHojeIdx) ocupadosHoje.push(textoSlot);
             else if (diaReserva === diaAmanhaIdx) ocupadosAmanha.push(textoSlot);
@@ -573,19 +573,76 @@ function extrairRegrasDoClube() {
     const nomesDias = ["", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"];
     
     let textoHorarios = [];
+    const ehArrayZeroBased = Array.isArray(regrasPadrao) && regrasPadrao.length === 7 && regrasPadrao[0] !== undefined;
     for (let i = 1; i <= 7; i++) {
-        if (regrasPadrao[i]) {
-            if (regrasPadrao[i].status === 'fechado') {
+        const regraDia = ehArrayZeroBased ? regrasPadrao[i - 1] : regrasPadrao[i];
+        if (regraDia) {
+            if (regraDia.status === 'fechado') {
                 textoHorarios.push(`${nomesDias[i]}: Fechado`);
             } else {
-                textoHorarios.push(`${nomesDias[i]}: ${regrasPadrao[i].abertura || '06:00'} às ${regrasPadrao[i].fechamento || '23:00'}`);
+                textoHorarios.push(`${nomesDias[i]}: ${regraDia.abertura || '06:00'} às ${regraDia.fechamento || '23:00'}`);
             }
         }
     }
     texto += `- Horários de funcionamento do clube: ${textoHorarios.join(' | ')}.\n`;
 
+    // 6. Datas Especiais Ativas (Feriados, Recessos e Intervalos de Evento)
+    const especiais = (typeof configDatasEspeciaisGlobal !== 'undefined' && configDatasEspeciaisGlobal)
+        ? configDatasEspeciaisGlobal
+        : (config.Horarios?.Especiais || {});
+
+    const hoje = new Date();
+    const hojeYMD = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
+
+    const limiteFuturo = new Date(hoje);
+    limiteFuturo.setDate(hoje.getDate() + 30);
+    const limiteFuturoYMD = `${limiteFuturo.getFullYear()}-${String(limiteFuturo.getMonth() + 1).padStart(2, '0')}-${String(limiteFuturo.getDate()).padStart(2, '0')}`;
+
+    const fmtBR = (ymd) => {
+        if (!ymd || !ymd.includes('-')) return ymd || '';
+        const [a, m, d] = ymd.split('-');
+        return `${d}/${m}/${a}`;
+    };
+
+    let listaEspeciais = [];
+    Object.keys(especiais).forEach((espId) => {
+        const p = especiais[espId];
+        if (!p || p.ativo === false || !p.inicio || !p.fim) return;
+        if (p.fim < hojeYMD || p.inicio > limiteFuturoYMD) return;
+
+        const diasObj = p.dias || {};
+        const datasOrdenadas = Object.keys(diasObj).sort().filter(d => d >= hojeYMD && d <= limiteFuturoYMD);
+        let detalhesDias = [];
+
+        datasOrdenadas.forEach((dStr) => {
+            const dInfo = diasObj[dStr];
+            if (!dInfo) return;
+            if (dInfo.status === 'fechado') {
+                detalhesDias.push(`${fmtBR(dStr)}: Fechado`);
+            } else {
+                let desc = `${fmtBR(dStr)}: ${dInfo.abertura || '06:00'} às ${dInfo.fechamento || '23:00'}`;
+                if (Array.isArray(dInfo.intervalos) && dInfo.intervalos.length > 0) {
+                    const intsTxt = dInfo.intervalos
+                        .map(iv => `${iv.inicio} às ${iv.fim}${iv.motivo ? ` (${iv.motivo})` : ''}`)
+                        .join(', ');
+                    desc += ` [Evento/Bloqueio: ${intsTxt}]`;
+                }
+                detalhesDias.push(desc);
+            }
+        });
+
+        if (detalhesDias.length > 0) {
+            listaEspeciais.push(`${p.titulo || 'Data Especial'} (${detalhesDias.join('; ')})`);
+        }
+    });
+
+    if (listaEspeciais.length > 0) {
+        texto += `- Datas Especiais e Eventos programados (sobrescrevem o horário padrão): ${listaEspeciais.join(' | ')}.\n`;
+    }
+
     return texto;
 }
+
 
 // ====================================================================
 // 6.1. EXTRATOR DE MATCHMAKING (Nomes e Categorias)
@@ -645,8 +702,9 @@ function extrairAgendaPessoal() {
     const idLogado = localStorage.getItem('jogadorLogadoId') || '';
     
     let apelidoLogado = nomeLogado;
-    if (typeof jogadoresGlobal !== 'undefined' && jogadoresGlobal[idLogado]) {
-        apelidoLogado = (jogadoresGlobal[idLogado].apelido || '').trim().toUpperCase();
+    if (typeof jogadoresGlobal !== 'undefined' && jogadoresGlobal[idLogado] && jogadoresGlobal[idLogado].apelido) {
+        const apelidoCadastro = String(jogadoresGlobal[idLogado].apelido).trim().toUpperCase();
+        if (apelidoCadastro) apelidoLogado = apelidoCadastro;
     }
 
     if (!nomeLogado) return "AGENDA PESSOAL: Usuário não identificado.";
@@ -794,8 +852,11 @@ function verificarNecessidadeHistorico(texto) {
 }
 
 async function carregarAcervoHistoricoSobDemanda() {
-    if (typeof acervoHistoricoGlobalSaaS !== 'undefined' && acervoHistoricoGlobalSaaS !== null) {
-        return acervoHistoricoGlobalSaaS;
+    const cacheAtual = (typeof acervoHistoricoGlobalSaaS !== 'undefined' && acervoHistoricoGlobalSaaS !== null)
+        ? acervoHistoricoGlobalSaaS
+        : (window.acervoHistoricoGlobalSaaS || null);
+    if (cacheAtual) {
+        return cacheAtual;
     }
     if (typeof raizBanco === 'undefined' || !raizBanco) return null;
 
@@ -803,10 +864,12 @@ async function carregarAcervoHistoricoSobDemanda() {
         // Tenta buscar no Hall de Campeões primeiro
         const snap = await database.ref(`${raizBanco}/hall_de_campeoes`).once('value');
         if (snap.exists() && snap.val()) {
+            const dados = snap.val();
+            window.acervoHistoricoGlobalSaaS = dados;
             if (typeof acervoHistoricoGlobalSaaS !== 'undefined') {
-                acervoHistoricoGlobalSaaS = snap.val();
+                acervoHistoricoGlobalSaaS = dados;
             }
-            return snap.val();
+            return dados;
         }
     } catch (erro) {
         console.warn("⚠️ [Oráculo IA] Falha ao consultar acervo sob demanda:", erro);
@@ -817,7 +880,7 @@ async function carregarAcervoHistoricoSobDemanda() {
 function extrairContextoHistoricoTorneios() {
     const acervo = (typeof acervoHistoricoGlobalSaaS !== 'undefined' && acervoHistoricoGlobalSaaS) 
         ? acervoHistoricoGlobalSaaS 
-        : null;
+        : (window.acervoHistoricoGlobalSaaS || null);
 
     if (!acervo || Object.keys(acervo).length === 0) {
         return "ACERVO HISTÓRICO DE TORNEIOS ENCERRADOS:\n- Nenhum torneio finalizado ou campeão registrado em edições anteriores.";
@@ -884,24 +947,39 @@ function executarAcaoDaIA(jsonDaIA) {
     switch (intencao) {
         case "AGENDAR_QUADRA":
             if (parametros.hora_inicio) {
-                const horaNumero = parseInt(parametros.hora_inicio.split(':')[0], 10);
-                const hoje = new Date();
-                const diaDaSemanaIdx = hoje.getDay(); 
-                const diaSetPoint = diaDaSemanaIdx === 0 ? 7 : diaDaSemanaIdx;
+                const horaNumero = parseInt(String(parametros.hora_inicio).split(':')[0], 10);
+                if (!isNaN(horaNumero) && horaNumero >= 6 && horaNumero <= 22) {
+                    const hoje = new Date();
+                    const diaHoje = hoje.getDay() === 0 ? 7 : hoje.getDay();
+                    let diaSetPoint = diaHoje;
 
-                setTimeout(() => {
-                    let quadraNum = 1;
-                    const btnAtivo = document.querySelector('.tab-btn.active') || document.querySelector('.aba-quadra.active');
-                    if (btnAtivo) {
-                        const parts = btnAtivo.id.split('-');
-                        const num = parseInt(parts[parts.length - 1], 10);
-                        if (!isNaN(num)) quadraNum = num;
+                    const diaRef = String(parametros.dia || '').trim().toLowerCase();
+                    if (diaRef === 'amanha' || diaRef === 'amanhã') {
+                        diaSetPoint = diaHoje === 7 ? 1 : diaHoje + 1;
+                    } else if (/^[1-7]$/.test(diaRef)) {
+                        diaSetPoint = parseInt(diaRef, 10);
                     }
 
-                    if (typeof abrirAgendamentoSaaS === 'function') {
-                        abrirAgendamentoSaaS(diaSetPoint, horaNumero, { quadra: quadraNum });
-                    }
-                }, 1500);
+                    setTimeout(() => {
+                        let quadraNum = 1;
+                        const matchQuadraIA = String(parametros.quadra_id || '').match(/\d+/);
+                        if (matchQuadraIA) {
+                            quadraNum = parseInt(matchQuadraIA[0], 10);
+                        } else {
+                            const btnAtivo = document.querySelector('.tab-btn.active') || document.querySelector('.aba-quadra.active');
+                            if (btnAtivo) {
+                                const parts = btnAtivo.id.split('-');
+                                const num = parseInt(parts[parts.length - 1], 10);
+                                if (!isNaN(num)) quadraNum = num;
+                            }
+                        }
+
+                        fecharBarraConcierge();
+                        if (typeof abrirAgendamentoSaaS === 'function') {
+                            abrirAgendamentoSaaS(diaSetPoint, horaNumero, { quadra: quadraNum });
+                        }
+                    }, 1500);
+                }
             }
             break;
 
@@ -1119,7 +1197,7 @@ REGRA DE RESPOSTA E UX (MUITO IMPORTANTE):
 4. Responda EXCLUSIVAMENTE com um objeto JSON válido contendo:
 - "intencao": "AGENDAR_QUADRA", "LISTAR_DESAFIANTES" ou "CONSULTA_GERAL".
 - "mensagem": Seu texto limpo e curto.
-- "parametros_acao": Objeto com "quadra_id" e "hora_inicio" (ex: "20:00") se for AGENDAR_QUADRA. Vazio nas outras.
+- "parametros_acao": Objeto com "quadra_id" (ex: "1"), "hora_inicio" (ex: "20:00") e "dia" ("hoje", "amanha" ou número 1 a 7) se for AGENDAR_QUADRA. Vazio nas outras.
 `
             }]
         }],
@@ -1185,6 +1263,7 @@ REGRA DE RESPOSTA E UX (MUITO IMPORTANTE):
         if (typeof executarAcaoDaIA === 'function') executarAcaoDaIA(respostaIAObj);
     } else {
         if (cotaEsgotadaDetectada) {
+            iaEsgotadaSessao = true;
             const fab = document.getElementById('fab-ia-concierge');
             if (fab) {
                 fab.innerHTML = '<i class="material-icons">bedtime</i>';

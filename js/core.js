@@ -42,6 +42,7 @@ let DiasParaExibir = 1;         // Parâmetro mestre de retenção visual de dia
 
 // --- SINCRONIZAÇÃO EM TEMPO REAL ---
 let regrasHorariosSaaS = null;  // Espelho local das regras de abertura/fechamento ditadas pelo gestor
+let configDatasEspeciaisGlobal = {}; // Espelho local das Datas Especiais (feriados, recessos e intervalos)
 let configAulasGlobal = {};     // Espelho local da Grade de Aulas
 let configDuplasGlobal = {};    // Espelho local do Horário de Duplas
 let configTorneiosGlobal = {};  // Espelho local do Horário de Ranking / Torneios
@@ -51,6 +52,7 @@ let isLicencaAtivaGlobal = true; // Espelho local do status da licença (Kill Sw
 
 // 🌟 VARIÁVEL INJETADA DA ETAPA 1 (Retenção de Logs):
 let DiasLimpezaLogs = 15;       // Parâmetro mestre de retenção de logs no GitHub (Padrão: 15 dias)
+let diasLimpezaDatasEspeciaisGlobal = 7; // Prazo de retenção de Datas Especiais vencidas (Padrão: 7 dias)
 
 let jogadoresGlobal = {};       // 🔥 DECLARAÇÃO GARANTIDA: Banco de dados de atletas na memória RAM
 let jogadoresGlobalAlterado = false; // 🔥 INTERRUPTOR INTELIGENTE: Controla se houve mudanças online no Firebase
@@ -950,6 +952,17 @@ function iniciarOuvinteMestreSaaS() {
             }
         }
     });
+	
+	// --- 1.5. OUVINTE DE DATAS ESPECIAIS ---
+    database.ref(`${raizBanco}/config/Horarios/Especiais`).on('value', (snapshot) => {
+        configDatasEspeciaisGlobal = snapshot.val() || {};
+        const telaQuadras = document.getElementById('tela-visao-quadras');
+        if (telaQuadras && telaQuadras.classList.contains('ativa')) {
+            if (typeof forcarRepinturaPlanilha === 'function') {
+                forcarRepinturaPlanilha();
+            }
+        }
+    });
 
     // --- 2. OUVINTE DA GRADE DE AULAS ---
     database.ref(`${raizBanco}/config/Horarios/Aulas`).on('value', (snapshot) => {
@@ -1180,6 +1193,10 @@ function iniciarOuvinteMestreSaaS() {
             // 📜 ETAPA 1: Sincroniza a retenção de logs em dias na memória RAM
             DiasLimpezaLogs = configRegrasGlobal.DiasLimpezaLogs !== undefined ? parseInt(configRegrasGlobal.DiasLimpezaLogs) : 15;
             window.DiasLimpezaLogs = DiasLimpezaLogs; // Registra também na janela global
+			
+			const diasEspRaw = parseInt(configRegrasGlobal.DiasLimpezaDatasEspeciais, 10);
+            diasLimpezaDatasEspeciaisGlobal = [7, 30, 90].includes(diasEspRaw) ? diasEspRaw : 7;
+            window.diasLimpezaDatasEspeciaisGlobal = diasLimpezaDatasEspeciaisGlobal;
         }
                   
         console.log("✓ [Core] Regras operacionais atualizadas na memória RAM.");
@@ -2817,7 +2834,7 @@ async function inicializarWebPushPwaSaaS() {
         // 4. Garante que o Service Worker está registado e pronto
         let registration = await navigator.serviceWorker.getRegistration();
         if (!registration) {
-            registration = await navigator.serviceWorker.register('./sw.js?v=11');
+            registration = await navigator.serviceWorker.register('./sw.js?v=12');
         }
         await navigator.serviceWorker.ready;
 

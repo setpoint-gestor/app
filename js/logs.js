@@ -91,16 +91,18 @@ async function carregarLogsEExecutarFaxinaSaaS() {
     }
 
     let logsPendentesFirebase = [];
+    let chavesPendentesLidas = [];
     try {
         const snapPendentes = await database.ref(`${raizBanco}/logs_pendentes`).once('value');
         const objPendentes = snapPendentes.val() || {};
+        chavesPendentesLidas = Object.keys(objPendentes);
         logsPendentesFirebase = Object.values(objPendentes);
     } catch (e) {
         console.error("❌ [Logs SaaS] Erro ao verificar logs_pendentes no Firebase:", e);
     }
 
     let todosOsLogs = [...arrayLogsGitHub, ...logsPendentesFirebase];
-	let houveMudaçaOuLimpeza = logsPendentesFirebase.length > 0;
+    let houveMudaçaOuLimpeza = logsPendentesFirebase.length > 0;
 
     const diasRetencao = (typeof DiasLimpezaLogs !== 'undefined' && DiasLimpezaLogs !== null) ? DiasLimpezaLogs : 15;
 
@@ -146,7 +148,11 @@ async function carregarLogsEExecutarFaxinaSaaS() {
 
             if (respostaPut.ok) {
                 console.log("✅ [Logs SaaS] Histórico sincronizado e limpo com sucesso via Worker!");
-                await database.ref(`${raizBanco}/logs_pendentes`).remove();
+                if (chavesPendentesLidas.length > 0) {
+                    const updatesLimpeza = {};
+                    chavesPendentesLidas.forEach(k => { updatesLimpeza[k] = null; });
+                    await database.ref(`${raizBanco}/logs_pendentes`).update(updatesLimpeza);
+                }
             }
         } catch (err) {
             console.error("❌ [Logs SaaS] Falha ao atualizar histórico limpo no Worker:", err);
@@ -525,7 +531,9 @@ function exportarLogsPDFSaaS() {
         let tagTexto = "Exclusão Manual";
         const acaoUpper = (log.acao || "").toUpperCase();
 
-        if (acaoUpper.includes('RECUSA')) {
+        if (acaoUpper.includes('EXCLUSÃO_CONTA')) {
+            tagTexto = 'Exclusão de Conta';
+        } else if (acaoUpper.includes('RECUSA')) {
             tagTexto = acaoUpper.includes('CANCELAMENTO') ? 'Recusa de Convite' : 'Recusa (Parcial)';
         } else if (acaoUpper.includes('EXPIRAÇÃO') || acaoUpper.includes('EXPIRADO')) {
             tagTexto = 'Expirado por Tempo';

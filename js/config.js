@@ -13,14 +13,19 @@ let selecaoLoteAulas = {};      // Rastreador de células selecionadas simultane
 let quadraDuplaAtual = '';      // Armazena a string da quadra ativa em edição no submódulo de Duplas
 let quadraTorneiosAtual = '';   // Armazena a string da quadra ativa em edição no submódulo de Torneios / Ranking
 let quadraConvidadosAtual = '';  // Armazena a string da quadra ativa em edição no submódulo de Convidados
-
+let carrinhoDatasEspeciais = {};        // Espelho local das Datas Especiais em edição
+let periodoDataEspecialAtivoId = null;  // ID do período selecionado no editor inline
+let timerAutoSaveDatasEspeciais = null; // Temporizador de debounce (700ms) do Auto-Save
+let diasLimpezaDatasEspeciaisAtual = 7; // Prazo padrão em dias (7, 30 ou 90)
+let moduloGradeAutoSaveAtivo = null;    // Identificador da tela ativa ('horario-padrao' | 'aula' | 'duplas' | 'torneios' | 'convidados')
+let timerAutoSaveGrades = null;         // Temporizador de debounce (700ms) do Auto-Save unificado
 
 // ========================================================
 // CONTROLE DO HUB CENTRAL DE HORÁRIOS & GRADES
 // ========================================================
 
 /**
- * Altera de escopo entre as abas originais da tela mestre (Arena / Quadras)
+ * Altera de escopo entre as abas originais da tela mestre (Arena / Quadras) 
  */
 function mudarEscopoConfig(escopoTarget) {
     if (navigator.vibrate) navigator.vibrate(30);    
@@ -37,6 +42,29 @@ function mudarEscopoConfig(escopoTarget) {
 /**
  * Inicializador dos sub-módulos operacionais
  */
+function montarCabecalhoAutoSaveSaaS(headerJanela, temaClasse, icone, titulo, subtitulo, fnVoltar) {
+    if (!headerJanela) return;
+    headerJanela.classList.remove('tema-datas-especiais', 'tema-padrao', 'tema-aulas', 'tema-duplas', 'tema-convidados', 'tema-torneios');
+    if (temaClasse) headerJanela.classList.add(temaClasse);
+    headerJanela.innerHTML = `
+        <div>
+            <h2 style="display:flex; align-items:center; gap:8px; margin:0; font-size:19px;">
+                <span class="material-icons">${icone}</span> ${titulo}
+            </h2>
+            <span style="font-size:12px; opacity:0.9;">${subtitulo}</span>
+        </div>
+        <div class="de-header-actions">
+            <div id="grade-pill-autosave" class="de-pill-autosave salvo">
+                <span class="material-icons" id="grade-ico-autosave">cloud_done</span>
+                <span id="grade-txt-autosave">Salvo</span>
+            </div>
+            <button type="button" class="de-btn-icon-header" onclick="${fnVoltar}()" title="Voltar">
+                <span class="material-icons">arrow_back</span>
+            </button>
+        </div>
+    `;
+}
+
 function abrirSubModulo(moduloKey) {
     if (navigator.vibrate) navigator.vibrate(40); 
 
@@ -45,134 +73,168 @@ function abrirSubModulo(moduloKey) {
     const headerJanela = document.querySelector('.modal-config-janela .header-painel');
     const footerJanela = document.querySelector('.config-modal-footer');
 
+    // Zera rodapé em todos os submódulos (padrão Auto-Save sem botões inferiores)
+    if (footerJanela) {
+        footerJanela.innerHTML = '';
+    }
+
     if (moduloKey === 'horario-padrao') {
-        // ASSOCIA A CLASSE AMPLA (680px) PARA O HORÁRIO PADRÃO
+        moduloGradeAutoSaveAtivo = 'horario-padrao';
         if (modalJanela) {
-            modalJanela.classList.remove('modal-config-janela-fullscreen');
+            modalJanela.classList.remove('modal-config-janela-fullscreen', 'modal-config-janela-datas-especiais');
             modalJanela.classList.add('modal-config-janela-ampla');
         }
         if (tabsEscopo) tabsEscopo.style.display = 'none';
 
-        headerJanela.innerHTML = `<h2 style="text-align: center; width: 100%; margin: 0; font-size: 22px; font-weight: 700;">Horários Padrão</h2>`;
+        montarCabecalhoAutoSaveSaaS(
+            headerJanela,
+            'tema-padrao',
+            'schedule',
+            'Horário Padrão',
+            'Funcionamento da arena inteira na semana.',
+            'fecharTelaGradeIndividualSaaS'
+        );
 		
         document.getElementById('arena-visao-menu').classList.remove('ativa');
         document.getElementById('arena-visao-horario-padrao').classList.add('ativa');
 
-        if (footerJanela) {
-            footerJanela.classList.add('layout-duplo');
-            footerJanela.innerHTML = `
-                <button class="btn-config-fechar" onclick="voltarAoMenuHubGeral()">Fechar</button>
-                <button class="btn-config-salvar" onclick="salvarHorarioPadraoSaas()">Salvar</button>
-            `;
-        }
         buscarHorarioPadraoFirebase();
 
-    } else if (moduloKey === 'aula') {
-        // ASSOCIA A CLASSE FULLSCREEN (100vw) EXCLUSIVAMENTE PARA A GRADE DE AULAS
+    } else if (moduloKey === 'datas-especiais') {
+        moduloGradeAutoSaveAtivo = null;
         if (modalJanela) {
-            modalJanela.classList.remove('modal-config-janela-ampla');
-            modalJanela.classList.add('modal-config-janela-fullscreen');
-        }
-        if (tabsEscopo) tabsEscopo.style.display = 'none';
-
-        headerJanela.innerHTML = `<h2 style="text-align: center; width: 100%; margin: 0; font-size: 22px; font-weight: 700;">Grade de Aulas</h2>`;
-
-        document.getElementById('quadras-visao-menu').classList.remove('ativa');
-        
-        const visaoAula = document.getElementById('quadras-visao-aula');
-        visaoAula.classList.add('ativa');
-        visaoAula.style.display = 'flex'; 
-
-        if (footerJanela) {
-            footerJanela.classList.add('layout-duplo');
-            footerJanela.innerHTML = `
-                <button class="btn-config-fechar" onclick="voltarAoMenuHubGeral()">Fechar</button>
-                <button class="btn-config-salvar" onclick="salvarGradeAulasSaas()">Salvar</button>
-            `;
-        }
-        inicializarModuloAulas(); 
-
-    } else if (moduloKey === 'duplas') {
-        // ASSOCIA A CLASSE FULLSCREEN (100vw) TAMBÉM PARA OS TREINOS DE DUPLAS
-        if (modalJanela) {
-            modalJanela.classList.remove('modal-config-janela-ampla');
-            modalJanela.classList.add('modal-config-janela-fullscreen');
-        }
-        if (tabsEscopo) tabsEscopo.style.display = 'none';
-
-        headerJanela.innerHTML = `<h2 style="text-align: center; width: 100%; margin: 0; font-size: 22px; font-weight: 700;">Horário de Duplas</h2>`;
-
-        document.getElementById('quadras-visao-menu').classList.remove('ativa');
-        
-        const visaoDuplas = document.getElementById('quadras-visao-duplas');
-        visaoDuplas.classList.add('ativa');
-        visaoDuplas.style.display = 'flex'; 
-
-        if (footerJanela) {
-            footerJanela.classList.add('layout-duplo');
-            footerJanela.innerHTML = `
-                <button class="btn-config-fechar" onclick="voltarAoMenuHubGeral()">Fechar</button>
-                <button class="btn-config-salvar" onclick="salvarGradeDuplasSaas()">Salvar</button>
-            `;
-        }
-		
-        inicializarModuloDuplas(); 
-
-    } else if (moduloKey === 'torneios') {
-        // ASSOCIA A CLASSE FULLSCREEN (100vw) PARA O HORÁRIO DE RANKING / TORNEIOS
-        if (modalJanela) {
-            modalJanela.classList.remove('modal-config-janela-ampla');
-            modalJanela.classList.add('modal-config-janela-fullscreen');
+            modalJanela.classList.remove('modal-config-janela-ampla', 'modal-config-janela-fullscreen');
+            modalJanela.classList.add('modal-config-janela-datas-especiais');
         }
         if (tabsEscopo) tabsEscopo.style.display = 'none';
 
         if (headerJanela) {
-            headerJanela.classList.add('tema-torneios');
-            headerJanela.innerHTML = `<h2 style="text-align: center; width: 100%; margin: 0; font-size: 22px; font-weight: 700;">Horário de Ranking</h2>`;
+            headerJanela.classList.remove('tema-padrao', 'tema-aulas', 'tema-duplas', 'tema-convidados', 'tema-torneios');
+            headerJanela.classList.add('tema-datas-especiais');
+            headerJanela.innerHTML = `
+                <div>
+                    <h2 style="display:flex; align-items:center; gap:8px; margin:0; font-size:19px;">
+                        <span class="material-icons">holiday_village</span> Datas Especiais
+                    </h2>
+                    <span style="font-size:12px; opacity:0.9;">Feriados, recessos, festas e intervalos no meio do dia.</span>
+                </div>
+                <div class="de-header-actions">
+                    <div id="de-pill-autosave" class="de-pill-autosave salvo">
+                        <span class="material-icons" id="de-ico-autosave">cloud_done</span>
+                        <span id="de-txt-autosave">Salvo</span>
+                    </div>
+                    <button type="button" class="de-btn-icon-header" onclick="fecharTelaDatasEspeciaisSaaS()" title="Voltar">
+                        <span class="material-icons">arrow_back</span>
+                    </button>
+                </div>
+            `;
         }
 
+        document.getElementById('arena-visao-menu').classList.remove('ativa');
+        document.getElementById('arena-visao-horario-padrao').classList.remove('ativa');
+        const visaoDE = document.getElementById('arena-visao-datas-especiais');
+        if (visaoDE) visaoDE.classList.add('ativa');
+
+        inicializarModuloDatasEspeciaisSaaS();
+
+    } else if (moduloKey === 'aula') {
+        moduloGradeAutoSaveAtivo = 'aula';
+        if (modalJanela) {
+            modalJanela.classList.remove('modal-config-janela-ampla', 'modal-config-janela-datas-especiais');
+            modalJanela.classList.add('modal-config-janela-fullscreen');
+        }
+        if (tabsEscopo) tabsEscopo.style.display = 'none';
+
+        montarCabecalhoAutoSaveSaaS(
+            headerJanela,
+            'tema-aulas',
+            'sports_tennis',
+            'Grade de Aulas',
+            'Bloqueios fixos de professores e turmas.',
+            'fecharTelaGradeIndividualSaaS'
+        );
+
         document.getElementById('quadras-visao-menu').classList.remove('ativa');
-        
+        const visaoAula = document.getElementById('quadras-visao-aula');
+        visaoAula.classList.add('ativa');
+        visaoAula.style.display = 'flex'; 
+
+        inicializarModuloAulas(); 
+
+    } else if (moduloKey === 'duplas') {
+        moduloGradeAutoSaveAtivo = 'duplas';
+        if (modalJanela) {
+            modalJanela.classList.remove('modal-config-janela-ampla', 'modal-config-janela-datas-especiais');
+            modalJanela.classList.add('modal-config-janela-fullscreen');
+        }
+        if (tabsEscopo) tabsEscopo.style.display = 'none';
+
+        montarCabecalhoAutoSaveSaaS(
+            headerJanela,
+            'tema-duplas',
+            'people',
+            'Treino Duplas',
+            'Restrições para jogos de 4 sócios.',
+            'fecharTelaGradeIndividualSaaS'
+        );
+
+        document.getElementById('quadras-visao-menu').classList.remove('ativa');
+        const visaoDuplas = document.getElementById('quadras-visao-duplas');
+        visaoDuplas.classList.add('ativa');
+        visaoDuplas.style.display = 'flex'; 
+		
+        inicializarModuloDuplas(); 
+
+    } else if (moduloKey === 'torneios') {
+        moduloGradeAutoSaveAtivo = 'torneios';
+        if (modalJanela) {
+            modalJanela.classList.remove('modal-config-janela-ampla', 'modal-config-janela-datas-especiais');
+            modalJanela.classList.add('modal-config-janela-fullscreen');
+        }
+        if (tabsEscopo) tabsEscopo.style.display = 'none';
+
+        montarCabecalhoAutoSaveSaaS(
+            headerJanela,
+            'tema-torneios',
+            'emoji_events',
+            'Torneios',
+            'Restrições para jogos do Ranking.',
+            'fecharTelaGradeIndividualSaaS'
+        );
+
+        document.getElementById('quadras-visao-menu').classList.remove('ativa');
         const visaoTorneios = document.getElementById('quadras-visao-torneios');
         if (visaoTorneios) {
             visaoTorneios.classList.add('ativa');
             visaoTorneios.style.display = 'flex'; 
         }
 
-        if (footerJanela) {
-            footerJanela.classList.add('layout-duplo');
-            footerJanela.innerHTML = `
-                <button class="btn-config-fechar" onclick="voltarAoMenuHubGeral()">Fechar</button>
-                <button class="btn-config-salvar" onclick="salvarGradeTorneiosSaas()">Salvar</button>
-            `;
-        }
         inicializarModuloTorneios(); 
 
     } else if (moduloKey === 'convidados') {
-        // ASSOCIA A CLASSE FULLSCREEN PARA O HORÁRIO DE CONVIDADOS
+        moduloGradeAutoSaveAtivo = 'convidados';
         if (modalJanela) {
-            modalJanela.classList.remove('modal-config-janela-ampla');
+            modalJanela.classList.remove('modal-config-janela-ampla', 'modal-config-janela-datas-especiais');
             modalJanela.classList.add('modal-config-janela-fullscreen');
         }
         if (tabsEscopo) tabsEscopo.style.display = 'none';
 
-        headerJanela.innerHTML = `<h2 style="text-align: center; width: 100%; margin: 0; font-size: 22px; font-weight: 700;">Horário de Convidados</h2>`;
+        montarCabecalhoAutoSaveSaaS(
+            headerJanela,
+            'tema-convidados',
+            'payments',
+            'Convidados',
+            'Restrições, taxas e chaves PIX.',
+            'fecharTelaGradeIndividualSaaS'
+        );
 
         document.getElementById('quadras-visao-menu').classList.remove('ativa');
-        
         const visaoConvidados = document.getElementById('quadras-visao-convidados');
         if (visaoConvidados) {
             visaoConvidados.classList.add('ativa');
             visaoConvidados.style.display = 'flex';  
         }
 
-        if (footerJanela) {
-            footerJanela.classList.add('layout-duplo');
-            footerJanela.innerHTML = `
-                <button class="btn-config-fechar" onclick="voltarAoMenuHubGeral()">Fechar</button>
-                <button class="btn-config-salvar" onclick="salvarGradeConvidadosSaas()">Salvar</button>
-            `;
-        }
         inicializarModuloConvidados();
 
     } else {
@@ -182,397 +244,24 @@ function abrirSubModulo(moduloKey) {
 
 
 
-/**
- * Alerta e controle anti-descarte com Painéis Semânticos de Grupo (Fieldset Legend)
- */
-function voltarAoMenuHubGeral() {
-    const diasNome = { 1: 'Segunda-feira', 2: 'Terça-feira', 3: 'Quarta-feira', 4: 'Quinta-feira', 5: 'Sexta-feira', 6: 'Sábado', 7: 'Domingo' };
-
-    // Filtro que limpa as cascas estruturais vazias injetadas para que não gerem falsos positivos
-    const normalizarEstado = (obj) => {
-        if (!obj) return {};
-        const clone = JSON.parse(JSON.stringify(obj));
-        for (const key in clone) {
-            const item = clone[key];
-            if (typeof item === 'object' && item !== null && 'Ativo' in item) {
-                const temGrade = item.Grade && Object.keys(item.Grade).length > 0;
-                if (item.Ativo === false && !temGrade) {
-                    delete clone[key];
-                }
-            }
-        }
-        return clone;
-    };
-
-    // --- 🛠️ 1. DETALHAMENTO: ANTI-DESCARTE NA GRADE DE AULAS ---
-    const visaoAula = document.getElementById('quadras-visao-aula');
-    if (visaoAula && visaoAula.classList.contains('ativa')) {
-        let blocosHTML = [];
-
-        // Se houver slots soltos selecionados em lote
-        if (typeof selecaoLoteAulas !== 'undefined' && selecaoLoteAulas && Object.keys(selecaoLoteAulas).length > 0) {
-            blocosHTML.push(`
-                <div style="background: #fff9db; color: #b0851a; padding: 10px; border-radius: 6px; font-size: 13px; font-weight: 600; margin-bottom: 12px; border: 1px solid #ffe3e3; text-align: left;">
-                    ⚠️ Slots em Lote: ${Object.keys(selecaoLoteAulas).length} horários selecionados e pendentes.
-                </div>
-            `);
-        }
-
-        Object.keys(carrinhoAulas).forEach(qKey => {
-            const nomeQuadra = qKey.replace('Quadra', 'Quadra ');
-            let subMudancas = [];
-
-            const novoAtivo = carrinhoAulas[qKey].Ativo === true;
-            const velhoAtivo = configAulasGlobal[qKey]?.Ativo === true;
-
-            if (novoAtivo !== velhoAtivo) {
-                subMudancas.push(`• <b>Status Geral:</b> de <i>${velhoAtivo ? 'Ativada' : 'Desativada'}</i> para <b style="color:#dc3545;">${novoAtivo ? 'Ativada' : 'Desativada'}</b>`);
-            }
-
-            const novaGrade = carrinhoAulas[qKey].Grade || {};
-            const velhaGrade = configAulasGlobal[qKey]?.Grade || {};
-            const todasChaves = new Set([...Object.keys(novaGrade), ...Object.keys(velhaGrade)]);
-
-            todasChaves.forEach(k => {
-                if (novaGrade[k] !== velhaGrade[k]) {
-                    const [d, h] = k.split('_');
-                    const diaTxt = diasNome[d] || `Dia ${d}`;
-                    const horaTxt = `${String(h).padStart(2, '0')}:00`;
-                    const txtVelho = velhaGrade[k] ? `Prof. ${velhaGrade[k]}` : 'Livre';
-                    const txtNovo = novaGrade[k] ? `Prof. ${novaGrade[k]}` : 'Livre';
-
-                    subMudancas.push(`• <b>${diaTxt} às ${horaTxt}:</b> de <i>${txtVelho}</i> para <b style="color:#dc3545;">${txtNovo}</b>`);
-                }
-            });
-
-            // 💎 O RETÂNGULO INTELIGENTE: A própria linha superior vira o divisor da Quadra atual!
-            if (subMudancas.length > 0) {
-                blocosHTML.push(`
-                    <fieldset style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 12px 10px 12px; margin: 15px 0 5px 0; background: #f8fafc; text-align: left;">
-                        <legend style="padding: 0 8px; font-size: 11px; font-weight: 900; color: #94a3b8; letter-spacing: 1.5px; text-transform: uppercase; text-align: center; margin: 0 auto;">
-                            ${nomeQuadra}
-                        </legend>
-                        <div style="max-height: 110px; overflow-y: auto; padding-top: 8px; font-size: 13px; line-height: 1.6; color: #475569;">
-                            ${subMudancas.join('<br>')}
-                        </div>
-                    </fieldset>
-                `);
-            }
-        });
-
-        if (blocosHTML.length > 0) {
-            if (navigator.vibrate) navigator.vibrate(30);
-            const msgDetalhada = `
-                Você modificou as seguintes configurações que ainda não foram salvas:<br>
-                ${blocosHTML.join('')}
-                <br>Deseja realmente sair e <b style="color:#dc3545;">descartar</b> tudo?
-            `;
-            showPrompt("Descartar Alterações?", msgDetalhada, () => {
-                selecaoLoteAulas = {};
-                carrinhoAulas = JSON.parse(JSON.stringify(configAulasGlobal || {}));
-                executarFechamentoHubGeral();
-            });
-            return;
-        }
-    }
-
-    // --- ⚙️ 2. DETALHAMENTO: ANTI-DESCARTE NO HORÁRIO DE DUPLAS ---
-    const visaoDuplas = document.getElementById('quadras-visao-duplas');
-    if (visaoDuplas && visaoDuplas.classList.contains('ativa')) {
-        let blocosHTML = [];
-
-        Object.keys(carrinhoDuplas).forEach(qKey => {
-            const nomeQuadra = qKey.replace('Quadra', 'Quadra ');
-            let subMudancas = [];
-
-            const novoAtivo = carrinhoDuplas[qKey].Ativo === true;
-            const velhoAtivo = configDuplasGlobal[qKey]?.Ativo === true;
-
-            if (novoAtivo !== velhoAtivo) {
-                subMudancas.push(`• <b>Status Geral:</b> de <i>${velhoAtivo ? 'Ativada' : 'Desativada'}</i> para <b style="color:#dc3545;">${novoAtivo ? 'Ativada' : 'Desativada'}</b>`);
-            }
-
-            const novaGrade = carrinhoDuplas[qKey].Grade || {};
-            const velhaGrade = configDuplasGlobal[qKey]?.Grade || {};
-            const todasChaves = new Set([...Object.keys(novaGrade), ...Object.keys(velhaGrade)]);
-
-            todasChaves.forEach(k => {
-                if (novaGrade[k] !== velhaGrade[k]) {
-                    const [d, h] = k.split('_');
-                    const diaTxt = diasNome[d] || `Dia ${d}`;
-                    const horaTxt = `${String(h).padStart(2, '0')}:00`;
-
-                    subMudancas.push(`• <b>${diaTxt} às ${horaTxt}:</b> de <i>${velhaGrade[k] ? 'Dupla' : 'Livre'}</i> para <b style="color:#dc3545;">${novaGrade[k] ? 'Dupla' : 'Livre'}</b>`);
-                }
-            });
-
-            // 💎 O RETÂNGULO INTELIGENTE DUPLAS
-            if (subMudancas.length > 0) {
-                blocosHTML.push(`
-                    <fieldset style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 12px 10px 12px; margin: 15px 0 5px 0; background: #f8fafc; text-align: left;">
-                        <legend style="padding: 0 8px; font-size: 11px; font-weight: 900; color: #94a3b8; letter-spacing: 1.5px; text-transform: uppercase; text-align: center; margin: 0 auto;">
-                            ${nomeQuadra}
-                        </legend>
-                        <div style="max-height: 110px; overflow-y: auto; padding-top: 8px; font-size: 13px; line-height: 1.6; color: #475569;">
-                            ${subMudancas.join('<br>')}
-                        </div>
-                    </fieldset>
-                `);
-            }
-        });
-
-        if (blocosHTML.length > 0) {
-            if (navigator.vibrate) navigator.vibrate(30);
-            const msgDetalhada = `
-                Você modificou as seguintes configurações que ainda não foram salvas:<br>
-                ${blocosHTML.join('')}
-                <br>Deseja realmente sair e <b style="color:#dc3545;">descartar</b> tudo?
-            `;
-            showPrompt("Descartar Alterações?", msgDetalhada, () => {
-                carrinhoDuplas = JSON.parse(JSON.stringify(configDuplasGlobal || {}));
-                executarFechamentoHubGeral();
-            });
-            return;
-        }
-    }
-
-    // --- 🏆 2.5. DETALHAMENTO: ANTI-DESCARTE NO HORÁRIO DE RANKING / TORNEIOS ---
-    const visaoTorneios = document.getElementById('quadras-visao-torneios');
-    if (visaoTorneios && visaoTorneios.classList.contains('ativa')) {
-        let blocosHTML = [];
-
-        Object.keys(carrinhoTorneios).forEach(qKey => {
-            const nomeQuadra = qKey.replace('Quadra', 'Quadra ');
-            let subMudancas = [];
-
-            const novoAtivo = carrinhoTorneios[qKey].Ativo === true;
-            const velhoAtivo = configTorneiosGlobal[qKey]?.Ativo === true;
-
-            if (novoAtivo !== velhoAtivo) {
-                subMudancas.push(`• <b>Status Geral:</b> de <i>${velhoAtivo ? 'Ativada' : 'Desativada'}</i> para <b style="color:#dc3545;">${novoAtivo ? 'Ativada' : 'Desativada'}</b>`);
-            }
-
-            const novaGrade = carrinhoTorneios[qKey].Grade || {};
-            const velhaGrade = configTorneiosGlobal[qKey]?.Grade || {};
-            const todasChaves = new Set([...Object.keys(novaGrade), ...Object.keys(velhaGrade)]);
-
-            todasChaves.forEach(k => {
-                if (novaGrade[k] !== velhaGrade[k]) {
-                    const [d, h] = k.split('_');
-                    const diaTxt = diasNome[d] || `Dia ${d}`;
-                    const horaTxt = `${String(h).padStart(2, '0')}:00`;
-
-                    subMudancas.push(`• <b>${diaTxt} às ${horaTxt}:</b> de <i>${velhaGrade[k] ? 'Ranking' : 'Livre'}</i> para <b style="color:#dc3545;">${novaGrade[k] ? 'Ranking' : 'Livre'}</b>`);
-                }
-            });
-
-            if (subMudancas.length > 0) {
-                blocosHTML.push(`
-                    <fieldset style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 12px 10px 12px; margin: 15px 0 5px 0; background: #f8fafc; text-align: left;">
-                        <legend style="padding: 0 8px; font-size: 11px; font-weight: 900; color: #94a3b8; letter-spacing: 1.5px; text-transform: uppercase; text-align: center; margin: 0 auto;">
-                            ${nomeQuadra}
-                        </legend>
-                        <div style="max-height: 110px; overflow-y: auto; padding-top: 8px; font-size: 13px; line-height: 1.6; color: #475569;">
-                            ${subMudancas.join('<br>')}
-                        </div>
-                    </fieldset>
-                `);
-            }
-        });
-
-        if (blocosHTML.length > 0) {
-            if (navigator.vibrate) navigator.vibrate(30);
-            const msgDetalhada = `
-                Você modificou as seguintes configurações que ainda não foram salvas:<br>
-                ${blocosHTML.join('')}
-                <br>Deseja realmente sair e <b style="color:#dc3545;">descartar</b> tudo?
-            `;
-            showPrompt("Descartar Alterações?", msgDetalhada, () => {
-                carrinhoTorneios = JSON.parse(JSON.stringify(configTorneiosGlobal || {}));
-                executarFechamentoHubGeral();
-            });
-            return;
-        }
-    }
-
-    // --- 🥂 3. DETALHAMENTO: ANTI-DESCARTE EM CONVIDADOS ---
-    const visaoConvidados = document.getElementById('quadras-visao-convidados');
-    if (visaoConvidados && visaoConvidados.classList.contains('ativa')) {
-        let blocosHTML = [];
-
-        // 1. Sincroniza o que está digitado na tela da quadra ativa para o rascunho com a regra de exceções
-        if (quadraConvidadosAtual && carrinhoConvidados[quadraConvidadosAtual]) {
-            const inpTaxa = document.getElementById('txt-taxa-convidado');
-            const inpPix = document.getElementById('txt-chave-pix-convidado');
-            const inpWhats = document.getElementById('txt-whatsapp-convidado');
-            const selRec = document.getElementById('select-recebedor-convidado');
-
-            const vTaxa = inpTaxa ? inpTaxa.value.trim() : '';
-            const vPix = inpPix ? inpPix.value.trim() : '';
-            const vWhats = inpWhats ? inpWhats.value.trim() : '';
-            const vRec = selRec ? selRec.value : 'Arena';
-
-            if (vTaxa && vTaxa !== carrinhoConvidados.Taxa) {
-                carrinhoConvidados[quadraConvidadosAtual].Taxa = vTaxa;
-            } else {
-                delete carrinhoConvidados[quadraConvidadosAtual].Taxa;
-            }
-
-            if (vPix && vPix !== carrinhoConvidados.ChavePix) {
-                carrinhoConvidados[quadraConvidadosAtual].ChavePix = vPix;
-            } else {
-                delete carrinhoConvidados[quadraConvidadosAtual].ChavePix;
-            }
-
-            if (vWhats && vWhats !== carrinhoConvidados.Whatsapp) {
-                carrinhoConvidados[quadraConvidadosAtual].Whatsapp = vWhats;
-            } else {
-                delete carrinhoConvidados[quadraConvidadosAtual].Whatsapp;
-            }
-
-            if (vRec && vRec !== carrinhoConvidados.Recebedor) {
-                carrinhoConvidados[quadraConvidadosAtual].Recebedor = vRec;
-            } else {
-                delete carrinhoConvidados[quadraConvidadosAtual].Recebedor;
-            }
-        }
-
-        // 2. Avalia alterações nos Parâmetros Globais da Arena (definidos via 3 pontinhos)
-        let metaMudancas = [];
-        if ((carrinhoConvidados.Taxa || '') !== (configConvidadosGlobal.Taxa || '')) {
-            metaMudancas.push(`• <b>Taxa Padrão:</b> de <i>R$ ${configConvidadosGlobal.Taxa || '0,00'}</i> para <b style="color:#dc3545;">R$ ${carrinhoConvidados.Taxa || '0,00'}</b>`);
-        }
-        if ((carrinhoConvidados.Recebedor || 'Arena') !== (configConvidadosGlobal.Recebedor || 'Arena')) {
-            metaMudancas.push(`• <b>Recebedor Oficial:</b> de <i>${configConvidadosGlobal.Recebedor || 'Arena'}</i> para <b style="color:#dc3545;">${carrinhoConvidados.Recebedor || 'Arena'}</b>`);
-        }
-        if ((carrinhoConvidados.ChavePix || '') !== (configConvidadosGlobal.ChavePix || '')) {
-            metaMudancas.push(`• <b>Chave PIX da Arena:</b> de <i>${configConvidadosGlobal.ChavePix || 'Vazio'}</i> para <b style="color:#dc3545;">${carrinhoConvidados.ChavePix || 'Vazio'}</b>`);
-        }
-        if ((carrinhoConvidados.Whatsapp || '') !== (configConvidadosGlobal.Whatsapp || '')) {
-            metaMudancas.push(`• <b>WhatsApp Comprovantes:</b> de <i>${configConvidadosGlobal.Whatsapp || 'Vazio'}</i> para <b style="color:#dc3545;">${carrinhoConvidados.Whatsapp || 'Vazio'}</b>`);
-        }
-
-        if (metaMudancas.length > 0) {
-            blocosHTML.push(`
-                <fieldset style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 12px 10px 12px; margin: 10px 0 5px 0; background: #f8fafc; text-align: left;">
-                    <legend style="padding: 0 8px; font-size: 11px; font-weight: 900; color: #0284c7; letter-spacing: 1.5px; text-transform: uppercase; text-align: center; margin: 0 auto;">
-                        Padrão Global da Arena
-                    </legend>
-                    <div style="max-height: 110px; overflow-y: auto; padding-top: 8px; font-size: 13px; line-height: 1.6; color: #475569;">
-                        ${metaMudancas.join('<br>')}
-                    </div>
-                </fieldset>
-            `);
-        }
-
-        // 3. Avalia alterações nas Quadras individuais (Status, Exceções Financeiras e Grade)
-        Object.keys(carrinhoConvidados).forEach(qKey => {
-            if (qKey.startsWith('Quadra')) {
-                const nomeQuadra = qKey.replace('Quadra', 'Quadra ');
-                let subMudancas = [];
-
-                const novoAtivo = carrinhoConvidados[qKey].Ativo === true;
-                const velhoAtivo = configConvidadosGlobal[qKey]?.Ativo === true;
-                if (novoAtivo !== velhoAtivo) {
-                    subMudancas.push(`• <b>Status Geral:</b> de <i>${velhoAtivo ? 'Ativada' : 'Desativada'}</i> para <b style="color:#dc3545;">${novoAtivo ? 'Ativada' : 'Desativada'}</b>`);
-                }
-
-                const taxaNova = carrinhoConvidados[qKey].Taxa || '';
-                const taxaVelha = configConvidadosGlobal[qKey]?.Taxa || '';
-                if (taxaNova !== taxaVelha) {
-                    const rotuloNova = taxaNova ? `R$ ${taxaNova} (Exceção)` : `Padrão da Arena`;
-                    const rotuloVelha = taxaVelha ? `R$ ${taxaVelha}` : `Padrão da Arena`;
-                    subMudancas.push(`• <b>Taxa:</b> de <i>${rotuloVelha}</i> para <b style="color:#dc3545;">${rotuloNova}</b>`);
-                }
-
-                const pixNova = carrinhoConvidados[qKey].ChavePix || '';
-                const pixVelha = configConvidadosGlobal[qKey]?.ChavePix || '';
-                if (pixNova !== pixVelha) {
-                    const rotuloNova = pixNova ? `${pixNova} (Exceção)` : `Padrão da Arena`;
-                    const rotuloVelha = pixVelha ? `${pixVelha}` : `Padrão da Arena`;
-                    subMudancas.push(`• <b>Chave PIX:</b> de <i>${rotuloVelha}</i> para <b style="color:#dc3545;">${rotuloNova}</b>`);
-                }
-
-                const whatsNova = carrinhoConvidados[qKey].Whatsapp || '';
-                const whatsVelha = configConvidadosGlobal[qKey]?.Whatsapp || '';
-                if (whatsNova !== whatsVelha) {
-                    const rotuloNova = whatsNova ? `${whatsNova} (Exceção)` : `Padrão da Arena`;
-                    const rotuloVelha = whatsVelha ? `${whatsVelha}` : `Padrão da Arena`;
-                    subMudancas.push(`• <b>WhatsApp:</b> de <i>${rotuloVelha}</i> para <b style="color:#dc3545;">${rotuloNova}</b>`);
-                }
-
-                const recNova = carrinhoConvidados[qKey].Recebedor || '';
-                const recVelha = configConvidadosGlobal[qKey]?.Recebedor || '';
-                if (recNova !== recVelha) {
-                    const rotuloNova = recNova ? `${recNova} (Exceção)` : `Padrão da Arena`;
-                    const rotuloVelha = recVelha ? `${recVelha}` : `Padrão da Arena`;
-                    subMudancas.push(`• <b>Recebedor:</b> de <i>${rotuloVelha}</i> para <b style="color:#dc3545;">${rotuloNova}</b>`);
-                }
-
-                const novaGrade = carrinhoConvidados[qKey].Grade || {};
-                const velhaGrade = configConvidadosGlobal[qKey]?.Grade || {};
-                const todasChaves = new Set([...Object.keys(novaGrade), ...Object.keys(velhaGrade)]);
-
-                todasChaves.forEach(k => {
-                    if (novaGrade[k] !== velhaGrade[k]) {
-                        const [d, h] = k.split('_');
-                        const diaTxt = diasNome[d] || `Dia ${d}`;
-                        const horaTxt = `${String(h).padStart(2, '0')}:00`;
-
-                        subMudancas.push(`• <b>${diaTxt} às ${horaTxt}:</b> de <i>${velhaGrade[k] ? 'Bloqueado' : 'Livre'}</i> para <b style="color:#dc3545;">${novaGrade[k] ? 'Bloqueado' : 'Livre'}</b>`);
-                    }
-                });
-
-                // 💎 O RETÂNGULO INTELIGENTE CONVIDADOS
-                if (subMudancas.length > 0) {
-                    blocosHTML.push(`
-                        <fieldset style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 12px 10px 12px; margin: 15px 0 5px 0; background: #f8fafc; text-align: left;">
-                            <legend style="padding: 0 8px; font-size: 11px; font-weight: 900; color: #94a3b8; letter-spacing: 1.5px; text-transform: uppercase; text-align: center; margin: 0 auto;">
-                                ${nomeQuadra}
-                            </legend>
-                            <div style="max-height: 110px; overflow-y: auto; padding-top: 8px; font-size: 13px; line-height: 1.6; color: #475569;">
-                                ${subMudancas.join('<br>')}
-                            </div>
-                        </fieldset>
-                    `);
-                }
-            }
-        });
-
-        if (blocosHTML.length > 0) {
-            if (navigator.vibrate) navigator.vibrate(30);
-            const msgDetalhada = `
-                Você modificou as seguintes configurações que ainda não foram salvas:<br>
-                ${blocosHTML.join('')}
-                <br>Deseja realmente sair e <b style="color:#dc3545;">descartar</b> tudo?
-            `;
-            showPrompt("Descartar Alterações?", msgDetalhada, () => {
-                carrinhoConvidados = JSON.parse(JSON.stringify(configConvidadosGlobal || {}));
-                executarFechamentoHubGeral();
-            });
-            return;
-        }
-    }
-
-    executarFechamentoHubGeral();
-}
-
-
-
-
 function executarFechamentoHubGeral() {
     const modalJanela = document.querySelector('.modal-config-janela');
     if (modalJanela) {
         modalJanela.classList.remove('modal-config-janela-ampla');
         modalJanela.classList.remove('modal-config-janela-fullscreen');
+        modalJanela.classList.remove('modal-config-janela-datas-especiais');
     }
 
     const tabsEscopo = document.querySelector('.config-tabs-escopo');
     if (tabsEscopo) tabsEscopo.style.display = 'flex';
 
+    moduloGradeAutoSaveAtivo = null;
+    clearTimeout(timerAutoSaveGrades);
+    timerAutoSaveGrades = null;
+
     const headerJanela = document.querySelector('.modal-config-janela .header-painel');
     if (headerJanela) {
-        headerJanela.classList.remove('tema-torneios');
+        headerJanela.classList.remove('tema-torneios', 'tema-datas-especiais', 'tema-padrao', 'tema-aulas', 'tema-duplas', 'tema-convidados');
         headerJanela.innerHTML = `
             <div>
                 <h2>⏱️ Horários & Grades</h2>
@@ -584,6 +273,8 @@ function executarFechamentoHubGeral() {
 
     // Desativa as telas internas e restaura os menus do Hub
     document.getElementById('arena-visao-horario-padrao').classList.remove('ativa');
+    const visaoDEFechar = document.getElementById('arena-visao-datas-especiais');
+    if (visaoDEFechar) visaoDEFechar.classList.remove('ativa');
     document.getElementById('arena-visao-menu').classList.add('ativa');
 
     const visaoAula = document.getElementById('quadras-visao-aula');
@@ -658,7 +349,6 @@ function buscarHorarioPadraoFirebase() {
 
             const isFechado = configDia.status === 'fechado';
 
-            // REMOVIDOS OS ESTILOS INLINE DO TD QUE ESTAVAM IGNORANDO O SEU ARQUIVO CSS NO CELULAR!
             tr.innerHTML = `
                 <td>${diasSemana[d]}</td>
                 <td>
@@ -668,28 +358,27 @@ function buscarHorarioPadraoFirebase() {
                     </select>
                 </td>
                 <td>
-                    <input type="time" id="abertura-SaaS-${d}" class="time-input-SaaS" value="${configDia.abertura || '06:00'}" ${isFechado ? 'disabled' : ''}>
+                    <input type="time" id="abertura-SaaS-${d}" class="time-input-SaaS" value="${configDia.abertura || '06:00'}" ${isFechado ? 'disabled' : ''} onchange="agendarAutoSaveGradeSaaS('horario-padrao')">
                 </td>
                 <td>
-                    <input type="time" id="fechamento-SaaS-${d}" class="time-input-SaaS" value="${configDia.fechamento || '23:00'}" ${isFechado ? 'disabled' : ''}>
+                    <input type="time" id="fechamento-SaaS-${d}" class="time-input-SaaS" value="${configDia.fechamento || '23:00'}" ${isFechado ? 'disabled' : ''} onchange="agendarAutoSaveGradeSaaS('horario-padrao')">
                 </td>
             `;
             tbody.appendChild(tr);
         }
+        setStatusAutoSaveGradeSaaS('salvo', 'Salvo');
     }).catch(err => {
         console.error("Erro ao ler horários padrão:", err);
         tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: #dc3545; padding: 16px 0;">Erro ao sincronizar dados operacionais.</td></tr>`;
     });
 }
 
-
-
 function toggleLinhaHorarioPadrao(dia, isChecked) {
     if (navigator.vibrate) navigator.vibrate(25);
     
     const inputAbertura = document.getElementById(`abertura-SaaS-${dia}`);
     const inputFechamento = document.getElementById(`fechamento-SaaS-${dia}`);
-    const grandfather = inputAbertura.closest('tr');
+    const grandfather = inputAbertura ? inputAbertura.closest('tr') : null;
 
     if (isChecked) {
         if (grandfather) grandfather.classList.remove('linha-dia-fechada');
@@ -700,54 +389,159 @@ function toggleLinhaHorarioPadrao(dia, isChecked) {
         if (inputAbertura) inputAbertura.disabled = true;
         if (inputFechamento) inputFechamento.disabled = true;
     }
+
+    agendarAutoSaveGradeSaaS('horario-padrao');
 }
 
-function salvarHorarioPadraoSaas() {
-    if (navigator.vibrate) navigator.vibrate(50);
+// ========================================================
+// MOTOR UNIFICADO DE AUTO-SAVE (HORÁRIO PADRÃO E 4 GRADES)
+// ========================================================
+
+function setStatusAutoSaveGradeSaaS(tipo, texto) {
+    const pill = document.getElementById('grade-pill-autosave');
+    const ico = document.getElementById('grade-ico-autosave');
+    const txt = document.getElementById('grade-txt-autosave');
+    if (!pill || !ico || !txt) return;
+
+    pill.className = `de-pill-autosave ${tipo}`;
+    txt.textContent = texto;
+    if (tipo === 'salvando') ico.textContent = 'sync';
+    else if (tipo === 'alerta') ico.textContent = 'error_outline';
+    else ico.textContent = 'cloud_done';
+}
+
+function agendarAutoSaveGradeSaaS(moduloAlvo) {
+    const modulo = moduloAlvo || moduloGradeAutoSaveAtivo;
+    if (!modulo) return;
+
+    clearTimeout(timerAutoSaveGrades);
+    setStatusAutoSaveGradeSaaS('salvando', 'Salvando...');
+
+    timerAutoSaveGrades = setTimeout(() => {
+        timerAutoSaveGrades = null;
+        persistirGradeFirebaseSaaS(modulo);
+    }, 700);
+}
+
+function persistirHorarioPadraoAutoSaveSaaS() {
     const payload = {};
-    let diasMadrugada = [];
-    const diasSemanaNomes = ['Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado', 'Domingo'];
+    let temMadrugada = false;
 
     for (let d = 1; d <= 7; d++) {
-        const isAberto = document.getElementById(`status-SaaS-${d}`).value === 'aberto';
+        const selStatus = document.getElementById(`status-SaaS-${d}`);
+        const inpAb = document.getElementById(`abertura-SaaS-${d}`);
+        const inpFe = document.getElementById(`fechamento-SaaS-${d}`);
+        if (!selStatus || !inpAb || !inpFe) return Promise.resolve();
+
+        const isAberto = selStatus.value === 'aberto';
+        const abertura = inpAb.value || '06:00';
+        const fechamento = inpFe.value || '23:00';
+
         payload[d] = {
-            status: isAberto ? "aberto" : "fechado",
-            abertura: document.getElementById(`abertura-SaaS-${d}`).value || "06:00",
-            fechamento: document.getElementById(`fechamento-SaaS-${d}`).value || "23:00"
+            status: isAberto ? 'aberto' : 'fechado',
+            abertura,
+            fechamento
         };
 
-        // TRAVA INTELIGENTE RECUPERADA: Detecta se o encerramento avança pela madrugada interna
-        if (isAberto) {
-            const abertura = payload[d].abertura;
-            const fechamento = payload[d].fechamento;
-            if (abertura !== "" && fechamento !== "" && fechamento < abertura) {
-                diasMadrugada.push(diasSemanaNomes[d - 1]);
-            }
+        if (isAberto && abertura !== '' && fechamento !== '' && fechamento < abertura) {
+            temMadrugada = true;
         }
     }
 
-    // Isola o despacho original para ser acionado direto ou via confirmação do Prompt
-    const despacharDadosAoFirebase = () => {
-        database.ref(`${raizBanco}/config/Horarios/Padrao`).set(payload).then(() => {
+    return database.ref(`${raizBanco}/config/Horarios/Padrao`).set(payload)
+        .then(() => {
             regrasHorariosSaaS = payload;
-            showToast("Horários de funcionamento da arena atualizados com sucesso!", "success");
-        }).catch(err => {
-            console.error("Erro ao salvar horários padrão:", err);
-            showToast("Erro ao gravar dados no Firebase.", "error");
+            if (temMadrugada) {
+                setStatusAutoSaveGradeSaaS('salvo', 'Salvo (Madrugada) ✓');
+            } else {
+                setStatusAutoSaveGradeSaaS('salvo', 'Salvo ✓');
+            }
+        })
+        .catch((err) => {
+            console.error('Erro no Auto-Save de Horário Padrão:', err);
+            setStatusAutoSaveGradeSaaS('alerta', 'Erro ao salvar');
         });
-    };
+}
 
-    // BIFURCAÇÃO DE SEGURANÇA: Se houver recesso/corujão interno, intercepta com o alarme visual
-    if (diasMadrugada.length > 0) {
-        const listaDiasTxt = diasMadrugada.join(', ');
-        showPrompt(
-            "⚠️ Operação na Madrugada",
-            `Você definiu um horário de fechamento menor que o de abertura em: <b>${listaDiasTxt}</b>.<br><br>Deseja salvar mesmo assim operando no corujão?`,
-            despacharDadosAoFirebase
-        );
-    } else {
-        despacharDadosAoFirebase();
+function persistirGradeFirebaseSaaS(moduloAlvo) {
+    const modulo = moduloAlvo || moduloGradeAutoSaveAtivo;
+    if (!modulo) return Promise.resolve();
+
+    if (modulo === 'horario-padrao') {
+        return persistirHorarioPadraoAutoSaveSaaS();
     }
+    if (modulo === 'aula') {
+        return database.ref(`${raizBanco}/config/Horarios/Aulas`).set(carrinhoAulas)
+            .then(() => {
+                configAulasGlobal = JSON.parse(JSON.stringify(carrinhoAulas));
+                if (typeof atualizarFiltroFantasma === 'function') atualizarFiltroFantasma();
+                setStatusAutoSaveGradeSaaS('salvo', 'Salvo ✓');
+            })
+            .catch((err) => {
+                console.error('Erro no Auto-Save de Grade de Aulas:', err);
+                setStatusAutoSaveGradeSaaS('alerta', 'Erro ao salvar');
+            });
+    }
+    if (modulo === 'duplas') {
+        return database.ref(`${raizBanco}/config/Horarios/Duplas`).set(carrinhoDuplas)
+            .then(() => {
+                configDuplasGlobal = JSON.parse(JSON.stringify(carrinhoDuplas));
+                setStatusAutoSaveGradeSaaS('salvo', 'Salvo ✓');
+            })
+            .catch((err) => {
+                console.error('Erro no Auto-Save de Treino Duplas:', err);
+                setStatusAutoSaveGradeSaaS('alerta', 'Erro ao salvar');
+            });
+    }
+    if (modulo === 'torneios') {
+        return database.ref(`${raizBanco}/config/Horarios/Torneios`).set(carrinhoTorneios)
+            .then(() => {
+                configTorneiosGlobal = JSON.parse(JSON.stringify(carrinhoTorneios));
+                setStatusAutoSaveGradeSaaS('salvo', 'Salvo ✓');
+            })
+            .catch((err) => {
+                console.error('Erro no Auto-Save de Torneios:', err);
+                setStatusAutoSaveGradeSaaS('alerta', 'Erro ao salvar');
+            });
+    }
+    if (modulo === 'convidados') {
+        return persistirConvidadosAutoSaveSaaS();
+    }
+    return Promise.resolve();
+}
+
+function fecharTelaGradeIndividualSaaS() {
+    if (navigator.vibrate) navigator.vibrate(25);
+
+    const moduloSaindo = moduloGradeAutoSaveAtivo;
+
+    // Se estiver saindo da Grade de Aulas com células marcadas em lote sem atribuir professor
+    if (moduloSaindo === 'aula' && typeof selecaoLoteAulas !== 'undefined' && selecaoLoteAulas && Object.keys(selecaoLoteAulas).length > 0) {
+        const qtdPendente = Object.keys(selecaoLoteAulas).length;
+        showPrompt(
+            'Horários Selecionados Pendentes',
+            `Você selecionou <b>${qtdPendente} horário(s)</b> em lote, mas ainda não atribuiu um professor.<br><br>Deseja sair e descartar essa seleção?`,
+            () => {
+                selecaoLoteAulas = {};
+                if (typeof atualizarBotaoFabLote === 'function') atualizarBotaoFabLote();
+                if (timerAutoSaveGrades) {
+                    clearTimeout(timerAutoSaveGrades);
+                    timerAutoSaveGrades = null;
+                    persistirGradeFirebaseSaaS(moduloSaindo);
+                }
+                executarFechamentoHubGeral();
+            }
+        );
+        return;
+    }
+
+    if (timerAutoSaveGrades) {
+        clearTimeout(timerAutoSaveGrades);
+        timerAutoSaveGrades = null;
+        persistirGradeFirebaseSaaS(moduloSaindo);
+    }
+
+    executarFechamentoHubGeral();
 }
 
 
@@ -1043,6 +837,7 @@ function toggleChaveMestraAulas(isAtivo) {
     selecaoLoteAulas = {}; 
     atualizarBotaoFabLote();
     renderizarGradeAulas();
+    agendarAutoSaveGradeSaaS('aula');
 }
 
 
@@ -1170,6 +965,7 @@ function alternarSelecaoLote(key, td) {
         
         atualizarFiltroFantasma(); // Atualiza a lista de filtros de professores
         renderizarGradeAulas();    // Repinta a grade atualizada
+        agendarAutoSaveGradeSaaS('aula');
         return;
     }
 
@@ -1235,6 +1031,7 @@ function limparTudoAulas() {
     }
     atualizarBotaoFabLote();
     renderizarGradeAulas();
+    agendarAutoSaveGradeSaaS('aula');
 }
 
 function atualizarBotaoFabLote() {
@@ -1282,7 +1079,7 @@ function confirmarAtribuicaoProfessor() {
     fecharModalAtribuicao();
     atualizarFiltroFantasma();
     renderizarGradeAulas(); 
-    showToast("Mudanças aplicadas ao rascunho com sucesso!", "success");
+    agendarAutoSaveGradeSaaS('aula');
 }
 
 function carregarProfessoresAtribuicao() {
@@ -1337,114 +1134,6 @@ function aplicarFiltroProfessoresAulas(valor) {
     atualizarBotaoFabLote();
     renderizarGradeAulas();
 }
-
-
-function salvarGradeAulasSaas() {
-    if (navigator.vibrate) navigator.vibrate(50);  
-
-    // ALINHAMENTO PREMIUM: Detecta se há horários pendentes no Objeto antes de enviar ao banco
-    if (typeof selecaoLoteAulas !== 'undefined' && selecaoLoteAulas && Object.keys(selecaoLoteAulas).length > 0) {
-        return showToast("Você tem horários selecionados! Atribua um professor antes de salvar.", "warning");
-    }
-    
-    let profsAdicionados = {};
-    let profsRemovidos = {};
-    let mudancasVisual = [];
-    let totalMudancas = 0;
-
-    Object.keys(carrinhoAulas).forEach(qKey => {
-        const gradeNova = carrinhoAulas[qKey].Grade || {};
-        const gradeVelha = (configAulasGlobal[qKey] && configAulasGlobal[qKey].Grade) ? configAulasGlobal[qKey].Grade : {};
-        
-        const ativoNovo = carrinhoAulas[qKey].Ativo === true;
-        const ativoVelho = (configAulasGlobal[qKey] && configAulasGlobal[qKey].Ativo === true);
-        
-        const nomeQuadraFormatado = qKey.replace('Quadra', 'Quadra ');
-
-        if (ativoNovo !== ativoVelho) {
-            mudancasVisual.push(`
-                <div style="margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px dashed rgba(148, 163, 184, 0.3); color: var(--txt-padrao, #475569); font-size: 13px; line-height: 1.6;">
-                    • <b style="color: var(--txt-titulo, #1e293b);">${nomeQuadraFormatado} - Chave Mestra:</b><br>
-                    de <i style="opacity: 0.8;">${ativoVelho ? 'Ativada' : 'Desativada'}</i> para <span style="color: #10b981; font-weight: bold;">${ativoNovo ? 'Ativada' : 'Desativada'}</span>
-                </div>
-            `);
-            totalMudancas++;
-        }
-
-        Object.keys(gradeNova).forEach(k => {
-            const profNovo = gradeNova[k];
-            const profVelho = gradeVelha[k];
-
-            if (profNovo !== profVelho) {
-                if (profVelho) {
-                    profsRemovidos[profVelho] = (profsRemovidos[profVelho] || 0) + 1;
-                    totalMudancas++;
-                }
-                profsAdicionados[profNovo] = (profsAdicionados[profNovo] || 0) + 1;
-                totalMudancas++;
-            }
-        });
-
-        Object.keys(gradeVelha).forEach(k => {
-            if (!gradeNova[k]) {
-                const profVelho = gradeVelha[k];
-                profsRemovidos[profVelho] = (profsRemovidos[profVelho] || 0) + 1;
-                totalMudancas++;
-            }
-        });
-    });
-
-    // Popula o extrato visual agregado por professor
-    Object.keys(profsAdicionados).forEach(p => {
-        mudancasVisual.push(`
-            <div style="margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px dashed rgba(148, 163, 184, 0.3); color: var(--txt-padrao, #475569); font-size: 13px; line-height: 1.6;">
-                • <b style="color: var(--cor-primaria, #2E8B57);">Aulas Atribuídas:</b><br>
-                Professor <span style="color: #10b981; font-weight: bold;">${p}</span> (+${profsAdicionados[p]} slots)
-            </div>
-        `);
-    });
-
-    Object.keys(profsRemovidos).forEach(p => {
-        mudancasVisual.push(`
-            <div style="margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px dashed rgba(148, 163, 184, 0.3); color: var(--txt-padrao, #475569); font-size: 13px; line-height: 1.6;">
-                • <b style="color: #dc3545;">Aulas Removidas:</b><br>
-                Professor <i style="opacity: 0.8;">${p}</i> (-${profsRemovidos[p]} slots)
-            </div>
-        `);
-    });
-
-    if (totalMudancas === 0) {
-        return showToast("Nenhuma alteração identificada na grade.", "info");
-    }
-
-    database.ref(`${raizBanco}/config/Horarios/Aulas`).set(carrinhoAulas).then(() => {
-        configAulasGlobal = JSON.parse(JSON.stringify(carrinhoAulas));
-        atualizarFiltroFantasma();
-        
-        let msgExtrato = `
-            <div style="background: var(--bg-painel, #ffffff); border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); border-left: 6px solid #10b981; padding: 20px; width: 100%; text-align: left; position: relative;">
-                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
-                    <i class="material-icons" style="color: #10b981; font-size: 24px;">check_circle</i>
-                    <h4 style="margin: 0; color: var(--txt-titulo, #1e293b); font-size: 16px; font-weight: 800;">GRADE DE AULAS</h4>
-                </div>
-                <div style="max-height: 220px; overflow-y: auto; padding-right: 5px;">
-                    ${mudancasVisual.join('')}
-                </div>
-                <div style="font-size: 11px; color: #94a3b8; text-align: right; margin-top: 10px; font-weight: 500;">
-                    👆 Toque para fechar
-                </div>
-            </div>
-        `;
-        
-        const tempoCalculado = 3000 + (mudancasVisual.length * 1500);
-        showToast(msgExtrato, "premium", tempoCalculado);
-         
-    }).catch(err => {
-        console.error("Erro ao salvar Grade de Aulas:", err);
-        showToast("Erro ao gravar dados no banco.", "error");
-    });
-}
-
 
 
 // ========================================================
@@ -1545,6 +1234,7 @@ function selecionarQuadraDuplaConfig(quadraKey, nomeExibicao) {
 function toggleChaveMestraDuplas(isAtivo) {
     carrinhoDuplas[quadraDuplaAtual].Ativo = isAtivo;
     renderizarGradeDuplas();
+    agendarAutoSaveGradeSaaS('duplas');
 }
 
 function renderizarGradeDuplas() {
@@ -1642,6 +1332,7 @@ function renderizarGradeDuplas() {
                             carrinhoDuplas[quadraDuplaAtual].Grade[key] = true; 
                         }
                         renderizarGradeDuplas();
+                        agendarAutoSaveGradeSaaS('duplas');
                     };
                 }
             }
@@ -1677,6 +1368,7 @@ function selecionarTudoDuplas() {
         }
     }
     renderizarGradeDuplas();
+    agendarAutoSaveGradeSaaS('duplas');
 }
 
 
@@ -1684,100 +1376,7 @@ function limparTudoDuplas() {
     if (!carrinhoDuplas[quadraDuplaAtual] || !carrinhoDuplas[quadraDuplaAtual].Ativo) return;
     carrinhoDuplas[quadraDuplaAtual].Grade = {};
     renderizarGradeDuplas();
-}
-
-
-/**
- * ========================================================
- * SALVAR NO FIREBASE COM EXTRATO DE DUPLAS PREMIUM
- * ========================================================
- */
-function salvarGradeDuplasSaas() {
-    if (navigator.vibrate) navigator.vibrate(50); //[cite: 5]
-
-    const diasNome = { 1: 'Segunda-feira', 2: 'Terça-feira', 3: 'Quarta-feira', 4: 'Quinta-feira', 5: 'Sexta-feira', 6: 'Sábado', 7: 'Domingo' };
-    let blocosHTML = [];
-    let totalMudancas = 0;
-
-    Object.keys(carrinhoDuplas).forEach(qKey => { //[cite: 5]
-        const gradeNova = carrinhoDuplas[qKey].Grade || {}; //[cite: 5]
-        const gradeVelha = (configDuplasGlobal[qKey] && configDuplasGlobal[qKey].Grade) ? configDuplasGlobal[qKey].Grade : {}; //[cite: 5]
-        
-        const ativoNovo = carrinhoDuplas[qKey].Ativo === true; //[cite: 5]
-        const ativoVelho = (configDuplasGlobal[qKey] && configDuplasGlobal[qKey].Ativo === true); //[cite: 5]
-        
-        const nomeQuadraFormatado = qKey.replace('Quadra', 'Quadra '); //[cite: 5]
-        let subMudancas = [];
-
-        // 1. Monitora a mutação da chave mestra da quadra
-        if (ativoNovo !== ativoVelho) {
-            subMudancas.push(`• <b>Chave Mestra:</b> de <i>${ativoVelho ? 'Ativada' : 'Desativada'}</i> para <span style="color: #10b981; font-weight: bold;">${ativoNovo ? 'Ativada' : 'Desativada'}</span>`);
-            totalMudancas++;
-        }
-
-        // 2. Varre a matriz de horários cronológicos para listar alteração por alteração
-        for (let d = 1; d <= 7; d++) { //[cite: 5]
-            for (let h = 6; h <= 22; h++) { //[cite: 5]
-                const key = `${d}_${h}`; //[cite: 5]
-                const vNovo = gradeNova[key] === true;
-                const vVelho = gradeVelha[key] === true;
-
-                if (vNovo !== vVelho) {
-                    const diaTxt = diasNome[d];
-                    const horaTxt = `${String(h).padStart(2, '0')}:00`;
-                    
-                    subMudancas.push(`• <b>${diaTxt} às ${horaTxt}:</b> de <i>${vVelho ? 'Dupla' : 'Livre'}</i> para <span style="color: #10b981; font-weight: bold;">${vNovo ? 'Dupla' : 'Livre'}</span>`);
-                    totalMudancas++;
-                }
-            }
-        }
-
-        // 💎 O RETÂNGULO INTELIGENTE: Corta a linha superior do painel para injetar o nome da quadra
-        if (subMudancas.length > 0) {
-            blocosHTML.push(`
-                <fieldset style="border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 8px; padding: 0 12px 10px 12px; margin: 12px 0 4px 0; background: rgba(0, 0, 0, 0.02); text-align: left; box-sizing: border-box;">
-                    <legend style="padding: 0 8px; font-size: 11px; font-weight: 900; color: #94a3b8; letter-spacing: 1.5px; text-transform: uppercase; text-align: center; margin: 0 auto;">
-                        ${nomeQuadraFormatado}
-                    </legend>
-                    <div style="max-height: 120px; overflow-y: auto; padding-top: 8px; font-size: 13px; line-height: 1.6; color: var(--txt-padrao, #475569);">
-                        ${subMudancas.join('<br>')}
-                    </div>
-                </fieldset>
-            `);
-        }
-    });
-
-    if (totalMudancas === 0) {
-        return showToast("Nenhum parâmetro de duplas foi modificado.", "info");
-    }
-
-    // Gravação direta via set no nó de duplas utilizando o barramento mestre
-    database.ref(`${raizBanco}/config/Horarios/Duplas`).set(carrinhoDuplas).then(() => { //[cite: 5]
-        configDuplasGlobal = JSON.parse(JSON.stringify(carrinhoDuplas)); //[cite: 5]
-        
-        // 💎 O Toast Oficial no Padrão Ouro (Clean & Minimal)
-        let msgExtrato = `
-            <div style="background: var(--bg-painel, #ffffff); border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); border-left: 6px solid #10b981; padding: 20px; width: 100%; text-align: left; position: relative; box-sizing: border-box;">
-                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
-                    <i class="material-icons" style="color: #10b981; font-size: 24px;">check_circle</i>
-                    <h4 style="margin: 0; color: var(--txt-titulo, #1e293b); font-size: 16px; font-weight: 800; letter-spacing: 0.3px;">HORÁRIO DE DUPLAS</h4>
-                </div>
-                <div style="max-height: 240px; overflow-y: auto; padding-right: 5px;">
-                    ${blocosHTML.join('')}
-                </div>
-                <div style="font-size: 11px; color: #94a3b8; text-align: right; margin-top: 12px; font-weight: 500;">
-                    👆 Toque para fechar
-                </div>
-            </div>
-        `;
-        
-        // Métrica de tempo dinâmica baseada no volume de dados alterados
-        const tempoCalculado = 3000 + (totalMudancas * 1000);
-        showToast(msgExtrato, "premium", tempoCalculado); //[cite: 4]
-        
-    console.error("Erro ao salvar Grade de Duplas:", err);
-        showToast("Erro ao gravar dados de duplas no banco.", "error");
-    });
+    agendarAutoSaveGradeSaaS('duplas');
 }
 
 
@@ -1870,6 +1469,7 @@ function selecionarQuadraTorneiosConfig(quadraKey, nomeExibicao) {
 function toggleChaveMestraTorneios(isAtivo) {
     carrinhoTorneios[quadraTorneiosAtual].Ativo = isAtivo;
     renderizarGradeTorneios();
+    agendarAutoSaveGradeSaaS('torneios');
 }
 
 function renderizarGradeTorneios() {
@@ -1964,6 +1564,7 @@ function renderizarGradeTorneios() {
                             carrinhoTorneios[quadraTorneiosAtual].Grade[key] = true;
                         }
                         renderizarGradeTorneios();
+                        agendarAutoSaveGradeSaaS('torneios');
                     };
                 }
             }
@@ -1997,97 +1598,15 @@ function selecionarTudoTorneios() {
         }
     }
     renderizarGradeTorneios();
+    agendarAutoSaveGradeSaaS('torneios');
 }
 
 function limparTudoTorneios() {
     if (!carrinhoTorneios[quadraTorneiosAtual] || !carrinhoTorneios[quadraTorneiosAtual].Ativo) return;
     carrinhoTorneios[quadraTorneiosAtual].Grade = {};
     renderizarGradeTorneios();
+    agendarAutoSaveGradeSaaS('torneios');
 }
-
-function salvarGradeTorneiosSaas() {
-    if (navigator.vibrate) navigator.vibrate(50);
-
-    const diasNome = { 1: 'Segunda-feira', 2: 'Terça-feira', 3: 'Quarta-feira', 4: 'Quinta-feira', 5: 'Sexta-feira', 6: 'Sábado', 7: 'Domingo' };
-    let blocosHTML = [];
-    let totalMudancas = 0;
-
-    Object.keys(carrinhoTorneios).forEach(qKey => {
-        const gradeNova = carrinhoTorneios[qKey].Grade || {};
-        const gradeVelha = (configTorneiosGlobal[qKey] && configTorneiosGlobal[qKey].Grade) ? configTorneiosGlobal[qKey].Grade : {};
-        
-        const ativoNovo = carrinhoTorneios[qKey].Ativo === true;
-        const ativoVelho = (configTorneiosGlobal[qKey] && configTorneiosGlobal[qKey].Ativo === true);
-        
-        const nomeQuadraFormatado = qKey.replace('Quadra', 'Quadra ');
-        let subMudancas = [];
-
-        if (ativoNovo !== ativoVelho) {
-            subMudancas.push(`• <b>Chave Mestra:</b> de <i>${ativoVelho ? 'Ativada' : 'Desativada'}</i> para <span style="color: #10b981; font-weight: bold;">${ativoNovo ? 'Ativada' : 'Desativada'}</span>`);
-            totalMudancas++;
-        }
-
-        for (let d = 1; d <= 7; d++) {
-            for (let h = 6; h <= 22; h++) {
-                const key = `${d}_${h}`;
-                const vNovo = gradeNova[key] === true;
-                const vVelho = gradeVelha[key] === true;
-
-                if (vNovo !== vVelho) {
-                    const diaTxt = diasNome[d];
-                    const horaTxt = `${String(h).padStart(2, '0')}:00`;
-                    
-                    subMudancas.push(`• <b>${diaTxt} às ${horaTxt}:</b> de <i>${vVelho ? 'Ranking' : 'Livre'}</i> para <span style="color: #10b981; font-weight: bold;">${vNovo ? 'Ranking' : 'Livre'}</span>`);
-                    totalMudancas++;
-                }
-            }
-        }
-
-        if (subMudancas.length > 0) {
-            blocosHTML.push(`
-                <fieldset style="border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 8px; padding: 0 12px 10px 12px; margin: 12px 0 4px 0; background: rgba(0, 0, 0, 0.02); text-align: left; box-sizing: border-box;">
-                    <legend style="padding: 0 8px; font-size: 11px; font-weight: 900; color: #94a3b8; letter-spacing: 1.5px; text-transform: uppercase; text-align: center; margin: 0 auto;">
-                        ${nomeQuadraFormatado}
-                    </legend>
-                    <div style="max-height: 120px; overflow-y: auto; padding-top: 8px; font-size: 13px; line-height: 1.6; color: var(--txt-padrao, #475569);">
-                        ${subMudancas.join('<br>')}
-                    </div>
-                </fieldset>
-            `);
-        }
-    });
-
-    if (totalMudancas === 0) {
-        return showToast("Nenhum parâmetro de ranking foi modificado.", "info");
-    }
-
-    database.ref(`${raizBanco}/config/Horarios/Torneios`).set(carrinhoTorneios).then(() => {
-        configTorneiosGlobal = JSON.parse(JSON.stringify(carrinhoTorneios));
-        
-        let msgExtrato = `
-            <div style="background: var(--bg-painel, #ffffff); border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); border-left: 6px solid #f59e0b; padding: 20px; width: 100%; text-align: left; position: relative; box-sizing: border-box;">
-                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
-                    <i class="material-icons" style="color: #f59e0b; font-size: 24px;">emoji_events</i>
-                    <h4 style="margin: 0; color: var(--txt-titulo, #1e293b); font-size: 16px; font-weight: 800; letter-spacing: 0.3px;">HORÁRIO DE RANKING</h4>
-                </div>
-                <div style="max-height: 240px; overflow-y: auto; padding-right: 5px;">
-                    ${blocosHTML.join('')}
-                </div>
-                <div style="font-size: 11px; color: #94a3b8; text-align: right; margin-top: 12px; font-weight: 500;">
-                    👆 Toque para fechar
-                </div>
-            </div>
-        `;
-        
-        const tempoCalculado = 3000 + (totalMudancas * 1000);
-        showToast(msgExtrato, "premium", tempoCalculado);
-        
-    }).catch(err => {
-        console.error("Erro ao salvar Grade de Torneios:", err);
-        showToast("Erro ao gravar dados de ranking no banco.", "error");
-    });
-}
-
 
 // ========================================================
 // INOVAÇÃO COMPLETA: MÓDULO HORÁRIO DE CONVIDADOS (SSOT)
@@ -2208,7 +1727,7 @@ function salvarPadraoArenaConvidadosSaaS() {
     }
 
     fecharModalConfig('modal-padrao-arena-convidados');
-    showToast("Padrão Global da Arena atualizado no rascunho!", "success");
+    agendarAutoSaveGradeSaaS('convidados');
 }
 
 function selecionarQuadraConvidadosConfig(quadraKey, nomeExibicao) {
@@ -2330,6 +1849,7 @@ function toggleChaveMestraConvidados(isAtivo) {
     }
 
     renderizarGradeConvidados();
+    agendarAutoSaveGradeSaaS('convidados');
 }
 
 function toggleGavetaTaxasConvidados() {
@@ -2467,6 +1987,7 @@ function renderizarGradeConvidados() {
                             carrinhoConvidados[quadraConvidadosAtual].Grade[key] = true;
                         }
                         renderizarGradeConvidados();
+                        agendarAutoSaveGradeSaaS('convidados');
                     };
                 }
             }
@@ -2501,70 +2022,61 @@ function selecionarTudoConvidados() {
         }
     }
     renderizarGradeConvidados();
+    agendarAutoSaveGradeSaaS('convidados');
 }
 
 function limparTudoConvidados() {
     if (!carrinhoConvidados[quadraConvidadosAtual] || !carrinhoConvidados[quadraConvidadosAtual].Ativo) return;
     carrinhoConvidados[quadraConvidadosAtual].Grade = {};
     renderizarGradeConvidados();
+    agendarAutoSaveGradeSaaS('convidados');
 }
 
-/**
- * ========================================================
- * SALVAR NO FIREBASE COM VALIDAÇÃO IMPEDITIVA E EXTRATO
- * ========================================================
- */
-function salvarGradeConvidadosSaas() {
-    if (navigator.vibrate) navigator.vibrate(50);
+function sincronizarInputsQuadraAtivaConvidadosSaaS() {
+    if (!quadraConvidadosAtual || !carrinhoConvidados[quadraConvidadosAtual]) return;
 
-    // 1. Sincroniza os inputs da quadra ativa na tela com a regra de Herança com Exceção Preservada
-    if (quadraConvidadosAtual && carrinhoConvidados[quadraConvidadosAtual]) {
-        const inpTaxaAtiva = document.getElementById('txt-taxa-convidado');
-        const inpPixAtiva = document.getElementById('txt-chave-pix-convidado');
-        const inpWhatsAtiva = document.getElementById('txt-whatsapp-convidado');
-        const selRecAtiva = document.getElementById('select-recebedor-convidado');
+    const inpTaxaAtiva = document.getElementById('txt-taxa-convidado');
+    const inpPixAtiva = document.getElementById('txt-chave-pix-convidado');
+    const inpWhatsAtiva = document.getElementById('txt-whatsapp-convidado');
+    const selRecAtiva = document.getElementById('select-recebedor-convidado');
 
-        const vTaxa = inpTaxaAtiva ? inpTaxaAtiva.value.trim() : '';
-        const vPix = inpPixAtiva ? inpPixAtiva.value.trim() : '';
-        const vWhats = inpWhatsAtiva ? inpWhatsAtiva.value.trim() : '';
-        const vRec = selRecAtiva ? selRecAtiva.value : 'Arena';
+    const vTaxa = inpTaxaAtiva ? inpTaxaAtiva.value.trim() : '';
+    const vPix = inpPixAtiva ? inpPixAtiva.value.trim() : '';
+    const vWhats = inpWhatsAtiva ? inpWhatsAtiva.value.trim() : '';
+    const vRec = selRecAtiva ? selRecAtiva.value : 'Arena';
 
-        // Taxa: se preenchida e diferente do padrão da arena, salva exceção; senão, remove para herdar
-        if (vTaxa && vTaxa !== carrinhoConvidados.Taxa) {
-            carrinhoConvidados[quadraConvidadosAtual].Taxa = vTaxa;
-        } else {
-            delete carrinhoConvidados[quadraConvidadosAtual].Taxa;
-        }
-
-        // PIX: se preenchido e diferente do padrão da arena, salva exceção; senão, herda
-        if (vPix && vPix !== carrinhoConvidados.ChavePix) {
-            carrinhoConvidados[quadraConvidadosAtual].ChavePix = vPix;
-        } else {
-            delete carrinhoConvidados[quadraConvidadosAtual].ChavePix;
-        }
-
-        // WhatsApp: se preenchido e diferente do padrão da arena, salva exceção; senão, herda
-        if (vWhats && vWhats !== carrinhoConvidados.Whatsapp) {
-            carrinhoConvidados[quadraConvidadosAtual].Whatsapp = vWhats;
-        } else {
-            delete carrinhoConvidados[quadraConvidadosAtual].Whatsapp;
-        }
-
-        // Recebedor: se diferente do padrão da arena, salva exceção; senão, herda
-        if (vRec && vRec !== carrinhoConvidados.Recebedor) {
-            carrinhoConvidados[quadraConvidadosAtual].Recebedor = vRec;
-        } else {
-            delete carrinhoConvidados[quadraConvidadosAtual].Recebedor;
-        }
+    if (vTaxa && vTaxa !== carrinhoConvidados.Taxa) {
+        carrinhoConvidados[quadraConvidadosAtual].Taxa = vTaxa;
+    } else {
+        delete carrinhoConvidados[quadraConvidadosAtual].Taxa;
     }
 
-    // 2. Barreira de Validação com Herança: avalia o valor efetivo (exceção da quadra OU padrão da arena)
+    if (vPix && vPix !== carrinhoConvidados.ChavePix) {
+        carrinhoConvidados[quadraConvidadosAtual].ChavePix = vPix;
+    } else {
+        delete carrinhoConvidados[quadraConvidadosAtual].ChavePix;
+    }
+
+    if (vWhats && vWhats !== carrinhoConvidados.Whatsapp) {
+        carrinhoConvidados[quadraConvidadosAtual].Whatsapp = vWhats;
+    } else {
+        delete carrinhoConvidados[quadraConvidadosAtual].Whatsapp;
+    }
+
+    if (vRec && vRec !== carrinhoConvidados.Recebedor) {
+        carrinhoConvidados[quadraConvidadosAtual].Recebedor = vRec;
+    } else {
+        delete carrinhoConvidados[quadraConvidadosAtual].Recebedor;
+    }
+}
+
+function persistirConvidadosAutoSaveSaaS() {
+    sincronizarInputsQuadraAtivaConvidadosSaaS();
+
     const quadrasKeys = Object.keys(carrinhoConvidados).filter(k => k.startsWith('Quadra'));
-    
     for (const qKey of quadrasKeys) {
         const qData = carrinhoConvidados[qKey];
         if (qData && qData.Ativo === true) {
-            // Leitura efetiva: busca da quadra; se não tiver, herda da raiz da Arena
             const taxaEfetiva = (qData.Taxa || carrinhoConvidados.Taxa || '').trim();
             const pixEfetivo = (qData.ChavePix || carrinhoConvidados.ChavePix || '').trim();
             const whatsEfetivo = (qData.Whatsapp || carrinhoConvidados.Whatsapp || '').trim();
@@ -2575,185 +2087,630 @@ function salvarGradeConvidadosSaas() {
             const whatsInvalido = whatsNumeros.length !== 11;
 
             if (taxaInvalida || pixInvalido || whatsInvalido) {
-                const nomeQuadraAlerta = qKey.replace('Quadra', 'Quadra ');
-                
-                // Comuta para a quadra pendente se for diferente da que está aberta
-                if (quadraConvidadosAtual !== qKey) {
-                    selecionarQuadraConvidadosConfig(qKey, nomeQuadraAlerta);
+                if (qKey === quadraConvidadosAtual) {
+                    const inpTaxa = document.getElementById('txt-taxa-convidado');
+                    const inpPix = document.getElementById('txt-chave-pix-convidado');
+                    const inpWhats = document.getElementById('txt-whatsapp-convidado');
+                    if (inpTaxa) inpTaxa.classList.toggle('campo-obrigatorio-pendente', taxaInvalida);
+                    if (inpPix) inpPix.classList.toggle('campo-obrigatorio-pendente', pixInvalido);
+                    if (inpWhats) inpWhats.classList.toggle('campo-obrigatorio-pendente', whatsInvalido);
                 }
-
-                const gaveta = document.getElementById('gaveta-taxas-convidados');
-                if (gaveta) gaveta.style.display = 'block';
-
-                const inpTaxa = document.getElementById('txt-taxa-convidado');
-                const inpPix = document.getElementById('txt-chave-pix-convidado');
-                const inpWhats = document.getElementById('txt-whatsapp-convidado');
-
-                if (inpTaxa) inpTaxa.classList.toggle('campo-obrigatorio-pendente', taxaInvalida);
-                if (inpPix) inpPix.classList.toggle('campo-obrigatorio-pendente', pixInvalido);
-                if (inpWhats) inpWhats.classList.toggle('campo-obrigatorio-pendente', whatsInvalido);
-
-                let motivoErro = `Para liberar convidados na ${nomeQuadraAlerta}, preencha a Taxa, a Chave PIX e o WhatsApp de Comprovantes.`;
-                if (!taxaInvalida && !pixInvalido && whatsInvalido) {
-                    motivoErro = `WhatsApp inválido na ${nomeQuadraAlerta}. Informe DDD + 9 dígitos (ex: 41999998888).`;
-                }
-
-                showToast(motivoErro, "warning");
-                return; // Interrompe o salvamento
+                const labelAlerta = (!taxaInvalida && !pixInvalido && whatsInvalido)
+                    ? 'WhatsApp inválido'
+                    : 'Preencha taxa e PIX';
+                setStatusAutoSaveGradeSaaS('alerta', labelAlerta);
+                return Promise.resolve();
             }
         }
     }
 
-    // Limpa marcações visuais de erro
     document.querySelectorAll('.campo-obrigatorio-pendente').forEach(el => el.classList.remove('campo-obrigatorio-pendente'));
 
-    // 3. Monta o Extrato de Alterações Comparativo
-    const diasNome = { 1: 'Segunda-feira', 2: 'Terça-feira', 3: 'Quarta-feira', 4: 'Quinta-feira', 5: 'Sexta-feira', 6: 'Sábado', 7: 'Domingo' };
-    let blocosHTML = [];
-    let totalMudancas = 0;
+    return database.ref(`${raizBanco}/config/Horarios/Convidados`).set(carrinhoConvidados)
+        .then(() => {
+            configConvidadosGlobal = JSON.parse(JSON.stringify(carrinhoConvidados));
+            setStatusAutoSaveGradeSaaS('salvo', 'Salvo ✓');
+        })
+        .catch((err) => {
+            console.error('Erro no Auto-Save de Convidados:', err);
+            setStatusAutoSaveGradeSaaS('alerta', 'Erro ao salvar');
+        });
+}
 
-    // Detecta alterações nos Parâmetros Padrão Globais da Arena
-    let mudancasGlobais = [];
-    if ((carrinhoConvidados.Taxa || '') !== (configConvidadosGlobal.Taxa || '')) {
-        mudancasGlobais.push(`• <b>Taxa Padrão:</b> de <i>R$ ${configConvidadosGlobal.Taxa || '0,00'}</i> para <span style="color: #10b981; font-weight: bold;">R$ ${carrinhoConvidados.Taxa || '0,00'}</span>`);
-        totalMudancas++;
+// ========================================================
+// MÓDULO OPERACIONAL: DATAS ESPECIAIS (AUTO-SAVE + INTERVALOS)
+// ========================================================
+
+function formatarDataBRDatasEspeciais(ymd) {
+    if (!ymd || !ymd.includes('-')) return '--/--';
+    const [a, m, d] = ymd.split('-');
+    return `${d}/${m}/${a}`;
+}
+
+function formatarDiaCurtoDatasEspeciais(ymd) {
+    const diasSem = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+    const [a, m, d] = ymd.split('-').map(Number);
+    const dt = new Date(a, m - 1, d);
+    return `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')} <span style="font-weight:400; opacity:0.75;">(${diasSem[dt.getDay()]})</span>`;
+}
+
+function gerarIntervaloDatasEspeciais(inicio, fim) {
+    const lista = [];
+    if (!inicio || !fim || fim < inicio) return lista;
+    const [ai, mi, di] = inicio.split('-').map(Number);
+    const [af, mf, df] = fim.split('-').map(Number);
+    const atual = new Date(ai, mi - 1, di);
+    const limite = new Date(af, mf - 1, df);
+    let seguranca = 0;
+    while (atual <= limite && seguranca < 31) {
+        const y = atual.getFullYear();
+        const m = String(atual.getMonth() + 1).padStart(2, '0');
+        const d = String(atual.getDate()).padStart(2, '0');
+        lista.push(`${y}-${m}-${d}`);
+        atual.setDate(atual.getDate() + 1);
+        seguranca++;
     }
-    if ((carrinhoConvidados.ChavePix || '') !== (configConvidadosGlobal.ChavePix || '')) {
-        mudancasGlobais.push(`• <b>Chave PIX da Arena:</b> <span style="color: #10b981; font-weight: bold;">${carrinhoConvidados.ChavePix || 'Vazio'}</span>`);
-        totalMudancas++;
-    }
-    if ((carrinhoConvidados.Whatsapp || '') !== (configConvidadosGlobal.Whatsapp || '')) {
-        mudancasGlobais.push(`• <b>WhatsApp Comprovantes:</b> <span style="color: #10b981; font-weight: bold;">${carrinhoConvidados.Whatsapp || 'Vazio'}</span>`);
-        totalMudancas++;
-    }
-    if ((carrinhoConvidados.Recebedor || 'Arena') !== (configConvidadosGlobal.Recebedor || 'Arena')) {
-        mudancasGlobais.push(`• <b>Recebedor Oficial:</b> <span style="color: #10b981; font-weight: bold;">${carrinhoConvidados.Recebedor}</span>`);
-        totalMudancas++;
-    }
+    return lista;
+}
 
-    if (mudancasGlobais.length > 0) {
-        blocosHTML.push(`
-            <fieldset style="border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 8px; padding: 0 12px 10px 12px; margin: 10px 0 4px 0; background: rgba(0, 0, 0, 0.02); text-align: left; box-sizing: border-box;">
-                <legend style="padding: 0 8px; font-size: 11px; font-weight: 900; color: #0284c7; letter-spacing: 1.5px; text-transform: uppercase; text-align: center; margin: 0 auto;">
-                    PADRÃO GLOBAL DA ARENA
-                </legend>
-                <div style="max-height: 120px; overflow-y: auto; padding-top: 8px; font-size: 13px; line-height: 1.6; color: var(--txt-padrao, #475569);">
-                    ${mudancasGlobais.join('<br>')}
-                </div>
-            </fieldset>
-        `);
+function obterPadraoDiaDataEspecialSaaS(ymd) {
+    let status = 'aberto';
+    let abertura = '06:00';
+    let fechamento = '23:00';
+
+    if (ymd && ymd.includes('-') && typeof regrasHorariosSaaS !== 'undefined' && regrasHorariosSaaS) {
+        const [a, m, d] = ymd.split('-').map(Number);
+        const dt = new Date(a, m - 1, d);
+        const diaIdx = dt.getDay() === 0 ? 7 : dt.getDay(); // 1=Seg ... 7=Dom
+        const regra = regrasHorariosSaaS[diaIdx];
+
+        if (regra) {
+            status = regra.status === 'fechado' ? 'fechado' : 'aberto';
+            abertura = regra.abertura || '06:00';
+            fechamento = regra.fechamento || '23:00';
+        }
     }
 
-    // Detecta alterações individuais por Quadra
-    quadrasKeys.forEach(qKey => {
-        const gradeNova = carrinhoConvidados[qKey].Grade || {};
-        const gradeVelha = (configConvidadosGlobal[qKey] && configConvidadosGlobal[qKey].Grade) ? configConvidadosGlobal[qKey].Grade : {};
-        
-        const ativoNovo = carrinhoConvidados[qKey].Ativo === true;
-        const ativoVelho = (configConvidadosGlobal[qKey] && configConvidadosGlobal[qKey].Ativo === true);
-        
-        const nomeQuadraFormatado = qKey.replace('Quadra', 'Quadra ');
-        let subMudancas = [];
+    return { status, abertura, fechamento, intervalos: [] };
+}
 
-        if (ativoNovo !== ativoVelho) {
-            subMudancas.push(`• <b>Chave Mestra:</b> de <i>${ativoVelho ? 'Ativada' : 'Desativada'}</i> para <span style="color: #10b981; font-weight: bold;">${ativoNovo ? 'Ativada' : 'Desativada'}</span>`);
-            totalMudancas++;
+function setStatusAutoSaveDatasEspeciais(tipo, texto) {
+    const pill = document.getElementById('de-pill-autosave');
+    const ico = document.getElementById('de-ico-autosave');
+    const txt = document.getElementById('de-txt-autosave');
+    if (!pill || !ico || !txt) return;
+
+    pill.className = `de-pill-autosave ${tipo}`;
+    txt.textContent = texto;
+    if (tipo === 'salvando') ico.textContent = 'sync';
+    else if (tipo === 'alerta') ico.textContent = 'error_outline';
+    else ico.textContent = 'cloud_done';
+}
+
+function inicializarModuloDatasEspeciaisSaaS() {
+    clearTimeout(timerAutoSaveDatasEspeciais);
+    timerAutoSaveDatasEspeciais = null;
+
+    database.ref(`${raizBanco}/config/Horarios/Especiais`).once('value').then((snap) => {
+        const dados = snap.val() || {};
+        configDatasEspeciaisGlobal = dados;
+        carrinhoDatasEspeciais = JSON.parse(JSON.stringify(dados));
+
+        const diasRam = (typeof diasLimpezaDatasEspeciaisGlobal !== 'undefined')
+            ? parseInt(diasLimpezaDatasEspeciaisGlobal, 10)
+            : 7;
+        sincronizarUiPrazoFaxinaDatasEspeciaisSaaS(diasRam);
+
+        const ids = Object.keys(carrinhoDatasEspeciais);
+        periodoDataEspecialAtivoId = ids.length > 0 ? ids[0] : null;
+
+        renderizarListaDatasEspeciaisSaaS();
+        if (periodoDataEspecialAtivoId) {
+            renderizarEditorDatasEspeciaisSaaS();
         }
+        setStatusAutoSaveDatasEspeciais('salvo', 'Salvo');
+    })
+}
 
-        const taxaNova = carrinhoConvidados[qKey].Taxa || '';
-        const taxaVelha = configConvidadosGlobal[qKey]?.Taxa || '';
-        if (taxaNova !== taxaVelha) {
-            const rotuloNova = taxaNova ? `R$ ${taxaNova} (Exceção)` : `Padrão da Arena`;
-            const rotuloVelha = taxaVelha ? `R$ ${taxaVelha}` : `Padrão da Arena`;
-            subMudancas.push(`• <b>Taxa da Quadra:</b> de <i>${rotuloVelha}</i> para <span style="color: #10b981; font-weight: bold;">${rotuloNova}</span>`);
-            totalMudancas++;
-        }
+function validarPeriodoDataEspecialSaaS(p) {
+    if (!p) return { ok: false, motivo: 'Período inválido' };
+    if (!p.titulo || !p.titulo.trim()) return { ok: false, motivo: 'Informe o título' };
+    if (!p.inicio || !p.fim || p.fim < p.inicio) return { ok: false, motivo: 'Datas inválidas' };
 
-        const pixNova = carrinhoConvidados[qKey].ChavePix || '';
-        const pixVelha = configConvidadosGlobal[qKey]?.ChavePix || '';
-        if (pixNova !== pixVelha) {
-            const rotuloNova = pixNova ? `${pixNova} (Exceção)` : `Padrão da Arena`;
-            const rotuloVelha = pixVelha ? `${pixVelha}` : `Padrão da Arena`;
-            subMudancas.push(`• <b>Chave PIX:</b> de <i>${rotuloVelha}</i> para <span style="color: #10b981; font-weight: bold;">${rotuloNova}</span>`);
-            totalMudancas++;
-        }
-
-        const whatsNova = carrinhoConvidados[qKey].Whatsapp || '';
-        const whatsVelha = configConvidadosGlobal[qKey]?.Whatsapp || '';
-        if (whatsNova !== whatsVelha) {
-            const rotuloNova = whatsNova ? `${whatsNova} (Exceção)` : `Padrão da Arena`;
-            const rotuloVelha = whatsVelha ? `${whatsVelha}` : `Padrão da Arena`;
-            subMudancas.push(`• <b>WhatsApp:</b> de <i>${rotuloVelha}</i> para <span style="color: #10b981; font-weight: bold;">${rotuloNova}</span>`);
-            totalMudancas++;
-        }
-
-        const recNova = carrinhoConvidados[qKey].Recebedor || '';
-        const recVelha = configConvidadosGlobal[qKey]?.Recebedor || '';
-        if (recNova !== recVelha) {
-            const rotuloNova = recNova ? `${recNova} (Exceção)` : `Padrão da Arena`;
-            const rotuloVelha = recVelha ? `${recVelha}` : `Padrão da Arena`;
-            subMudancas.push(`• <b>Recebedor:</b> de <i>${rotuloVelha}</i> para <span style="color: #10b981; font-weight: bold;">${rotuloNova}</span>`);
-            totalMudancas++;
-        }
-
-        for (let d = 1; d <= 7; d++) {
-            for (let h = 6; h <= 22; h++) {
-                const key = `${d}_${h}`;
-                const vNovo = gradeNova[key] === true;
-                const vVelho = gradeVelha[key] === true;
-
-                if (vNovo !== vVelho) {
-                    const diaTxt = diasNome[d];
-                    const horaTxt = `${String(h).padStart(2, '0')}:00`;
-                    
-                    subMudancas.push(`• <b>${diaTxt} às ${horaTxt}:</b> de <i>${vVelho ? 'Bloqueado' : 'Livre'}</i> para <span style="color: #10b981; font-weight: bold;">${vNovo ? 'Bloqueado' : 'Livre'}</span>`);
-                    totalMudancas++;
+    const dias = p.dias || {};
+    for (const dKey of Object.keys(dias)) {
+        const dObj = dias[dKey];
+        if (dObj.status === 'aberto' && Array.isArray(dObj.intervalos)) {
+            for (const intv of dObj.intervalos) {
+                if (!intv.inicio || !intv.fim || intv.fim <= intv.inicio) {
+                    return { ok: false, motivo: 'Intervalo inválido' };
                 }
             }
         }
+    }
+    return { ok: true };
+}
 
-        if (subMudancas.length > 0) {
-            blocosHTML.push(`
-                <fieldset style="border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 8px; padding: 0 12px 10px 12px; margin: 15px 0 4px 0; background: rgba(0, 0, 0, 0.02); text-align: left; box-sizing: border-box;">
-                    <legend style="padding: 0 8px; font-size: 11px; font-weight: 900; color: #94a3b8; letter-spacing: 1.5px; text-transform: uppercase; text-align: center; margin: 0 auto;">
-                        ${nomeQuadraFormatado}
-                    </legend>
-                    <div style="max-height: 120px; overflow-y: auto; padding-top: 8px; font-size: 13px; line-height: 1.6; color: var(--txt-padrao, #475569);">
-                        ${subMudancas.join('<br>')}
-                    </div>
-                </fieldset>
-            `);
-        }
-    });
+function persistirPeriodoDataEspecialFirebaseSaaS(idAlvo) {
+    const id = idAlvo || periodoDataEspecialAtivoId;
+    if (!id || !carrinhoDatasEspeciais[id]) return Promise.resolve();
 
-    if (totalMudancas === 0) {
-        return showToast("Nenhum parâmetro de convidados foi alterado.", "info");
+    const p = carrinhoDatasEspeciais[id];
+    const check = validarPeriodoDataEspecialSaaS(p);
+    if (!check.ok) {
+        setStatusAutoSaveDatasEspeciais('alerta', check.motivo);
+        return Promise.resolve();
     }
 
-    // 4. Gravação atômica da estrutura higienizada no Firebase
-    database.ref(`${raizBanco}/config/Horarios/Convidados`).set(carrinhoConvidados).then(() => {
-        configConvidadosGlobal = JSON.parse(JSON.stringify(carrinhoConvidados));
+    p.atualizadoEm = Date.now();
+    return database.ref(`${raizBanco}/config/Horarios/Especiais/${id}`).set(p)
+        .then(() => {
+            configDatasEspeciaisGlobal[id] = JSON.parse(JSON.stringify(p));
+            setStatusAutoSaveDatasEspeciais('salvo', 'Salvo ✓');
+            renderizarListaDatasEspeciaisSaaS();
+        })
+        .catch((err) => {
+            console.error('Erro no Auto-Save de Datas Especiais:', err);
+            setStatusAutoSaveDatasEspeciais('alerta', 'Erro ao salvar');
+        });
+}
 
-        let msgExtrato = `
-            <div style="background: var(--bg-painel, #ffffff); border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); border-left: 6px solid #10b981; padding: 20px; width: 100%; text-align: left; position: relative; box-sizing: border-box;">
-                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
-                    <i class="material-icons" style="color: #10b981; font-size: 24px;">check_circle</i>
-                    <h4 style="margin: 0; color: var(--txt-titulo, #1e293b); font-size: 16px; font-weight: 800; letter-spacing: 0.3px;">CONCIERGE DE CONVIDADOS</h4>
-                </div>
-                <div style="max-height: 240px; overflow-y: auto; padding-right: 5px;">
-                    ${blocosHTML.join('')}
-                </div>
-                <div style="font-size: 11px; color: #94a3b8; text-align: right; margin-top: 12px; font-weight: 500;">
-                    👆 Toque para fechar
+function agendarAutoSaveDatasEspeciaisSaaS() {
+    clearTimeout(timerAutoSaveDatasEspeciais);
+    const idAtual = periodoDataEspecialAtivoId;
+    if (!idAtual || !carrinhoDatasEspeciais[idAtual]) return;
+
+    const check = validarPeriodoDataEspecialSaaS(carrinhoDatasEspeciais[idAtual]);
+    if (!check.ok) {
+        setStatusAutoSaveDatasEspeciais('alerta', check.motivo);
+        return;
+    }
+
+    setStatusAutoSaveDatasEspeciais('salvando', 'Salvando...');
+    timerAutoSaveDatasEspeciais = setTimeout(() => {
+        timerAutoSaveDatasEspeciais = null;
+        persistirPeriodoDataEspecialFirebaseSaaS(idAtual);
+    }, 700);
+}
+
+function fecharTelaDatasEspeciaisSaaS() {
+    if (navigator.vibrate) navigator.vibrate(25);
+    if (timerAutoSaveDatasEspeciais) {
+        clearTimeout(timerAutoSaveDatasEspeciais);
+        timerAutoSaveDatasEspeciais = null;
+        persistirPeriodoDataEspecialFirebaseSaaS(periodoDataEspecialAtivoId);
+    }
+    executarFechamentoHubGeral();
+}
+
+function renderizarListaDatasEspeciaisSaaS() {
+    const container = document.getElementById('lista-datas-especiais-saas');
+    const lblQtd = document.getElementById('lbl-qtd-datas-especiais');
+    const editor = document.getElementById('editor-datas-especiais-saas');
+    if (!container) return;
+
+    const ids = Object.keys(carrinhoDatasEspeciais);
+    if (lblQtd) lblQtd.textContent = `Períodos Cadastrados (${ids.length})`;
+
+    if (ids.length === 0) {
+        container.innerHTML = `<div class="de-estado-vazio">Nenhuma data especial cadastrada. Clique em <b>+ Nova Data Especial</b> para começar.</div>`;
+        if (editor) editor.style.display = 'none';
+        return;
+    }
+
+    if (editor) editor.style.display = 'flex';
+    container.innerHTML = '';
+
+    ids.forEach((id) => {
+        const p = carrinhoDatasEspeciais[id];
+        const diasKeys = Object.keys(p.dias || {});
+        const qtdFechados = diasKeys.filter(d => p.dias[d]?.status === 'fechado').length;
+        const qtdIntervalos = diasKeys.reduce((acc, d) => acc + ((p.dias[d]?.intervalos || []).length), 0);
+
+        const faixaTxt = p.inicio === p.fim
+            ? formatarDataBRDatasEspeciais(p.inicio)
+            : `${formatarDataBRDatasEspeciais(p.inicio)} a ${formatarDataBRDatasEspeciais(p.fim)} (${diasKeys.length} dias)`;
+
+        const card = document.createElement('div');
+        card.className = `de-card-periodo ${id === periodoDataEspecialAtivoId ? 'selecionado' : ''} ${p.ativo !== false ? '' : 'inativo'}`;
+        card.onclick = () => selecionarPeriodoDataEspecialSaaS(id);
+
+        card.innerHTML = `
+            <div>
+                <div class="de-card-info-titulo">${p.titulo || '(Sem título)'}</div>
+                <div class="de-card-info-sub">
+                    <span>${faixaTxt}</span>
+                    ${qtdIntervalos > 0 ? `<span class="de-pill de-pill-roxa">${qtdIntervalos} intervalo(s)</span>` : ''}
+                    ${qtdFechados > 0 ? `<span class="de-pill de-pill-vermelha">${qtdFechados} dia(s) fechado(s)</span>` : ''}
                 </div>
             </div>
+            <div class="de-card-controles" onclick="event.stopPropagation()">
+                <label class="de-switch" title="Ativar / Pausar período">
+                    <input type="checkbox" ${p.ativo !== false ? 'checked' : ''} onchange="alternarAtivoDataEspecialSaaS('${id}', this.checked)">
+                    <span class="de-slider"></span>
+                </label>
+                <button type="button" class="de-btn de-btn-danger-soft" onclick="excluirPeriodoDataEspecialSaaS('${id}')" title="Excluir período">
+                    <span class="material-icons" style="font-size:16px;">delete</span>
+                </button>
+            </div>
         `;
-        
-        const tempoCalculado = 3000 + (totalMudancas * 1000); 
-        showToast(msgExtrato, "premium", tempoCalculado);
-
-    }).catch(err => {
-        console.error("Erro ao salvar Grade de Convidados:", err);
-        showToast("Erro ao gravar dados de convidados no banco.", "error");
+        container.appendChild(card);
     });
+}
+
+function selecionarPeriodoDataEspecialSaaS(id) {
+    if (timerAutoSaveDatasEspeciais && periodoDataEspecialAtivoId) {
+        clearTimeout(timerAutoSaveDatasEspeciais);
+        timerAutoSaveDatasEspeciais = null;
+        persistirPeriodoDataEspecialFirebaseSaaS(periodoDataEspecialAtivoId);
+    }
+    periodoDataEspecialAtivoId = id;
+    renderizarListaDatasEspeciaisSaaS();
+    renderizarEditorDatasEspeciaisSaaS();
+}
+
+function verificarConflitoDatasEspeciaisSaaS(inicioYMD, fimYMD, ignorarId = null) {
+    if (!inicioYMD || !fimYMD || fimYMD < inicioYMD) return null;
+
+    const datasTeste = gerarIntervaloDatasEspeciais(inicioYMD, fimYMD);
+    const ids = Object.keys(carrinhoDatasEspeciais || {});
+
+    for (let i = 0; i < ids.length; i++) {
+        const id = ids[i];
+        if (id === ignorarId) continue;
+
+        const p = carrinhoDatasEspeciais[id];
+        if (!p || p.ativo === false || !p.inicio || !p.fim) continue;
+
+        const dataColisao = datasTeste.find(d => d >= p.inicio && d <= p.fim);
+        if (dataColisao) {
+            return {
+                idConflito: id,
+                tituloConflito: (p.titulo && p.titulo.trim()) ? p.titulo.trim() : 'outro período ativo',
+                dataConflito: dataColisao
+            };
+        }
+    }
+    return null;
+}
+
+function obterProximaDataLivreEspecialSaaS(baseYMD) {
+    if (!baseYMD || !baseYMD.includes('-')) return baseYMD;
+    const [a, m, d] = baseYMD.split('-').map(Number);
+    const dt = new Date(a, m - 1, d);
+
+    for (let i = 0; i < 365; i++) {
+        const ymd = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+        if (!verificarConflitoDatasEspeciaisSaaS(ymd, ymd, null)) {
+            return ymd;
+        }
+        dt.setDate(dt.getDate() + 1);
+    }
+    return baseYMD;
+}
+
+function criarNovoPeriodoDataEspecialSaaS() {
+    if (navigator.vibrate) navigator.vibrate(25);
+    const novoId = `especial_${Date.now()}`;
+    const hoje = (typeof obterDataLocalYMDSaaS === 'function')
+        ? obterDataLocalYMDSaaS()
+        : new Date().toISOString().split('T')[0];
+    const dataInicialLivre = obterProximaDataLivreEspecialSaaS(hoje);
+
+    carrinhoDatasEspeciais[novoId] = {
+        titulo: '',
+        ativo: true,
+        inicio: dataInicialLivre,
+        fim: dataInicialLivre,
+        dias: {
+            [dataInicialLivre]: obterPadraoDiaDataEspecialSaaS(dataInicialLivre)
+        }
+    };
+    periodoDataEspecialAtivoId = novoId;
+    renderizarListaDatasEspeciaisSaaS();
+    renderizarEditorDatasEspeciaisSaaS();
+    setStatusAutoSaveDatasEspeciais('alerta', 'Informe o título');
+
+    const inpTitulo = document.getElementById('inp-de-titulo');
+    if (inpTitulo) inpTitulo.focus();
+}
+
+function alternarAtivoDataEspecialSaaS(id, ativo) {
+    const p = carrinhoDatasEspeciais[id];
+    if (!p) return;
+
+    if (ativo) {
+        const conflito = verificarConflitoDatasEspeciaisSaaS(p.inicio, p.fim, id);
+        if (conflito) {
+            if (navigator.vibrate) navigator.vibrate([30, 40, 30]);
+            showToast(`Conflito: ${formatarDataBRDatasEspeciais(conflito.dataConflito)} já pertence a "${conflito.tituloConflito}".`, 'warning', 4500);
+            renderizarListaDatasEspeciaisSaaS();
+            return;
+        }
+    }
+
+    p.ativo = ativo;
+    periodoDataEspecialAtivoId = id;
+    renderizarListaDatasEspeciaisSaaS();
+    agendarAutoSaveDatasEspeciaisSaaS();
+}
+
+function excluirPeriodoDataEspecialSaaS(id) {
+    const p = carrinhoDatasEspeciais[id];
+    if (!p) return;
+
+    showPrompt(
+        'Excluir Data Especial?',
+        `Deseja remover <b>${p.titulo || 'esta data especial'}</b>? A planilha voltará a seguir o Horário Padrão nestas datas.`,
+        () => {
+            database.ref(`${raizBanco}/config/Horarios/Especiais/${id}`).remove()
+                .then(() => {
+                    delete carrinhoDatasEspeciais[id];
+                    delete configDatasEspeciaisGlobal[id];
+                    const restantes = Object.keys(carrinhoDatasEspeciais);
+                    periodoDataEspecialAtivoId = restantes[0] || null;
+                    renderizarListaDatasEspeciaisSaaS();
+                    if (periodoDataEspecialAtivoId) renderizarEditorDatasEspeciaisSaaS();
+                    setStatusAutoSaveDatasEspeciais('salvo', 'Excluído ✓');
+                    showToast('Data especial removida.', 'success');
+                })
+                .catch((err) => {
+                    console.error('Erro ao excluir Data Especial:', err);
+                    showToast('Erro ao remover data especial.', 'error');
+                });
+        }
+    );
+}
+
+function renderizarEditorDatasEspeciaisSaaS() {
+    const p = carrinhoDatasEspeciais[periodoDataEspecialAtivoId];
+    if (!p) return;
+
+    const inpTitulo = document.getElementById('inp-de-titulo');
+    const inpInicio = document.getElementById('inp-de-inicio');
+    const inpFim = document.getElementById('inp-de-fim');
+    const tbody = document.getElementById('tbody-datas-especiais-saas');
+    if (!tbody) return;
+
+    if (inpTitulo) inpTitulo.value = p.titulo || '';
+    if (inpInicio) inpInicio.value = p.inicio || '';
+    if (inpFim) inpFim.value = p.fim || '';
+
+    tbody.innerHTML = '';
+    if (!p.dias) p.dias = {};
+
+    const datas = gerarIntervaloDatasEspeciais(p.inicio, p.fim);
+    datas.forEach((dataStr) => {
+        if (!p.dias[dataStr]) {
+            p.dias[dataStr] = obterPadraoDiaDataEspecialSaaS(dataStr);
+        }
+        const dObj = p.dias[dataStr];
+        const isFechado = dObj.status === 'fechado';
+
+        const tr = document.createElement('tr');
+        if (isFechado) tr.className = 'de-dia-fechado';
+        tr.innerHTML = `
+            <td>${formatarDiaCurtoDatasEspeciais(dataStr)}</td>
+            <td>
+                <select class="de-sel" onchange="alterarCampoDiaDataEspecialSaaS('${dataStr}', 'status', this.value)">
+                    <option value="aberto" ${!isFechado ? 'selected' : ''}>Aberto</option>
+                    <option value="fechado" ${isFechado ? 'selected' : ''}>Fechado</option>
+                </select>
+            </td>
+            <td><input type="time" class="de-inp" value="${dObj.abertura || '06:00'}" ${isFechado ? 'disabled' : ''} onchange="alterarCampoDiaDataEspecialSaaS('${dataStr}', 'abertura', this.value)"></td>
+            <td><input type="time" class="de-inp" value="${dObj.fechamento || '22:00'}" ${isFechado ? 'disabled' : ''} onchange="alterarCampoDiaDataEspecialSaaS('${dataStr}', 'fechamento', this.value)"></td>
+            <td>
+                ${isFechado ? '—' : `<button type="button" class="de-btn de-btn-roxo de-btn-add-intervalo" onclick="adicionarIntervaloDataEspecialSaaS('${dataStr}')" title="Adicionar Intervalo">+<span class="de-txt-intervalo-desktop"> Intervalo</span></button>`}
+            </td>
+        `;
+        tbody.appendChild(tr);
+
+        if (!isFechado && Array.isArray(dObj.intervalos)) {
+            dObj.intervalos.forEach((intv, idx) => {
+                const trInt = document.createElement('tr');
+                trInt.className = 'de-linha-intervalo';
+                trInt.innerHTML = `
+                    <td colspan="5">
+                        <div class="de-intervalo-flex">
+                            <span class="de-pill de-pill-roxa"><span class="material-icons" style="font-size:14px;">event_busy</span> Evento</span>
+                            <span>Das</span>
+                            <input type="time" class="de-inp" value="${intv.inicio || '12:00'}" onchange="alterarIntervaloDataEspecialSaaS('${dataStr}', ${idx}, 'inicio', this.value)">
+                            <span>às</span>
+                            <input type="time" class="de-inp" value="${intv.fim || '16:00'}" onchange="alterarIntervaloDataEspecialSaaS('${dataStr}', ${idx}, 'fim', this.value)">
+                            <input type="text" class="de-inp de-inp-motivo" value="${(intv.motivo || '').replace(/"/g, '&quot;')}" placeholder="Motivo do bloqueio (ex: Festa, Reunião)..." oninput="alterarIntervaloDataEspecialSaaS('${dataStr}', ${idx}, 'motivo', this.value)">
+                            <button type="button" class="de-btn de-btn-danger-soft" onclick="removerIntervaloDataEspecialSaaS('${dataStr}', ${idx})">Remover</button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(trInt);
+            });
+        }
+    });
+}
+
+function aoAlterarTituloDataEspecialSaaS(val) {
+    if (!carrinhoDatasEspeciais[periodoDataEspecialAtivoId]) return;
+    carrinhoDatasEspeciais[periodoDataEspecialAtivoId].titulo = val;
+    agendarAutoSaveDatasEspeciaisSaaS();
+}
+
+function aoAlterarDatasDataEspecialSaaS(qual) {
+    const p = carrinhoDatasEspeciais[periodoDataEspecialAtivoId];
+    if (!p) return;
+
+    const iniAnterior = p.inicio;
+    const fimAnterior = p.fim;
+
+    const inpIni = document.getElementById('inp-de-inicio');
+    const inpFim = document.getElementById('inp-de-fim');
+    const ini = inpIni.value;
+    let fim = inpFim.value;
+
+    if (qual === 'inicio' && (!fim || fim < ini)) {
+        fim = ini;
+        inpFim.value = fim;
+    }
+    if (fim < ini) {
+        showToast('A Data Fim não pode ser menor que a Data Início.', 'warning');
+        inpFim.value = ini;
+        fim = ini;
+    }
+
+    if (p.ativo !== false) {
+        const conflito = verificarConflitoDatasEspeciaisSaaS(ini, fim, periodoDataEspecialAtivoId);
+        if (conflito) {
+            if (navigator.vibrate) navigator.vibrate([30, 40, 30]);
+            inpIni.value = iniAnterior;
+            inpFim.value = fimAnterior;
+            showToast(`Conflito: ${formatarDataBRDatasEspeciais(conflito.dataConflito)} já pertence a "${conflito.tituloConflito}".`, 'warning', 4500);
+            return;
+        }
+    }
+
+    p.inicio = ini;
+    p.fim = fim;
+
+    const novasDatas = gerarIntervaloDatasEspeciais(ini, fim);
+    const novosDias = {};
+    novasDatas.forEach((d) => {
+        novosDias[d] = (p.dias && p.dias[d]) ? p.dias[d] : obterPadraoDiaDataEspecialSaaS(d);
+    });
+    p.dias = novosDias;
+
+    renderizarEditorDatasEspeciaisSaaS();
+    agendarAutoSaveDatasEspeciaisSaaS();
+}
+
+function alterarCampoDiaDataEspecialSaaS(dataStr, campo, valor) {
+    const p = carrinhoDatasEspeciais[periodoDataEspecialAtivoId];
+    if (!p || !p.dias || !p.dias[dataStr]) return;
+
+    p.dias[dataStr][campo] = valor;
+    if (campo === 'status' && valor === 'fechado') {
+        p.dias[dataStr].intervalos = [];
+    }
+    renderizarEditorDatasEspeciaisSaaS();
+    agendarAutoSaveDatasEspeciaisSaaS();
+}
+
+function adicionarIntervaloDataEspecialSaaS(dataStr) {
+    const p = carrinhoDatasEspeciais[periodoDataEspecialAtivoId];
+    if (!p || !p.dias || !p.dias[dataStr]) return;
+
+    p.dias[dataStr].intervalos = p.dias[dataStr].intervalos || [];
+    p.dias[dataStr].intervalos.push({ inicio: '12:00', fim: '16:00', motivo: '' });
+    renderizarEditorDatasEspeciaisSaaS();
+    agendarAutoSaveDatasEspeciaisSaaS();
+}
+
+function alterarIntervaloDataEspecialSaaS(dataStr, idx, campo, valor) {
+    const p = carrinhoDatasEspeciais[periodoDataEspecialAtivoId];
+    if (!p || !p.dias?.[dataStr]?.intervalos?.[idx]) return;
+
+    p.dias[dataStr].intervalos[idx][campo] = valor;
+    agendarAutoSaveDatasEspeciaisSaaS();
+}
+
+function removerIntervaloDataEspecialSaaS(dataStr, idx) {
+    const p = carrinhoDatasEspeciais[periodoDataEspecialAtivoId];
+    if (!p || !p.dias?.[dataStr]?.intervalos) return;
+
+    p.dias[dataStr].intervalos.splice(idx, 1);
+    renderizarEditorDatasEspeciaisSaaS();
+    agendarAutoSaveDatasEspeciaisSaaS();
+}
+
+function fecharTodosDiasDataEspecialSaaS() {
+    const p = carrinhoDatasEspeciais[periodoDataEspecialAtivoId];
+    if (!p || !p.dias) return;
+
+    Object.keys(p.dias).forEach((d) => {
+        p.dias[d].status = 'fechado';
+        p.dias[d].intervalos = [];
+    });
+    renderizarEditorDatasEspeciaisSaaS();
+    agendarAutoSaveDatasEspeciaisSaaS();
+}
+
+function aplicarPrimeiroDiaDataEspecialSaaS() {
+    const p = carrinhoDatasEspeciais[periodoDataEspecialAtivoId];
+    if (!p || !p.dias) return;
+
+    const keys = Object.keys(p.dias).sort();
+    if (keys.length < 2) return;
+    const modelo = p.dias[keys[0]];
+    keys.slice(1).forEach((d) => {
+        p.dias[d] = JSON.parse(JSON.stringify(modelo));
+    });
+    renderizarEditorDatasEspeciaisSaaS();
+    agendarAutoSaveDatasEspeciaisSaaS();
+}
+
+function sincronizarUiPrazoFaxinaDatasEspeciaisSaaS(dias) {
+    const diasValidos = [7, 30, 90].includes(parseInt(dias, 10)) ? parseInt(dias, 10) : 7;
+    diasLimpezaDatasEspeciaisAtual = diasValidos;
+
+    const badge = document.getElementById('badge-de-prazo-faxina');
+    if (badge) badge.textContent = `${diasValidos}d`;
+
+    document.querySelectorAll('#modal-de-faxina-saas .de-radio-card').forEach((card) => {
+        const ehSelecionado = parseInt(card.dataset.val, 10) === diasValidos;
+        card.classList.toggle('ativo', ehSelecionado);
+        const radio = card.querySelector('input[type="radio"]');
+        if (radio) radio.checked = ehSelecionado;
+    });
+}
+
+function abrirModalFaxinaDatasEspeciaisSaaS() {
+    if (navigator.vibrate) navigator.vibrate(20);
+    const diasRam = (typeof diasLimpezaDatasEspeciaisGlobal !== 'undefined')
+        ? parseInt(diasLimpezaDatasEspeciaisGlobal, 10)
+        : diasLimpezaDatasEspeciaisAtual;
+    sincronizarUiPrazoFaxinaDatasEspeciaisSaaS(diasRam);
+
+    const hint = document.getElementById('de-mini-autosave-hint');
+    if (hint) {
+        hint.innerHTML = `<span class="material-icons" style="font-size:14px; color:#7c3aed;">cloud_done</span><span>Alterações salvas automaticamente</span>`;
+    }
+
+    const modal = document.getElementById('modal-de-faxina-saas');
+    if (modal) modal.classList.add('aberto');
+}
+
+function fecharModalFaxinaDatasEspeciaisSaaS() {
+    const modal = document.getElementById('modal-de-faxina-saas');
+    if (modal) modal.classList.remove('aberto');
+}
+
+function selecionarPrazoFaxinaDatasEspeciaisSaaS(dias) {
+    const diasValidos = [7, 30, 90].includes(parseInt(dias, 10)) ? parseInt(dias, 10) : 7;
+    if (navigator.vibrate) navigator.vibrate(25);
+
+    sincronizarUiPrazoFaxinaDatasEspeciaisSaaS(diasValidos);
+    setStatusAutoSaveDatasEspeciais('salvando', 'Salvando...');
+
+    const hint = document.getElementById('de-mini-autosave-hint');
+    if (hint) {
+        hint.innerHTML = `<span class="material-icons" style="font-size:14px; color:#7c3aed;">sync</span><span>Salvando...</span>`;
+    }
+
+    database.ref(`${raizBanco}/config/DiasLimpezaDatasEspeciais`).set(diasValidos)
+        .then(() => {
+            diasLimpezaDatasEspeciaisGlobal = diasValidos;
+            window.diasLimpezaDatasEspeciaisGlobal = diasValidos;
+            if (typeof configRegrasGlobal === 'object' && configRegrasGlobal) {
+                configRegrasGlobal.DiasLimpezaDatasEspeciais = diasValidos;
+            }
+            setStatusAutoSaveDatasEspeciais('salvo', 'Salvo ✓');
+            if (hint) {
+                hint.innerHTML = `<span class="material-icons" style="font-size:14px; color:#10b981;">cloud_done</span><span>Salvo automaticamente ✓</span>`;
+            }
+        })
+        .catch((err) => {
+            console.error('Erro ao salvar prazo de auto-limpeza de Datas Especiais:', err);
+            setStatusAutoSaveDatasEspeciais('alerta', 'Erro ao salvar');
+            if (hint) {
+                hint.innerHTML = `<span class="material-icons" style="font-size:14px; color:#dc2626;">error_outline</span><span>Erro ao salvar no banco</span>`;
+            }
+        });
 }

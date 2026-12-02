@@ -270,24 +270,18 @@ function prepararDadosEPotesSaaS(inscritosCatMap, tamanhoGrupoConfig = 4) {
 
     // 🎯 CASO DE GRUPO ÚNICO (PIRÂMIDE / BARRAGEM / CHAVE ÚNICA):
     if (numGrupos <= 1) {
-        const idsShuffled = [...ids];
-        for (let i = idsShuffled.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [idsShuffled[i], idsShuffled[j]] = [idsShuffled[j], idsShuffled[i]];
-        }
-
         const potes = [{ poteNum: 1, atletas: [...ids] }];
         const sequenciaSorteio = [];
         const gruposMapeados = { GRUPO_1: [] };
 
-        idsShuffled.forEach((atletaId, index) => {
+        ids.forEach((atletaId, index) => {
             const atletaObj = (typeof jogadoresGlobal !== 'undefined' && jogadoresGlobal[atletaId]) ? jogadoresGlobal[atletaId] : {};
             const nomeAtleta = atletaObj.apelido || atletaObj.nomeCompleto || "Atleta";
 
             sequenciaSorteio.push({
                 idAtleta: atletaId,
                 nomeAtleta: nomeAtleta,
-                seedNum: (ids.indexOf(atletaId) + 1),
+                seedNum: index + 1,
                 poteNum: 1,
                 grupoDestino: "GRUPO_1"
             });
@@ -398,7 +392,15 @@ function prepararDadosEPotesSaaS(inscritosCatMap, tamanhoGrupoConfig = 4) {
 // ========================================================
 function playBounceSoundPotes() {
     try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!window.audioCtxPotesSaaS || window.audioCtxPotesSaaS.state === 'closed') {
+            window.audioCtxPotesSaaS = new AudioCtx();
+        }
+        const ctx = window.audioCtxPotesSaaS;
+        if (ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+        }
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'sine';
@@ -485,6 +487,7 @@ window.SorteioPotes = {
             currentIndex: 0,
             autoTimer: null,
             isFastMode: false,
+            concluido: false,
             torneioNome: nomeTorneio || "TORNEIO",
             callbackConclusao: callbackConclusao
         };
@@ -579,7 +582,7 @@ window.SorteioPotes = {
 
     sortearTudoRapidoSaaS: function () {
         const s = sorteioPotesGlobal;
-        if (s.isFastMode) return;
+        if (s.isFastMode || s.concluido) return;
         s.isFastMode = true;
 
         if (s.autoTimer) clearInterval(s.autoTimer);
@@ -600,6 +603,8 @@ window.SorteioPotes = {
 
     concluirSorteioSaaS: function () {
         const s = sorteioPotesGlobal;
+        if (s.concluido) return;
+        s.concluido = true;
         if (s.autoTimer) clearInterval(s.autoTimer);
 
         const elStatus = document.getElementById('statusTextPotes');

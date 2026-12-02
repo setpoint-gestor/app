@@ -380,8 +380,6 @@ function renderizarVisaoMataMataSaaS(containerAlvo, chaveCatData, idLogado, part
 
         let htmlCardsJogo = '';
 
-        const ehMobile = window.innerWidth <= 768; 
-
 		rodadaFase.forEach((confItem, idxJogo) => {
 			// Paginação por blocos apenas nas fases que ultrapassam 8 jogos; na reta final exibe as duas semifinais completas
 			if (!ehEtapaFinal && totalJogosFoco > jogosPorBloco) {
@@ -447,9 +445,6 @@ function renderizarVisaoMataMataSaaS(containerAlvo, chaveCatData, idLogado, part
                 const setaJ2 = p2Venceu
                     ? '<span style="width: 14px; min-width: 14px; font-size: 10px; color: #0f172a; text-align: center; display: inline-block; flex-shrink: 0;">◀</span>'
                     : '<span style="width: 14px; min-width: 14px; display: inline-block; flex-shrink: 0;"></span>';
-
-                // Adicione a trava de estilo inline no card para anular o margin-top do CSS global
-				const estiloCardMobile = ehMobile ? 'style="margin: auto 0 !important;"' : '';
 
                 htmlCardsJogo += `
 					<div class="match-card ${p1 && p2 ? 'active-match' : ''} ${ehVoce ? 'voce' : ''}" ${idAncora} style="width: 100%; box-sizing: border-box;">
@@ -665,9 +660,12 @@ async function executarExportacaoMataMataPNGSaaS() {
         return 0;
     };
 
-    const chaveCat = (typeof abaClasseAtivaSaaS !== 'undefined' && typeof abaGeneroAtivaSaaS !== 'undefined')
-        ? (confRanking.divisaoGenero === 'unificado' ? `${abaClasseAtivaSaaS}_UNIFICADO` : `${abaClasseAtivaSaaS}_${abaGeneroAtivaSaaS}`)
-        : '';
+    const ehHistoricoExport = !!(typeof edicaoHistoricaFocoSaaS !== 'undefined' && edicaoHistoricaFocoSaaS);
+    const chaveCat = (ehHistoricoExport && typeof categoriaHistoricaAtivaSaaS !== 'undefined' && categoriaHistoricaAtivaSaaS)
+        ? categoriaHistoricaAtivaSaaS
+        : ((typeof abaClasseAtivaSaaS !== 'undefined' && typeof abaGeneroAtivaSaaS !== 'undefined')
+            ? (confRanking.divisaoGenero === 'unificado' ? `${abaClasseAtivaSaaS}_UNIFICADO` : `${abaClasseAtivaSaaS}_${abaGeneroAtivaSaaS}`)
+            : '');
 
     const buscarDadosAtpPartida = (idA, idB) => {
         if (!idA || !idB) {

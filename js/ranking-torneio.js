@@ -3441,18 +3441,19 @@ async function encerrarFase3EAvancarSaaS() {
                 const partidasMap = snapPartidas.exists() ? snapPartidas.val() : {};
 
                 const tamanhoGrupo = parseInt(conf.grupos?.tamanhoGrupo, 10) || 3;
-                const classificadosQtd = parseInt(conf.grupos?.classificadosGrupo, 10) || 2;
+                const classificadosRaw = conf.grupos?.classificadosGrupo;
                 const criterioDesempate = conf.grupos?.criterioDesempate || 'games_confronto_sorteio';
                 const ptsVit = parseInt(conf.grupos?.pontosVitoria, 10) || 3;
                 const ptsDer = parseInt(conf.grupos?.pontosDerrota, 10) || 1;
 
                 Object.keys(tabelasMap).forEach(chaveCat => {
-                    const idsArray = tabelasMap[chaveCat] || [];
-                    if (!Array.isArray(idsArray) || idsArray.length === 0) return;
+                    const idsBrutos = tabelasMap[chaveCat] || [];
+                    const idsValidos = Array.isArray(idsBrutos) ? idsBrutos.filter(Boolean) : [];
+                    if (idsValidos.length === 0) return;
 
                     const estatisticas = {};
                     const confrontosDiretos = {};
-                    idsArray.forEach(id => { estatisticas[id] = { j: 0, v: 0, d: 0, sg: 0, pts: 0 }; });
+                    idsValidos.forEach(id => { estatisticas[id] = { j: 0, v: 0, d: 0, sg: 0, pts: 0 }; });
 
                     Object.values(partidasMap).forEach(partida => {
                         if (partida.status === 'finalizada' && partida.categoria === chaveCat) {
@@ -3480,10 +3481,33 @@ async function encerrarFase3EAvancarSaaS() {
                         }
                     });
 
+                    // Agrupamento oficial equilibrado e sem slots null
+                    let gruposChave = [];
+                    if (typeof montarGruposUniversaisSaaS === 'function') {
+                        gruposChave = montarGruposUniversaisSaaS(idsValidos, {}, tamanhoGrupo);
+                    } else {
+                        const numGrupos = Math.max(1, Math.ceil(idsValidos.length / tamanhoGrupo));
+                        const base = Math.floor(idsValidos.length / numGrupos);
+                        const resto = idsValidos.length % numGrupos;
+                        let cursor = 0;
+                        for (let g = 0; g < numGrupos; g++) {
+                            const tam = base + (g < resto ? 1 : 0);
+                            gruposChave.push(idsValidos.slice(cursor, cursor + tam));
+                            cursor += tam;
+                        }
+                    }
+
+                    const classificadosQtd = (classificadosRaw === 'dinamico')
+                        ? (gruposChave.length <= 1 ? 2 : (gruposChave.length === 2 ? 2 : 1))
+                        : (parseInt(classificadosRaw, 10) || 2);
+
                     const classificadosMataMata = [];
-                    for (let i = 0; i < idsArray.length; i += tamanhoGrupo) {
-                        const membrosChave = idsArray.slice(i, i + tamanhoGrupo);
-                        membrosChave.sort((a, b) => {
+                    gruposChave.forEach(grupoObj => {
+                        const listaMembrosRaw = Array.isArray(grupoObj)
+                            ? grupoObj
+                            : (grupoObj?.membros || grupoObj?.jogadores || grupoObj?.atletas || grupoObj?.ids || []);
+                        const membrosOrdenados = [...listaMembrosRaw].filter(Boolean);
+                        membrosOrdenados.sort((a, b) => {
                             const stA = estatisticas[a] || { pts: 0, sg: 0, v: 0 };
                             const stB = estatisticas[b] || { pts: 0, sg: 0, v: 0 };
                             if (stB.pts !== stA.pts) return stB.pts - stA.pts;
@@ -3498,8 +3522,8 @@ async function encerrarFase3EAvancarSaaS() {
                             }
                             return stB.v - stA.v;
                         });
-                        classificadosMataMata.push(...membrosChave.slice(0, classificadosQtd));
-                    }
+                        classificadosMataMata.push(...membrosOrdenados.slice(0, classificadosQtd));
+                    });
 
                     const resultadoMM = gerarCruzamentosMataMataSaaS(classificadosMataMata, classificadosQtd, chaveCat);
 

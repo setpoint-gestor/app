@@ -12,7 +12,7 @@ function verificarQuadraBloqueadaPorPlanoB2BSaaS(nomeOuChaveQuadra) {
     const infoClube = (typeof infoClubeGlobal !== 'undefined' && infoClubeGlobal) ? infoClubeGlobal : {};
     const idClube = (typeof clubeAtivoId !== 'undefined' && clubeAtivoId) ? clubeAtivoId : null;
     const estadoTrial = obterEstadoTrialB2B(infoClube, idClube);
-    const limiteEfetivo = parseInt(estadoTrial.limiteEfetivoQuadras, 10) || 1;
+    const limiteEfetivo = parseInt(estadoTrial.limiteEfetivoQuadras, 10) || 1; 
 
     if (limiteEfetivo >= 999) return false;
 
@@ -143,6 +143,12 @@ function abrirAgendamentoSaaS(dia, hora) {
         } else {
             showToast("Quadra bloqueada no Plano Starter após o fim do período de teste.", "warning");
         }
+        return;
+    }
+
+    const erroPermissaoAgendar = validarPermissaoUsuarioAgendarSaaS();
+    if (erroPermissaoAgendar) {
+        showToast(erroPermissaoAgendar, "warning");
         return;
     }
 	
@@ -536,7 +542,8 @@ function abrirAgendamentoSaaS(dia, hora) {
 										(celAtual.classList.contains('celula-dupla') && celAtual.textContent.trim() !== 'Dupla') || 
 										(valDuracao !== 'ranking' && celAtual.classList.contains('celula-torneio')) ||
 										(valDuracao === 'ranking' && celAtual.classList.contains('celula-torneio') && celAtual.textContent.trim() !== 'Ranking') ||
-										celAtual.classList.contains('celula-bloqueada');
+										celAtual.classList.contains('celula-bloqueada') ||
+										celAtual.classList.contains('celula-evento');
 
 					if (estaOcupada) continue;
 					
@@ -555,7 +562,8 @@ function abrirAgendamentoSaaS(dia, hora) {
 												(celSeguinte.classList.contains('celula-dupla') && celSeguinte.textContent.trim() !== 'Dupla') || 
 												(valDuracao !== 'ranking' && celSeguinte.classList.contains('celula-torneio')) ||
 												(valDuracao === 'ranking' && celSeguinte.classList.contains('celula-torneio') && celSeguinte.textContent.trim() !== 'Ranking') ||
-												celSeguinte.classList.contains('celula-bloqueada');
+												celSeguinte.classList.contains('celula-bloqueada') ||
+												celSeguinte.classList.contains('celula-evento');
 
 						if (seguinteOcupada) continue;
 					}
@@ -603,7 +611,8 @@ function abrirAgendamentoSaaS(dia, hora) {
 					(celSeguinte.classList.contains('celula-dupla') && celSeguinte.textContent.trim() !== 'Dupla') || 
 					(valDuracao !== 'ranking' && celSeguinte.classList.contains('celula-torneio')) ||
 					(valDuracao === 'ranking' && celSeguinte.classList.contains('celula-torneio') && celSeguinte.textContent.trim() !== 'Ranking') ||
-					celSeguinte.classList.contains('celula-bloqueada')
+					celSeguinte.classList.contains('celula-bloqueada') ||
+					celSeguinte.classList.contains('celula-evento')
 				) : true;
 
 				const limiteFisicoExcedido = (horaFoco + duracaoReal > 23); // 🏆 Usa a duração real aqui
@@ -613,8 +622,13 @@ function abrirAgendamentoSaaS(dia, hora) {
 				
 				const rankingExige2h = (duracaoRankingConfig === 2);
 
+				const cfgNobreUI = (!verificarIsencaoAdministrativaSaaS() && typeof obterConfigHorarioNobreAtivaSaaS === 'function')
+					? obterConfigHorarioNobreAtivaSaaS()
+					: null;
+				const bloqueio2hPorNobre = !!(cfgNobreUI && cfgNobreUI.apenas1h && isSlotNoHorarioNobreSaaS(diaSel, horaFoco, 2));
+
 				const deveOcultarOpcoesLongas = (horarioBloqueadoPelaTabela !== null && horarioBloqueadoPelaTabela !== undefined)
-					? (seguinteOcupada || limiteFisicoExcedido) 
+					? (seguinteOcupada || limiteFisicoExcedido || bloqueio2hPorNobre) 
 					: (!existeSequenciaNoDia);                  
 
 				if (deveOcultarOpcoesLongas) {
@@ -1728,6 +1742,128 @@ function validarRegraDuplasSaaS(isDupla, qtdJogadores) {
     return null; // Sinal Verde
 }
 
+function verificarIsencaoAdministrativaSaaS() {
+    if (typeof isGestorLogado !== 'undefined' && isGestorLogado === true) return true;
+    if (localStorage.getItem('god_mode_clube')) return true;
+    try {
+        const perfis = JSON.parse(localStorage.getItem('jogadorLogadoPerfis') || '{}');
+        if (perfis['Admin'] === true) return true;
+    } catch (e) {}
+    return false;
+}
+
+function validarPermissaoUsuarioAgendarSaaS() {
+    if (verificarIsencaoAdministrativaSaaS()) return null;
+
+    const regras = (typeof configRegrasGlobal !== 'undefined' && configRegrasGlobal) ? configRegrasGlobal : {};
+    const perm = regras.PermiteAgendar || {};
+
+    let perfis = {};
+    try { perfis = JSON.parse(localStorage.getItem('jogadorLogadoPerfis') || '{}'); } catch (e) {}
+    const ehProfessor = perfis['Professor'] === true || perfis['Prof'] === true;
+
+    const socioRaw = (localStorage.getItem('jogadorLogadoSocio') || 'titular').toLowerCase().trim();
+
+    if (ehProfessor) {
+        const profPermitido = perm.Professor !== undefined ? (perm.Professor === true) : (regras.PermiteAgendarProfessor !== false);
+        if (!profPermitido) {
+            return "Professores não possuem permissão para criar agendamentos pelo aplicativo.";
+        }
+        return null;
+    }
+
+    if (socioRaw === 'dependente') {
+        const depPermitido = perm.Dependente !== undefined ? (perm.Dependente === true) : (regras.PermiteAgendarDependente === true);
+        if (!depPermitido) {
+            return "Sócios Dependentes não possuem permissão para realizar agendamentos.";
+        }
+    } else if (socioRaw === 'visitante' || socioRaw === 'staff') {
+        const staffPermitido = perm.Staff !== undefined ? (perm.Staff === true) : (regras.PermiteAgendarStaff === true);
+        if (!staffPermitido) {
+            return "Perfis Staff / Visitantes não possuem permissão para realizar agendamentos.";
+        }
+    } else {
+        const titPermitido = perm.Titular !== undefined ? (perm.Titular === true) : (regras.PermiteAgendarTitular !== false);
+        if (!titPermitido) {
+            return "Sócios Titulares estão temporariamente bloqueados para realizar agendamentos.";
+        }
+    }
+
+    return null;
+}
+
+function obterConfigHorarioNobreAtivaSaaS() {
+    const regras = (typeof configRegrasGlobal !== 'undefined' && configRegrasGlobal) ? configRegrasGlobal : {};
+    if (regras.RestricaoNobre !== true) return null;
+
+    const hn = regras.HorarioNobre || {};
+    return {
+        inicio: hn.inicio !== undefined ? parseInt(hn.inicio, 10) : 18,
+        fim: hn.fim !== undefined ? parseInt(hn.fim, 10) : 21,
+        dias: hn.dias || 'seg_sex',
+        apenas1h: hn.apenas1h !== undefined ? (hn.apenas1h === true) : true,
+        apenasDuplas: hn.apenasDuplas === true
+    };
+}
+
+function isSlotNoHorarioNobreSaaS(diaColuna, horaInicio, duracaoHoras = 1) {
+    const cfg = obterConfigHorarioNobreAtivaSaaS();
+    if (!cfg) return false;
+
+    const d = parseInt(diaColuna, 10) || 1; // 1=Seg ... 5=Sex, 6=Sáb, 7=Dom
+    if (cfg.dias === 'seg_sex' && (d === 6 || d === 7)) return false;
+
+    const hIni = parseInt(horaInicio, 10);
+    const hFim = hIni + (parseInt(duracaoHoras, 10) || 1);
+
+    return (hIni < cfg.fim) && (hFim > cfg.inicio);
+}
+
+function validarRestricaoHorarioNobreSaaS(pacote, qtdJogadores) {
+    if (verificarIsencaoAdministrativaSaaS() || pacote.isRanking) return null;
+
+    const cfg = obterConfigHorarioNobreAtivaSaaS();
+    if (!cfg) return null;
+
+    if (!isSlotNoHorarioNobreSaaS(pacote.dia, pacote.hora, pacote.duracao)) return null;
+
+    if (cfg.apenas1h && pacote.duracao > 1) {
+        return `Horário Nobre (${cfg.inicio}h às ${cfg.fim}h): apenas reservas de 1 hora são permitidas neste período.`;
+    }
+
+    if (cfg.apenasDuplas && qtdJogadores < 4) {
+        return `Horário Nobre (${cfg.inicio}h às ${cfg.fim}h): apenas jogos de duplas (4 atletas) são permitidos neste período.`;
+    }
+
+    return null;
+}
+
+function reservaContemAtletaExatoSaaS(reserva, nomeCompletoBusca, apelidoBusca = "") {
+    if (!reserva) return false;
+    const norm = (txt) => (txt || "").trim().toUpperCase();
+
+    const listaCompletos = (reserva.jogadores_completo || "")
+        .split(',')
+        .map(s => norm(s))
+        .filter(Boolean);
+
+    const listaApelidos = (reserva.jogadores || "")
+        .split(',')
+        .map(s => norm(s))
+        .filter(Boolean);
+
+    const alvoCompleto = norm(nomeCompletoBusca);
+    const alvoApelido = norm(apelidoBusca);
+
+    if (alvoCompleto && (listaCompletos.includes(alvoCompleto) || listaApelidos.includes(alvoCompleto))) {
+        return true;
+    }
+    if (alvoApelido && (listaApelidos.includes(alvoApelido) || listaCompletos.includes(alvoApelido))) {
+        return true;
+    }
+    return false;
+}
+
 function validarAntiMonopolioSaaS(listaNomesCompletos, listaApelidos, todasReservas, limiteAtivo) {
     if (limiteAtivo <= 0 || !todasReservas) return null; // Regra desligada ou banco vazio
 
@@ -1753,9 +1889,9 @@ function validarAntiMonopolioSaaS(listaNomesCompletos, listaApelidos, todasReser
 
             // Só libera a cota do jogador quando o jogo realmente chegar ao fim!
             if (dataTermino > agora) {
-                const jogadoresDestaReserva = (r.jogadores_completo || r.jogadores || "").toUpperCase();
-                listaNomesCompletos.forEach(nome => {
-                    if (jogadoresDestaReserva.includes(nome.toUpperCase())) {
+                listaNomesCompletos.forEach((nome, idx) => {
+                    const apelido = listaApelidos[idx] || "";
+                    if (reservaContemAtletaExatoSaaS(r, nome, apelido)) {
                         contagemPorJogador[nome.toUpperCase()]++;
                     }
                 });
@@ -1805,11 +1941,10 @@ function validarConflitoHorarioAtletaSaaS(listaNomesCompletos, listaApelidos, pa
             const haSobreposicao = (hInicioReserva < horaFimAlvo) && (hFimReserva > horaInicioAlvo);
 
             if (haSobreposicao) {
-                const jogadoresReservaStr = (r.jogadores_completo || r.jogadores || "").toUpperCase();
-
                 listaNomesCompletos.forEach((nome, idx) => {
-                    if (jogadoresReservaStr.includes(nome.toUpperCase())) {
-                        const apelidoConf = listaApelidos[idx] || nome;
+                    const apelido = listaApelidos[idx] || "";
+                    if (reservaContemAtletaExatoSaaS(r, nome, apelido)) {
+                        const apelidoConf = apelido || nome;
                         const primeiroNome = apelidoConf.trim().split(' ')[0];
                         const numQuadra = quadraKey.match(/\d+/);
                         const qNomeVisual = numQuadra ? `Quadra ${numQuadra[0]}` : quadraKey;
@@ -1905,6 +2040,14 @@ function validarEAgendarPartidaSaas() {
             showToast("Este horário é exclusivo para partidas do Ranking.", "error");
             return;
         }
+		
+		const isEventoOuBloqueadoEsp = (celAlvo1Esp && (celAlvo1Esp.classList.contains('celula-evento') || celAlvo1Esp.classList.contains('celula-bloqueada'))) ||
+                                       (celAlvo2Esp && (celAlvo2Esp.classList.contains('celula-evento') || celAlvo2Esp.classList.contains('celula-bloqueada')));
+        if (isEventoOuBloqueadoEsp) {
+            showToast("Horário indisponível: bloqueado por Data Especial / Evento.", "error");
+            return;
+        }
+		
         let organizadorEspecial = "";
         let textoGrid = "";
         let motivoOpcional = "";
@@ -2000,6 +2143,13 @@ function validarEAgendarPartidaSaas() {
         showToast("Este horário é exclusivo para partidas do Ranking.", "error"); 
         return;
     }
+	
+	const isEventoOuBloqueado = (celAlvo1 && (celAlvo1.classList.contains('celula-evento') || celAlvo1.classList.contains('celula-bloqueada'))) ||
+                                (celAlvo2 && (celAlvo2.classList.contains('celula-evento') || celAlvo2.classList.contains('celula-bloqueada')));
+    if (isEventoOuBloqueado) {
+        showToast("Horário indisponível: bloqueado por Data Especial / Evento.", "error");
+        return;
+    }
 
     // ----------------------------------------------------
     // 🚨 CAPTURA ESTRUTURADA DE ATLETAS E CONVIDADOS
@@ -2080,9 +2230,21 @@ function validarEAgendarPartidaSaas() {
     // ----------------------------------------------------
     // 2. ALFÂNDEGA SÍNCRONA
     // ----------------------------------------------------
+    const erroPermissao = validarPermissaoUsuarioAgendarSaaS();
+    if (erroPermissao) {
+        showToast(erroPermissao, "error");
+        return;
+    }
+
     const erroDuplas = validarRegraDuplasSaaS(pacote.isDupla, qtdJogadoresPreenchidos);
     if (erroDuplas) {
         showToast(erroDuplas, "error");
+        return;
+    }
+
+    const erroNobre = validarRestricaoHorarioNobreSaaS(pacote, qtdJogadoresPreenchidos);
+    if (erroNobre) {
+        showToast(erroNobre, "error", 4500);
         return;
     }
 
@@ -2107,6 +2269,9 @@ function validarEAgendarPartidaSaas() {
     // 3. A GRANDE LEITURA (Snapshot + Resolução de Nomes)
     // ----------------------------------------------------
     const limiteAtivo = (configRegrasGlobal && configRegrasGlobal.LimiteReservas !== undefined) ? parseInt(configRegrasGlobal.LimiteReservas) : 3;
+
+    let caminhoKey1 = "";
+    let key1Committed = false;
 
     Promise.all([
         database.ref(`${raizBanco}/jogadores`).once('value'),
@@ -2365,10 +2530,10 @@ function validarEAgendarPartidaSaas() {
         }
 
         const chaveReservaLimpa = `${pacote.dia}_${pacote.hora}`;
-        const caminhoKey1 = `${raizBanco}/reservas/${pacote.quadraAlvo}/${chaveReservaLimpa}`;
+        caminhoKey1 = `${raizBanco}/reservas/${pacote.quadraAlvo}/${chaveReservaLimpa}`;
         const caminhoKey2 = `${raizBanco}/reservas/${pacote.quadraAlvo}/${pacote.dia}_${pacote.hora + 1}`;
 
-        let key1Committed = false;
+        key1Committed = false;
 
         return database.ref(caminhoKey1).transaction(currentData => {
             if (currentData === null || currentData.status === 'aula_cancelada') return objetoReservaReferencia;

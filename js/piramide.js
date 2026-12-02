@@ -168,9 +168,10 @@ function renderizarVisaoPiramideSaaS(containerAlvo, listaIDs, idLogado, fnAltern
         listaExibicaoVisual.push(listaIDs[28]); // 1º espaço: O 29º colocado real
         listaExibicaoVisual.push("GHOST_DOTS"); // 2º espaço: O card fantasma de três pontinhos [...]
         
-        // 3. Preenche os 5 espaços finais com os oponentes válidos e o próprio jogador logado na ponta
-        for (let i = idxLogado - 4; i <= idxLogado; i++) {
-            if (listaIDs[i]) {
+        // 3. Preenche os 5 espaços finais com os oponentes válidos e o próprio jogador logado na ponta (sem sobrepor índices <= 28)
+        const inicioFoco = Math.max(29, idxLogado - 4);
+        for (let i = inicioFoco; i <= idxLogado; i++) {
+            if (listaIDs[i] && !listaExibicaoVisual.includes(listaIDs[i])) {
                 listaExibicaoVisual.push(listaIDs[i]);
             } else {
                 listaExibicaoVisual.push("GHOST_DOTS"); // Fallback de segurança se a lista acabar
@@ -195,17 +196,6 @@ function renderizarVisaoPiramideSaaS(containerAlvo, listaIDs, idLogado, fnAltern
     const totalTiers = tiers.length;
     const minWidth = 26;
     const maxWidth = 100;
-
-    // 🎯 Registra a função de troca rápida de categoria na pirâmide
-    window.trocarCategoriaPiramideSaaS = function(novaCat) {
-        if (navigator.vibrate) navigator.vibrate(15);
-        const partes = novaCat.replace('CLASSE_', '').split('_');
-        if (typeof abaClasseAtivaSaaS !== 'undefined') abaClasseAtivaSaaS = partes[0] || 'B';
-        if (typeof abaGeneroAtivaSaaS !== 'undefined') abaGeneroAtivaSaaS = partes[1] || 'MASCULINO';
-        if (typeof renderizarLeaderboardSaaS === 'function') {
-            renderizarLeaderboardSaaS();
-        }
-    };
 
     // 🏷️ Pílulas de Navegação de Categoria (Canto Superior Esquerdo)
     let btnPillsHtml = '';

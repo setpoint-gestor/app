@@ -531,9 +531,118 @@ function renderizarDadosPlanilha(reservas) {
 
 
 // ====================================================================
+// 📅 AUXILIARES: RESOLUÇÃO DE DATAS ESPECIAIS NA PLANILHA (SSOT)
+// ====================================================================
+function obterDataYMDColunaPlanilhaSaaS(diaIdx) {
+    const linhaDatas = document.getElementById('linha-datas-tabela');
+    if (!linhaDatas || !linhaDatas.children[diaIdx - 1]) return null;
+    const txt = (linhaDatas.children[diaIdx - 1].textContent || '').trim();
+    if (!txt.includes('/')) return null;
+    const [d, m, a] = txt.split('/');
+    if (!d || !m || !a) return null;
+    return `${a}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
+}
+
+function obterRegraDiaEfetivaSaaS(diaIdx, dataYMD) {
+    // 1. Prioridade Máxima: Data Especial ativa para esta data exata
+    if (dataYMD && typeof configDatasEspeciaisGlobal !== 'undefined' && configDatasEspeciaisGlobal) {
+        const ids = Object.keys(configDatasEspeciaisGlobal);
+        for (let i = 0; i < ids.length; i++) {
+            const p = configDatasEspeciaisGlobal[ids[i]];
+            if (!p || p.ativo === false || !p.dias || !p.dias[dataYMD]) continue;
+            const dEsp = p.dias[dataYMD];
+            return {
+                origem: 'especial',
+                titulo: p.titulo || 'Data Especial',
+                status: dEsp.status === 'fechado' ? 'fechado' : 'aberto',
+                abertura: dEsp.abertura || '06:00',
+                fechamento: dEsp.fechamento || '23:00',
+                intervalos: Array.isArray(dEsp.intervalos) ? dEsp.intervalos : []
+            };
+        }
+    }
+
+    // 2. Fallback: Horário Padrão da Arena
+    if (typeof regrasHorariosSaaS !== 'undefined' && regrasHorariosSaaS && regrasHorariosSaaS[diaIdx]) {
+        const pad = regrasHorariosSaaS[diaIdx];
+        return {
+            origem: 'padrao',
+            titulo: '',
+            status: pad.status === 'fechado' ? 'fechado' : 'aberto',
+            abertura: pad.abertura || '06:00',
+            fechamento: pad.fechamento || '23:00',
+            intervalos: []
+        };
+    }
+
+    return null;
+}
+
+function obterIntervaloEventoHoraSaaS(regraDia, horaInt) {
+    if (!regraDia || !Array.isArray(regraDia.intervalos) || regraDia.intervalos.length === 0) return null;
+    const slotIniMin = horaInt * 60;
+    const slotFimMin = (horaInt + 1) * 60;
+
+    for (let i = 0; i < regraDia.intervalos.length; i++) {
+        const intv = regraDia.intervalos[i];
+        if (!intv || !intv.inicio || !intv.fim) continue;
+        const [hi, mi] = intv.inicio.split(':').map(Number);
+        const [hf, mf] = intv.fim.split(':').map(Number);
+        const iniMin = (hi * 60) + (mi || 0);
+        const fimMin = (hf * 60) + (mf || 0);
+        if (fimMin > iniMin && slotIniMin < fimMin && slotFimMin > iniMin) {
+            return intv;
+        }
+    }
+    return null;
+}
+
+// ====================================================================
 // 🧹 SUB-MÓDULO 1: LIMPEZA RÍGIDA E INJEÇÃO DE TATUAGENS ADMINISTRATIVAS
 // ====================================================================
 function limparGridEAplicarGradesFixas(configAula, configDupla, configTorneio) {
+    // Pré-calcula a regra efetiva de cada uma das 7 colunas da semana
+    const regrasColunas = {};
+    for (let d = 1; d <= 7; d++) {
+        const dataYMD = obterDataYMDColunaPlanilhaSaaS(d);
+        regrasColunas[d] = obterRegraDiaEfetivaSaaS(d, dataYMD);
+    }
+
+    // Pré-calcula a mesclagem contínua (rowSpan) para intervalos de Evento com 2h ou mais
+    const mapaMesclagemEventos = {};
+    for (let d = 1; d <= 7; d++) {
+        const regraDia = regrasColunas[d];
+        if (!regraDia || regraDia.status === 'fechado') continue;
+
+        const inicioExp = parseInt(regraDia.abertura?.split(':')[0]) || 6;
+        const fimExp = parseInt(regraDia.fechamento?.split(':')[0]) || 23;
+
+        for (let h = 6; h <= 22; h++) {
+            const key = `${d}_${h}`;
+            if (mapaMesclagemEventos[key] && mapaMesclagemEventos[key].pular) continue;
+            if (h < inicioExp || h >= fimExp) continue;
+
+            const intv = obterIntervaloEventoHoraSaaS(regraDia, h);
+            if (!intv) continue;
+
+            let span = 1;
+            for (let nextH = h + 1; nextH <= 22; nextH++) {
+                if (nextH < inicioExp || nextH >= fimExp) break;
+                const nextIntv = obterIntervaloEventoHoraSaaS(regraDia, nextH);
+                if (nextIntv && nextIntv === intv) {
+                    span++;
+                    mapaMesclagemEventos[`${d}_${nextH}`] = { pular: true };
+                } else {
+                    break;
+                }
+            }
+
+            if (span > 1) {
+                mapaMesclagemEventos[key] = { rowSpan: span, pular: false };
+            }
+        }
+    }
+
     for (let h = 6; h <= 22; h++) {
         for (let d = 1; d <= 7; d++) {
             const cel = document.getElementById(`cel-${h}-${d}`);
@@ -543,6 +652,7 @@ function limparGridEAplicarGradesFixas(configAula, configDupla, configTorneio) {
             cel.innerHTML = ''; 
             cel.className = ''; 
             cel.style.backgroundColor = ''; 
+            cel.style.color = '';
             cel.style.border = '';
             
             // 🧱 CORREÇÃO: Tapa o buraco deixado pela exclusão de blocos mesclados
@@ -560,11 +670,11 @@ function limparGridEAplicarGradesFixas(configAula, configDupla, configTorneio) {
             };
 
             let deveBloquear = false; 
+            let bloqueadoPorEvento = false;
+            const regraDia = regrasColunas[d];
 
-            // Analisa as Trancas Físicas (Horários de Abertura e Fechamento da Arena)
-            if (regrasHorariosSaaS && regrasHorariosSaaS[d]) {
-                const regraDia = regrasHorariosSaaS[d];
-
+            // 1. Analisa as Trancas Físicas (Data Especial tem prioridade sobre Horário Padrão)
+            if (regraDia) {
                 if (regraDia.status === 'fechado') {
                     deveBloquear = true;
                 } else {
@@ -579,13 +689,47 @@ function limparGridEAplicarGradesFixas(configAula, configDupla, configTorneio) {
                     cel.classList.add('celula-bloqueada');
                     cel.onclick = null;
                     cel.setAttribute('data-saas-proibido', 'true'); 
+                    if (regraDia.origem === 'especial' && regraDia.titulo) {
+                        cel.setAttribute('title', `${regraDia.titulo} (Fechado)`);
+                    }
+                } else {
+                    // 2. Verifica Intervalo de Evento no meio do dia (Data Especial)
+                    const intervaloAtivo = obterIntervaloEventoHoraSaaS(regraDia, h);
+                    if (intervaloAtivo) {
+                        bloqueadoPorEvento = true;
+                        cel.classList.add('celula-evento');
+                        cel.setAttribute('data-saas-proibido', 'true');
+
+                        const infoMesclaEvt = mapaMesclagemEventos[`${d}_${h}`];
+                        if (infoMesclaEvt && infoMesclaEvt.pular) {
+                            cel.style.display = 'none';
+                            cel.onclick = null;
+                        } else {
+                            if (infoMesclaEvt && infoMesclaEvt.rowSpan > 1) {
+                                cel.rowSpan = infoMesclaEvt.rowSpan;
+                                cel.innerHTML = `<span>Evento</span><br><span style="font-size:11.5px; opacity:0.8;">${intervaloAtivo.inicio} - ${intervaloAtivo.fim}</span>`;
+                            } else {
+                                cel.innerHTML = '<span>Evento</span>';
+                            }
+
+                            cel.style.backgroundColor = 'var(--bg-celula-evento, #f3e8ff)';
+                            cel.style.color = 'var(--txt-celula-evento, #6d28d9)';
+                            cel.style.cursor = 'pointer';
+
+                            const motivoBruto = (intervaloAtivo.motivo || '').trim() || regraDia.titulo || 'Evento da Arena';
+                            const motivoFormatado = motivoBruto.charAt(0).toUpperCase() + motivoBruto.slice(1);
+                            const msgEvento = `Evento (${intervaloAtivo.inicio} às ${intervaloAtivo.fim}) • ${motivoFormatado}`;
+                            cel.setAttribute('title', msgEvento);
+                            cel.onclick = () => showToast(msgEvento, 'evento');
+                        }
+                    }
                 }
             }
 
             let preenchidoPorGradeFixa = false;
 
             // Tatuagem Visual da Grade de Aulas Fixas
-            if (!deveBloquear && configAula && configAula.Ativo && configAula.Grade) {
+            if (!deveBloquear && !bloqueadoPorEvento && configAula && configAula.Ativo && configAula.Grade) {
                 const keyGrade = `${d}_${h}`;
                 
                 if (configAula.Grade[keyGrade] && configAula.Grade[keyGrade] !== "") {
@@ -598,7 +742,7 @@ function limparGridEAplicarGradesFixas(configAula, configDupla, configTorneio) {
             }
 
             // Tatuagem Visual da Grade de Ranking / Torneios
-            if (!deveBloquear && !preenchidoPorGradeFixa && configTorneio && configTorneio.Ativo && configTorneio.Grade) {
+            if (!deveBloquear && !bloqueadoPorEvento && !preenchidoPorGradeFixa && configTorneio && configTorneio.Ativo && configTorneio.Grade) {
                 const keyGrade = `${d}_${h}`;
                 
                 if (configTorneio.Grade[keyGrade] === true) {
@@ -613,7 +757,7 @@ function limparGridEAplicarGradesFixas(configAula, configDupla, configTorneio) {
             }
 
             // Tatuagem Visual da Grade de Duplas Fixas
-            if (!deveBloquear && !preenchidoPorGradeFixa && configDupla && configDupla.Ativo && configDupla.Grade) {
+            if (!deveBloquear && !bloqueadoPorEvento && !preenchidoPorGradeFixa && configDupla && configDupla.Ativo && configDupla.Grade) {
                 const keyGrade = `${d}_${h}`;
                 
                 if (configDupla.Grade[keyGrade] === true) {
@@ -630,7 +774,6 @@ function limparGridEAplicarGradesFixas(configAula, configDupla, configTorneio) {
         }
     }
 }
-
 
 // ====================================================================
 // 🎾 SUB-MÓDULO 2: PLOTAGEM DE RESERVAS ATIVAS E BORDAS CONTÍNUAS
@@ -1046,7 +1189,8 @@ function aplicarValidacoesETempoReal() {
                 const ehCelulaLivreOuDupla = !cel.classList.contains('celula-ocupada') && 
                                              !cel.classList.contains('celula-aula') && 
                                              !cel.classList.contains('celula-manutencao') && 
-                                             !cel.classList.contains('celula-bloqueada');
+                                             !cel.classList.contains('celula-bloqueada') &&
+                                             !cel.classList.contains('celula-evento');
 
                 if (ehCelulaLivreOuDupla) {
                     let deveNeutralizarImediato = ehDiaBloqueado || (ehHoje && h < horaAtual);
@@ -1404,7 +1548,7 @@ function atualizarCabecalhoDias() {
                 case 2: ajustes = [-1, 0, 1, -5, -4, -3, -2]; break;
                 case 3: ajustes = [-2, -1, 0, 1, -5, -4, -3]; break;
                 case 4: ajustes = [-3, -2, -1, 0, 1, -5, -4]; break;
-                case 5:                  case 5: ajustes = [-4, -3, -2, -1, 0, 1, -5]; break;
+				case 5: ajustes = [-4, -3, -2, -1, 0, 1, -5]; break;
                 case 6: ajustes = [-5, -4, -3, -2, -1, 0, 1]; break;
             }
             break;
@@ -1700,10 +1844,32 @@ function renderizarAgendaPessoalSaaS() {
                 badgeStatusHtml = `<span style="font-size: 9.5px; font-weight: 800; color: #15803d; background: #dcfce7; border: 1px solid #86efac; padding: 2px 6px; border-radius: 6px;">Confirmado</span>`;
             }
 
+            const resolverApelidoAgendaSaaS = (nomeBruto) => {
+                const limpo = (nomeBruto || '').replace(/\s*\(.*?\)\s*/g, '').trim();
+                const alvoNorm = norm(limpo);
+                if (typeof jogadoresGlobal !== 'undefined' && jogadoresGlobal) {
+                    const idMatch = Object.keys(jogadoresGlobal).find(id => {
+                        const j = jogadoresGlobal[id];
+                        return j && (norm(j.nomeCompleto) === alvoNorm || norm(j.apelido) === alvoNorm);
+                    });
+                    if (idMatch && jogadoresGlobal[idMatch].apelido) {
+                        return jogadoresGlobal[idMatch].apelido;
+                    }
+                }
+                return limpo;
+            };
+
+            const formatarNomeAgendaSaaS = (txt) => {
+                if (typeof capitalizarNome === 'function') return capitalizarNome(txt);
+                return (txt || '').toLowerCase().split(/\s+/).map(p =>
+                    ['da', 'de', 'do', 'dos', 'das'].includes(p) ? p : p.charAt(0).toUpperCase() + p.slice(1)
+                ).join(' ');
+            };
+
             const listaParticipantes = (r.jogadores_completo || r.jogadores || '').split(',').map(s => s.trim()).filter(Boolean);
             const outrosParticipantes = listaParticipantes
                 .filter(nome => !norm(nome).includes(normNomeLogado))
-                .map(nome => capitalizarNome(buscarInfoJogador(nome).apelido)); 
+                .map(nome => formatarNomeAgendaSaaS(resolverApelidoAgendaSaaS(nome))); 
 
             let textoParticipantes = "";
             if (ehRanking) {

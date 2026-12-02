@@ -1127,24 +1127,47 @@ function executarFaxinaAutomaticaSaaS() {
     Promise.all([
         database.ref(`${raizBanco}/reservas`).once('value'),
         database.ref(`${raizBanco}/logs_pendentes`).once('value'),
-        database.ref(`${raizBanco}/ranking/partidas`).once('value')
-    ]).then(([snapReservas, snapPendentes, snapPartidasRanking]) => {
+        database.ref(`${raizBanco}/ranking/partidas`).once('value'),
+        database.ref(`${raizBanco}/config/Horarios/Especiais`).once('value')
+    ]).then(([snapReservas, snapPendentes, snapPartidasRanking, snapDatasEspeciais]) => {
         const todasAsReservas = snapReservas.val() || {};
         const logsPendentesObj = snapPendentes.val() || {};
         const todasPartidasRanking = snapPartidasRanking.val() || {};
+        const todasDatasEspeciais = snapDatasEspeciais ? (snapDatasEspeciais.val() || {}) : {};
         
         const updatePayload = {};
-        const filaLogsPremium = [];
+        const filaLogsPremium = []; 
         let totalPartidasLimpas = 0;
+        let totalEspeciaisLimpas = 0;
 		const filaPushesFaxina = []; // 🔔 FILA DE ESPERA DO PUSH
+
+        // 🧹 AUTO-FAXINA DATAS ESPECIAIS: Remove períodos vencidos além do prazo configurado (7, 30 ou 90 dias; padrão 7)
+        const diasRetencaoRaw = (typeof diasLimpezaDatasEspeciaisGlobal !== 'undefined')
+            ? parseInt(diasLimpezaDatasEspeciaisGlobal, 10)
+            : 7;
+        const diasRetencaoEspeciais = [7, 30, 90].includes(diasRetencaoRaw) ? diasRetencaoRaw : 7;
+
+        const corteEspeciais = new Date(hoje);
+        corteEspeciais.setDate(hoje.getDate() - diasRetencaoEspeciais);
+        const corteEspeciaisYMD = `${corteEspeciais.getFullYear()}-${String(corteEspeciais.getMonth() + 1).padStart(2, '0')}-${String(corteEspeciais.getDate()).padStart(2, '0')}`;
+
+        Object.keys(todasDatasEspeciais).forEach(espId => {
+            const p = todasDatasEspeciais[espId];
+            const dataFim = p && (p.fim || p.inicio);
+            if (dataFim && dataFim < corteEspeciaisYMD) {
+                updatePayload[`config/Horarios/Especiais/${espId}`] = null;
+                totalEspeciaisLimpas++;
+                console.log(`🧹 [SaaS Faxina] Data Especial expirada (>${diasRetencaoEspeciais}d) removida: ${p.titulo || espId} (fim: ${dataFim}).`);
+            }
+        });
 
         const chavesPendentes = Object.keys(logsPendentesObj);
         if (chavesPendentes.length > 0) {
             console.log(`♻️ [SaaS Faxina] Resgatando ${chavesPendentes.length} log(s) pendente(s) da fila de falhas.`);
             chavesPendentes.forEach(key => {
                 filaLogsPremium.push(logsPendentesObj[key]);
+                updatePayload[`logs_pendentes/${key}`] = null;
             });
-            updatePayload['logs_pendentes'] = null; 
         }
 
         Object.keys(todasPartidasRanking).forEach(pKey => {
@@ -1575,7 +1598,7 @@ function executarFaxinaAutomaticaSaaS() {
             });
         });
 
-        if (totalPartidasLimpas > 0 || chavesPendentes.length > 0) {
+		if (totalPartidasLimpas > 0 || chavesPendentes.length > 0 || totalEspeciaisLimpas > 0) {
             console.log(`🤖 [SaaS Faxina] Captura finalizada. Despachando lote para o Firebase...`);
             
             database.ref(raizBanco).update(updatePayload)
@@ -1935,10 +1958,27 @@ function responderConviteSaaS(quadraChave, slotKey, aceitou, motivoRecusaRanking
 
     const caminhoKey1 = `${raizBanco}/reservas/${quadraChave}/${slotKey}`;
     
+    const normPessoaConvite = (txt) => (txt || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-zA-Z0-9 ]/g, "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toUpperCase();
+
+    const apelidoNorm = normPessoaConvite(apelidoBusca);
+    const completoNorm = normPessoaConvite(nomeCompletoBusca);
+    const correspondeAoAtleta = (textoItem) => {
+        const nNorm = normPessoaConvite(textoItem);
+        return (apelidoNorm !== "" && nNorm === apelidoNorm) || (completoNorm !== "" && nNorm === completoNorm);
+    };
+
     database.ref(caminhoKey1).transaction((reserva) => {
         if (!reserva) return null; 
 
-        dadosReservaAntes = JSON.parse(JSON.stringify(reserva));
+        if (!dadosReservaAntes) {
+            dadosReservaAntes = JSON.parse(JSON.stringify(reserva));
+        }
         const ehRanking = (reserva.isRanking === true || reserva.tipo === 'ranking');
 
         if (aceitou) {
@@ -1946,9 +1986,7 @@ function responderConviteSaaS(quadraChave, slotKey, aceitou, motivoRecusaRanking
                 if (reserva.confirmacoes[apelidoBusca] !== undefined) {
                     reserva.confirmacoes[apelidoBusca] = true;
                 } else {
-                    const chaveMatch = Object.keys(reserva.confirmacoes).find(k =>
-                        k.toUpperCase() === apelidoBusca.toUpperCase() || k.toUpperCase() === nomeCompletoBusca.toUpperCase()
-                    );
+                    const chaveMatch = Object.keys(reserva.confirmacoes).find(k => correspondeAoAtleta(k));
                     if (chaveMatch) {
                         reserva.confirmacoes[chaveMatch] = true;
                     }
@@ -1957,21 +1995,21 @@ function responderConviteSaaS(quadraChave, slotKey, aceitou, motivoRecusaRanking
         } else {
             if (reserva.confirmacoes) {
                 Object.keys(reserva.confirmacoes).forEach(k => {
-                    if (k.toUpperCase() === apelidoBusca.toUpperCase() || k.toUpperCase() === nomeCompletoBusca.toUpperCase()) {
+                    if (correspondeAoAtleta(k)) {
                         delete reserva.confirmacoes[k];
                     }
                 });
             }
             
             if (reserva.jogadores) {
-                let arr = reserva.jogadores.split(',').map(s => s.trim());
-                arr = arr.filter(n => n.toUpperCase() !== apelidoBusca.toUpperCase());
+                let arr = reserva.jogadores.split(',').map(s => s.trim()).filter(Boolean);
+                arr = arr.filter(n => !correspondeAoAtleta(n));
                 reserva.jogadores = arr.join(', ');
             }
             
             if (reserva.jogadores_completo) {
-                let arrC = reserva.jogadores_completo.split(',').map(s => s.trim());
-                arrC = arrC.filter(n => n.toUpperCase() !== nomeCompletoBusca.toUpperCase());
+                let arrC = reserva.jogadores_completo.split(',').map(s => s.trim()).filter(Boolean);
+                arrC = arrC.filter(n => !correspondeAoAtleta(n));
                 reserva.jogadores_completo = arrC.join(', ');
             }
         }
@@ -2871,8 +2909,22 @@ function salvarEdicaoReservaSaaS() {
     let alguemNovoFicouPendente = false;
     const temConvidadoNaLista = listaApelidosNova.some(a => a === "Convidado");
 
-    listaApelidosNova.forEach(apelido => {
-        if (apelido === orgBruto) {
+    const normOrgEdicao = (txt) => (txt || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim()
+        .toUpperCase();
+
+    const orgBrutoNorm = normOrgEdicao(orgBruto);
+    const orgCompletoNorm = normOrgEdicao(orgCompleto);
+    const orgApelidoNorm = normOrgEdicao(orgApelidoOuFormatado);
+
+    listaApelidosNova.forEach((apelido, idx) => {
+        const apelidoNorm = normOrgEdicao(apelido);
+        const ehOOrganizador = (idx === 0) ||
+            (apelidoNorm !== "" && (apelidoNorm === orgBrutoNorm || apelidoNorm === orgCompletoNorm || apelidoNorm === orgApelidoNorm));
+
+        if (ehOOrganizador) {
             novasConfirmacoes[apelido] = true;
         } else if (apelido === "Convidado") {
             if (temNovoConvidadoParaCobrar) {
@@ -2889,7 +2941,7 @@ function salvarEdicaoReservaSaaS() {
             let stVelho = antigasConfirmacoes[apelido];
             if (stVelho === undefined) {
                 Object.keys(antigasConfirmacoes).forEach(k => {
-                    if (k.toUpperCase() === apelido.toUpperCase()) stVelho = antigasConfirmacoes[k];
+                    if (normOrgEdicao(k) === apelidoNorm) stVelho = antigasConfirmacoes[k];
                 });
             }
             

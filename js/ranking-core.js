@@ -995,6 +995,16 @@ function confirmarPlacarAdversarioSaaS() {
         if (partidaRankingEmFoco.tagFaseRanking || dp.tagFaseRanking) {
             payloadPartida.tagFaseRanking = partidaRankingEmFoco.tagFaseRanking || dp.tagFaseRanking;
         }
+        const pos1Oficial = partidaRankingEmFoco.posicaoP1 || dp.posicaoP1 || "";
+        const pos2Oficial = partidaRankingEmFoco.posicaoP2 || dp.posicaoP2 || "";
+        if (pos1Oficial) {
+            payloadPartida.posicaoP1 = pos1Oficial;
+            dp.posicaoP1 = pos1Oficial;
+        }
+        if (pos2Oficial) {
+            payloadPartida.posicaoP2 = pos2Oficial;
+            dp.posicaoP2 = pos2Oficial;
+        }
 
         updates[`ranking/partidas/${partidaId}`] = payloadPartida;
     }
@@ -1445,6 +1455,16 @@ function salvarSumulaSaaS() {
                 }
                 if (partidaRankingEmFoco.tagFaseRanking || dadosPlacar.tagFaseRanking) {
                     payloadPartida.tagFaseRanking = partidaRankingEmFoco.tagFaseRanking || dadosPlacar.tagFaseRanking;
+                }
+                const pos1Oficial = partidaRankingEmFoco.posicaoP1 || dadosPlacar.posicaoP1 || "";
+                const pos2Oficial = partidaRankingEmFoco.posicaoP2 || dadosPlacar.posicaoP2 || "";
+                if (pos1Oficial) {
+                    payloadPartida.posicaoP1 = pos1Oficial;
+                    dadosPlacar.posicaoP1 = pos1Oficial;
+                }
+                if (pos2Oficial) {
+                    payloadPartida.posicaoP2 = pos2Oficial;
+                    dadosPlacar.posicaoP2 = pos2Oficial;
                 }
 
                 updates[`ranking/partidas/${partidaId}`] = payloadPartida;
@@ -2257,14 +2277,19 @@ function manterPlacarArbitroSaaS() {
     const idJ2 = obterIdJogadorPorTextoSaaS(partesCompletos[1] || partesApelidos[1]);
 
     if (idJ1 && idJ2) {
-        const atletaBase = (typeof jogadoresGlobal !== 'undefined' && jogadoresGlobal[idJ1]) ? jogadoresGlobal[idJ1] : {};
-        const classe = (atletaBase.classe || 'B').toUpperCase();
-        const confRanking = (configRegrasGlobal && configRegrasGlobal.ranking) ? configRegrasGlobal.ranking : {};
-        const divGenero = confRanking.divisaoGenero || 'separado';
-        let generoKey = (atletaBase.genero || 'MASCULINO').toUpperCase();
-        if (generoKey === 'NAO_INFORMAR') generoKey = 'MASCULINO';
+            const catOficial = partidaRankingEmFoco.categoria || partidaRankingEmFoco.dadosPlacar?.categoria || "";
+            const atletaBase = (typeof jogadoresGlobal !== 'undefined' && jogadoresGlobal[idJ1]) ? jogadoresGlobal[idJ1] : {};
+            const classe = (atletaBase.classe || 'B').toUpperCase().replace('CLASSE_', '').trim();
+            const confRanking = (configRegrasGlobal && configRegrasGlobal.ranking) ? configRegrasGlobal.ranking : {};
+            const divGenero = confRanking.divisaoGenero || 'separado';
+            let generoKey = (atletaBase.genero || 'MASCULINO').toUpperCase().trim();
+            if (generoKey === 'NAO_INFORMAR') generoKey = 'MASCULINO';
 
-        const chaveTabela = (divGenero === 'unificado') ? `${classe}_UNIFICADO` : `${classe}_${generoKey}`;
+            const chaveTabela = catOficial || ((divGenero === 'unificado') ? `${classe}_UNIFICADO` : `${classe}_${generoKey}`);
+            if (catOficial) {
+                updates[`${pathSlot1}/categoria`] = catOficial;
+                if (duracao === 2) updates[`reservas/${quadraKey}/${dia}_${hora + 1}/categoria`] = catOficial;
+            }
         
         const quadraRef = partidaRankingEmFoco.quadra || partidaRankingEmFoco.dadosPlacar?.quadra || (typeof quadraSelecionadaSaaS !== 'undefined' ? quadraSelecionadaSaaS : "");
         const matchQuadra = quadraRef ? quadraRef.match(/\d+/) : null;
@@ -2313,6 +2338,16 @@ function manterPlacarArbitroSaaS() {
         }
         if (partidaRankingEmFoco.tagFaseRanking || dp.tagFaseRanking) {
             payloadPartida.tagFaseRanking = partidaRankingEmFoco.tagFaseRanking || dp.tagFaseRanking;
+        }
+        const pos1Oficial = partidaRankingEmFoco.posicaoP1 || dp.posicaoP1 || "";
+        const pos2Oficial = partidaRankingEmFoco.posicaoP2 || dp.posicaoP2 || "";
+        if (pos1Oficial) {
+            payloadPartida.posicaoP1 = pos1Oficial;
+            dp.posicaoP1 = pos1Oficial;
+        }
+        if (pos2Oficial) {
+            payloadPartida.posicaoP2 = pos2Oficial;
+            dp.posicaoP2 = pos2Oficial;
         }
 
         updates[`ranking/partidas/${partidaId}`] = payloadPartida;
@@ -2416,14 +2451,19 @@ function anularPlacarArbitroSaaS() {
         const idJ2 = obterIdJogadorPorTextoSaaS(partesCompletos[1] || partesApelidos[1]);
 
         if (idJ1 && idJ2) {
+            const catOficial = partidaRankingEmFoco.categoria || partidaRankingEmFoco.dadosPlacar?.categoria || "";
             const atletaBase = (typeof jogadoresGlobal !== 'undefined' && jogadoresGlobal[idJ1]) ? jogadoresGlobal[idJ1] : {};
-            const classe = (atletaBase.classe || 'B').toUpperCase();
+            const classe = (atletaBase.classe || 'B').toUpperCase().replace('CLASSE_', '').trim();
             const confRanking = (configRegrasGlobal && configRegrasGlobal.ranking) ? configRegrasGlobal.ranking : {};
             const divGenero = confRanking.divisaoGenero || 'separado';
-            let generoKey = (atletaBase.genero || 'MASCULINO').toUpperCase();
+            let generoKey = (atletaBase.genero || 'MASCULINO').toUpperCase().trim();
             if (generoKey === 'NAO_INFORMAR') generoKey = 'MASCULINO';
 
-            const chaveTabela = (divGenero === 'unificado') ? `${classe}_UNIFICADO` : `${classe}_${generoKey}`;
+            const chaveTabela = catOficial || ((divGenero === 'unificado') ? `${classe}_UNIFICADO` : `${classe}_${generoKey}`);
+            if (catOficial) {
+                updates[`${pathSlot1}/categoria`] = catOficial;
+                if (duracao === 2) updates[`reservas/${quadraKey}/${dia}_${hora + 1}/categoria`] = catOficial;
+            }
             
             const quadraRef = partidaRankingEmFoco.quadra || partidaRankingEmFoco.dadosPlacar?.quadra || (typeof quadraSelecionadaSaaS !== 'undefined' ? quadraSelecionadaSaaS : "");
             const matchQuadra = quadraRef ? quadraRef.match(/\d+/) : null;
@@ -2433,6 +2473,7 @@ function anularPlacarArbitroSaaS() {
             
             const dadosPlacarFinal = {
                 ...(partidaRankingEmFoco.dadosPlacar || {}),
+                categoria: chaveTabela,
                 statusPlacar: "anulado",
                 decisaoArbitro: "anulado_pelo_arbitro",
                 motivoAnulacao: motivo,
@@ -2440,8 +2481,11 @@ function anularPlacarArbitroSaaS() {
                 dataHoraArbitragem: agora
             };
 
-            updates[`ranking/partidas/${partidaId}`] = {
+            const nomeQuadraAmigavel = partidaRankingEmFoco.quadra || quadraSelecionadaSaaS || "Quadra 1";
+
+            const payloadPartidaAnulada = {
                 categoria: chaveTabela,
+                quadra: nomeQuadraAmigavel,
                 status: "anulado",
                 jogador1Id: idJ1,
                 jogador2Id: idJ2,
@@ -2451,6 +2495,15 @@ function anularPlacarArbitroSaaS() {
                 dadosPlacar: dadosPlacarFinal,
                 dataHora: agora
             };
+
+            if (partidaRankingEmFoco.tagGrupoRanking || dadosPlacarFinal.tagGrupoRanking) {
+                payloadPartidaAnulada.tagGrupoRanking = partidaRankingEmFoco.tagGrupoRanking || dadosPlacarFinal.tagGrupoRanking;
+            }
+            if (partidaRankingEmFoco.tagFaseRanking || dadosPlacarFinal.tagFaseRanking) {
+                payloadPartidaAnulada.tagFaseRanking = partidaRankingEmFoco.tagFaseRanking || dadosPlacarFinal.tagFaseRanking;
+            }
+
+            updates[`ranking/partidas/${partidaId}`] = payloadPartidaAnulada;
         }
 
         database.ref(raizBanco).update(updates)
@@ -2741,11 +2794,13 @@ async function processarResultadoPiramideSaaS(reserva, configRanking) {
 
     if (!idJ1 || !idJ2) return;
 
+    const catOficial = reserva.categoria || dadosPlacar.categoria || "";
     const atletaBase = jogadoresGlobal[idJ1] || {};
-    const classe = (atletaBase.classe || 'B').toUpperCase();
-    let generoKey = (atletaBase.genero || 'MASCULINO').toUpperCase();
+    const classe = (atletaBase.classe || 'B').toUpperCase().replace('CLASSE_', '').trim();
+    let generoKey = (atletaBase.genero || 'MASCULINO').toUpperCase().trim();
+    if (generoKey === 'NAO_INFORMAR') generoKey = 'MASCULINO';
 
-    const chaveTabela = (divGenero === 'unificado') ? `${classe}_UNIFICADO` : `${classe}_${generoKey}`;
+    const chaveTabela = catOficial || ((divGenero === 'unificado') ? `${classe}_UNIFICADO` : `${classe}_${generoKey}`);
     const refTabela = `${raizBanco}/ranking/tabelas/${chaveTabela}`;
 
     const snapTabela = await database.ref(refTabela).once('value');
@@ -2797,11 +2852,13 @@ async function processarResultadoBarragemSaaS(reserva, configRanking) {
     const idJ1 = obterIdJogadorPorTextoSaaS(listaCompletosStr[0] || listaApelidosStr[0]);
     if (!idJ1) return;
 
+    const catOficial = reserva.categoria || dadosPlacar.categoria || "";
     const atletaBase = jogadoresGlobal[idJ1] || {};
-    const classe = (atletaBase.classe || 'B').toUpperCase();
-    let generoKey = (atletaBase.genero || 'MASCULINO').toUpperCase();
+    const classe = (atletaBase.classe || 'B').toUpperCase().replace('CLASSE_', '').trim();
+    let generoKey = (atletaBase.genero || 'MASCULINO').toUpperCase().trim();
+    if (generoKey === 'NAO_INFORMAR') generoKey = 'MASCULINO';
 
-    const chaveTabela = (divGenero === 'unificado') ? `${classe}_UNIFICADO` : `${classe}_${generoKey}`;
+    const chaveTabela = catOficial || ((divGenero === 'unificado') ? `${classe}_UNIFICADO` : `${classe}_${generoKey}`);
 
     const [snapPartidas, snapTabela] = await Promise.all([
         database.ref(`${raizBanco}/ranking/partidas`).once('value'),
@@ -2869,11 +2926,13 @@ async function processarResultadoGruposSaaS(reserva, configRanking) {
     const idJ1 = obterIdJogadorPorTextoSaaS(listaCompletosStr[0] || listaApelidosStr[0]);
     if (!idJ1) return;
 
+    const catOficial = reserva.categoria || dadosPlacar.categoria || "";
     const atletaBase = jogadoresGlobal[idJ1] || {};
-    const classe = (atletaBase.classe || 'B').toUpperCase();
-    let generoKey = (atletaBase.genero || 'MASCULINO').toUpperCase();
+    const classe = (atletaBase.classe || 'B').toUpperCase().replace('CLASSE_', '').trim();
+    let generoKey = (atletaBase.genero || 'MASCULINO').toUpperCase().trim();
+    if (generoKey === 'NAO_INFORMAR') generoKey = 'MASCULINO';
 
-    const chaveTabela = (divGenero === 'unificado') ? `${classe}_UNIFICADO` : `${classe}_${generoKey}`;
+    const chaveTabela = catOficial || ((divGenero === 'unificado') ? `${classe}_UNIFICADO` : `${classe}_${generoKey}`);
 
     const [snapPartidas, snapTabela] = await Promise.all([
         database.ref(`${raizBanco}/ranking/partidas`).once('value'),
@@ -2881,14 +2940,28 @@ async function processarResultadoGruposSaaS(reserva, configRanking) {
     ]);
 
     const partidasGlobal = snapPartidas.exists() ? snapPartidas.val() : {};
-    let listaIDs = snapTabela.exists() ? snapTabela.val() : [];
+    let listaIDsRaw = snapTabela.exists() ? snapTabela.val() : [];
 
-    if (!Array.isArray(listaIDs) || listaIDs.length === 0) return;
+    if (!Array.isArray(listaIDsRaw) || listaIDsRaw.length === 0) return;
+
+    const listaIDsLimpos = listaIDsRaw.filter(Boolean);
+    if (listaIDsLimpos.length === 0) return;
+
+    const gruposChave = (typeof montarGruposUniversaisSaaS === 'function')
+        ? montarGruposUniversaisSaaS(listaIDsRaw, {}, tamanhoGrupo)
+        : [{ numGrupo: 1, tagGrupo: 'G1', membros: listaIDsLimpos }];
+
+    const mapaGrupoPorAtleta = {};
+    gruposChave.forEach(g => {
+        (g.membros || []).forEach(idAt => {
+            if (idAt) mapaGrupoPorAtleta[idAt] = g.numGrupo;
+        });
+    });
 
     const estatisticas = {};
     const confrontosDiretos = {};
 
-    listaIDs.forEach(id => {
+    listaIDsLimpos.forEach(id => {
         estatisticas[id] = { j: 0, v: 0, d: 0, sg: 0, pts: 0 };
     });
 
@@ -2897,10 +2970,8 @@ async function processarResultadoGruposSaaS(reserva, configRanking) {
             const dp = partida.dadosPlacar || {};
             const tagG = dp.tagGrupoRanking || partida.tagGrupoRanking;
 
-            const idx1 = partida.jogador1Id ? listaIDs.indexOf(partida.jogador1Id) : -1;
-            const idx2 = partida.jogador2Id ? listaIDs.indexOf(partida.jogador2Id) : -1;
-            const grp1 = idx1 !== -1 ? Math.floor(idx1 / tamanhoGrupo) : -1;
-            const grp2 = idx2 !== -1 ? Math.floor(idx2 / tamanhoGrupo) : -2;
+            const grp1 = partida.jogador1Id ? (mapaGrupoPorAtleta[partida.jogador1Id] ?? -1) : -1;
+            const grp2 = partida.jogador2Id ? (mapaGrupoPorAtleta[partida.jogador2Id] ?? -2) : -2;
 
             const ehPartidaGrupo = !!tagG || (grp1 !== -1 && grp1 === grp2);
 
@@ -2932,8 +3003,8 @@ async function processarResultadoGruposSaaS(reserva, configRanking) {
     });
 
     const novaListaOrdenada = [];
-    for (let i = 0; i < listaIDs.length; i += tamanhoGrupo) {
-        const membrosChave = listaIDs.slice(i, i + tamanhoGrupo);
+    gruposChave.forEach(g => {
+        const membrosChave = [...(g.membros || [])].filter(Boolean);
 
         membrosChave.sort((a, b) => {
             const stA = estatisticas[a] || { pts: 0, sg: 0, v: 0 };
@@ -2955,7 +3026,7 @@ async function processarResultadoGruposSaaS(reserva, configRanking) {
         });
 
         novaListaOrdenada.push(...membrosChave);
-    }
+    });
 
     await database.ref(`${raizBanco}/ranking/tabelas/${chaveTabela}`).set(novaListaOrdenada);
 }

@@ -24,7 +24,7 @@ function abrirModuloJogadores() {
         database.ref(`${raizBanco}/config/Perfis`).on('value', (snap) => {
             perfisConfigGlobal = snap.val() || {
                 'Admin': { cor: '#dc3545', abreviacao: 'Admin' },
-                'Professor': { cor: '#198754', abreviacao: 'Prof' },
+                'Professor': { cor: '#198754', abreviacao: 'Prof' }, 
                 'Financeiro': { cor: '#007bff', abreviacao: 'Fin' }
             };
             renderizarCheckboxesPerfis();
@@ -619,15 +619,52 @@ function chamarWhatsAppJogador(num) {
     window.open(`https://wa.me/${limpo.startsWith('55') ? limpo : '55' + limpo}`, '_blank'); 
 }
 
-function confirmarExclusaoJogador(id, nome) { 
-    showPrompt("Excluir Cadastro", `Deseja excluir permanentemente <b>${capitalizarNome(nome)}</b>?`, async () => { 
-        try { 
-            await database.ref(`${raizBanco}/jogadores/${id}`).remove(); 
-            showToast("Jogador excluído.", "success"); 
-        } catch(e) { 
-            showToast("Erro ao excluir.", "error"); 
-        } 
-    }); 
+function confirmarExclusaoJogador(id, nome) {
+    showPrompt("Excluir Cadastro", `Deseja excluir permanentemente <b>${capitalizarNome(nome)}</b>?`, async () => {
+        try {
+            const atletaObj = (typeof jogadoresGlobal !== 'undefined' && jogadoresGlobal && jogadoresGlobal[id])
+                ? jogadoresGlobal[id]
+                : {};
+            const nomeCompletoAtleta = (atletaObj.nomeCompleto || nome || "Atleta").trim();
+            const apelidoAtleta = (atletaObj.apelido || nomeCompletoAtleta.split(' ')[0]).trim();
+            const vinculoAtleta = atletaObj.socio || "titular";
+
+            const autorExclusao = (typeof isGestorLogado !== 'undefined' && isGestorLogado)
+                ? "Administração (Gestor)"
+                : `${localStorage.getItem('jogadorLogadoNome') || "Administrador"} (Admin)`;
+
+            await database.ref(`${raizBanco}/jogadores/${id}`).remove();
+            database.ref(`${raizBanco}/usuariosOnline/${id}`).remove().catch(() => {});
+
+            const logExclusaoAdmin = {
+                origem: "manual",
+                timestamp: new Date().toISOString(),
+                dataLocal: new Date().toLocaleString('pt-BR'),
+                autor: autorExclusao,
+                acao: "EXCLUSÃO_CONTA",
+                motivo: `Cadastro do sócio ${nomeCompletoAtleta} excluído permanentemente pela administração da arena.`,
+                clube: typeof clubeAtivoId !== 'undefined' ? clubeAtivoId : "",
+                quadra: "Cadastro de Atletas",
+                horario: "Painel Administrativo",
+                duracao: "Conta Encerrada",
+                data: new Date().toLocaleDateString('pt-BR').replace(/\//g, '-'),
+                statusNoMomentoDaExclusao: "conta_excluida",
+                organizadorDaReserva: nomeCompletoAtleta,
+                confirmacoes: { [apelidoAtleta]: true },
+                jogadores: apelidoAtleta,
+                jogadores_completo: `${nomeCompletoAtleta} (${vinculoAtleta})`,
+                slotsExcluidos: []
+            };
+
+            if (typeof enviarFilaLogsAoGitHubSaaS === 'function') {
+                await enviarFilaLogsAoGitHubSaaS([logExclusaoAdmin]);
+            }
+
+            showToast("Jogador excluído.", "success");
+        } catch (e) {
+            showToast("Erro ao excluir.", "error");
+        }
+    });
 }
 
 function renderizarAniversarios() {
@@ -720,11 +757,6 @@ window.addEventListener('resize', () => {
     if (telaCadastro && telaCadastro.classList.contains('ativa')) {
         ajustarTextosBotoesResponsivos();
     }
-});
-
-// Universal close para os 3 pontinhos
-window.addEventListener('click', () => {
-    document.querySelectorAll('.dropdown-kebab').forEach(d => d.classList.remove('ativo'));
 });
 
 

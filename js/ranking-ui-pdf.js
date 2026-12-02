@@ -1330,9 +1330,9 @@ function renderizarLeaderboardSaaS() {
 
 				const dp = partida.dadosPlacar || {};
 
-				// Recupera a posição congelada (do nó principal, do dadosPlacar ou via RAM)
-				const pos1 = partida.posicaoP1 || dp.posicaoP1 || (typeof obterPosicaoTextoRankingSaaS === 'function' ? obterPosicaoTextoRankingSaaS(j1NomeLongo) : '');
-				const pos2 = partida.posicaoP2 || dp.posicaoP2 || (typeof obterPosicaoTextoRankingSaaS === 'function' ? obterPosicaoTextoRankingSaaS(j2NomeLongo) : '');
+				// Recupera a posição congelada na data do jogo (sem recálculo retrospectivo na Pirâmide)
+				const pos1 = partida.posicaoP1 || dp.posicaoP1 || (modelo !== 'piramide' && typeof obterPosicaoTextoRankingSaaS === 'function' ? obterPosicaoTextoRankingSaaS(j1NomeLongo) : '');
+				const pos2 = partida.posicaoP2 || dp.posicaoP2 || (modelo !== 'piramide' && typeof obterPosicaoTextoRankingSaaS === 'function' ? obterPosicaoTextoRankingSaaS(j2NomeLongo) : '');
 
 				const tagPos1 = pos1 ? `<span class="atp-pos">${pos1.replace('º', '')}</span>` : '';
 				const tagPos2 = pos2 ? `<span class="atp-pos">${pos2.replace('º', '')}</span>` : '';
@@ -4019,14 +4019,14 @@ function abrirSumulasAcervoSaaS(idEdicao) {
                     tdSetsJ2Html += `<td class="col-score atp-score ${classS1J2}">${fmtSet(p.set1.j2, p.set1.tbJ2)}</td>`;
                 }
                 if (temSet2) {
-                    const w2 = calcSetWinner(p.set2.j1, p.set2.tbJ1, p.set2.tbJ2);
+                    const w2 = calcSetWinner(p.set2.j1, p.set2.j2, p.set2.tbJ1, p.set2.tbJ2);
                     const classS2J1 = (!ehAnulado && w2 === 1) ? 'set-winner' : '';
                     const classS2J2 = (!ehAnulado && w2 === 2) ? 'set-winner' : '';
                     tdSetsJ1Html += `<td class="col-score atp-score ${classS2J1}">${fmtSet(p.set2.j1, p.set2.tbJ1)}</td>`;
                     tdSetsJ2Html += `<td class="col-score atp-score ${classS2J2}">${fmtSet(p.set2.j2, p.set2.tbJ2)}</td>`;
                 }
                 if (temSet3) {
-                    const w3 = calcSetWinner(p.set3.j1, p.set3.tbJ1, p.set3.tbJ2);
+                    const w3 = calcSetWinner(p.set3.j1, p.set3.j2, p.set3.tbJ1, p.set3.tbJ2);
                     const classS3J1 = (!ehAnulado && w3 === 1) ? 'set-winner' : '';
                     const classS3J2 = (!ehAnulado && w3 === 2) ? 'set-winner' : '';
                     tdSetsJ1Html += `<td class="col-score atp-score ${classS3J1}">${fmtSet(p.set3.j1, p.set3.tbJ1)}</td>`;
@@ -4948,8 +4948,6 @@ async function processarSaidaPDFSaaS(pdfWorkerOrDoc, nomeArquivo, tituloMensagem
     } else {
         if (typeof pdfWorkerOrDoc.save === 'function') {
             pdfWorkerOrDoc.save(nomeArquivo);
-        } else if (typeof pdfWorkerOrDoc.save === 'function') {
-            await pdfWorkerOrDoc.save();
         }
         showToast(`${tituloMensagem} baixado com sucesso!`, "success");
     }

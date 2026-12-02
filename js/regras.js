@@ -14,7 +14,7 @@ const dicNomesRegras = {
     DiasParaLimpar: "Antecedência Máxima", 
 	DiasParaExibir: "Dias para Exibir",
     DuracaoPermitida: "Duração Permitida",
-    OrganizadorEdicao: "Edição pelo Organizador", 
+    OrganizadorEdicao: "Edição pelo Organizador",  
     Quorum1h: "Quórum Mínimo (1 Hora)",
 	Quorum2h: "Quórum Mínimo (2 Horas)",
     ReservasPorConfirmacao: "Confirmação Obrigatória", 
@@ -376,6 +376,13 @@ function capturarCarrinhoRegrasDOM() {
         PrivacidadeLGPD: document.getElementById('regra-privacidade-lgpd').checked,
         LimiteReservas: parseInt(document.getElementById('regra-limite-reservas').value),
         RestricaoNobre: document.getElementById('regra-horario-nobre').checked,
+        HorarioNobre: {
+            inicio: parseInt(document.getElementById('regra-nobre-inicio')?.value || 18, 10),
+            fim: parseInt(document.getElementById('regra-nobre-fim')?.value || 21, 10),
+            dias: document.getElementById('regra-nobre-dias')?.value || 'seg_sex',
+            apenas1h: document.getElementById('regra-nobre-apenas-1h')?.checked !== false,
+            apenasDuplas: document.getElementById('regra-nobre-apenas-duplas')?.checked === true
+        },
 		
 		// 🎯 OBJETO AGRUPADO
 		PermiteAgendar: {
@@ -436,7 +443,22 @@ function renderizarInputsModalRegras() {
     document.getElementById('regra-privacidade-lgpd').checked = data.PrivacidadeLGPD === true;
     
     document.getElementById('regra-limite-reservas').value = data.LimiteReservas !== undefined ? data.LimiteReservas : 3;
-    document.getElementById('regra-horario-nobre').checked = data.RestricaoNobre !== false;
+    const nobreAtivo = data.RestricaoNobre !== false;
+    document.getElementById('regra-horario-nobre').checked = nobreAtivo;
+
+    const hn = data.HorarioNobre || {};
+    const elNobreIni = document.getElementById('regra-nobre-inicio');
+    const elNobreFim = document.getElementById('regra-nobre-fim');
+    const elNobreDias = document.getElementById('regra-nobre-dias');
+    const elNobre1h = document.getElementById('regra-nobre-apenas-1h');
+    const elNobreDuplas = document.getElementById('regra-nobre-apenas-duplas');
+
+    if (elNobreIni) elNobreIni.value = String(hn.inicio !== undefined ? hn.inicio : 18);
+    if (elNobreFim) elNobreFim.value = String(hn.fim !== undefined ? hn.fim : 21);
+    if (elNobreDias) elNobreDias.value = hn.dias || 'seg_sex';
+    if (elNobre1h) elNobre1h.checked = hn.apenas1h !== undefined ? (hn.apenas1h === true) : true;
+    if (elNobreDuplas) elNobreDuplas.checked = hn.apenasDuplas === true;
+    atualizarResumoHorarioNobreSaaS();
 	
 	// 🎯 Sincroniza o objeto PermiteAgendar com os dados do Firebase (com retrocompatibilidade)
 	const agendarObj = data.PermiteAgendar || {};
@@ -537,7 +559,11 @@ function fecharModalRegrasSaaS() {
                     mudancasDescartadas.push(`• <b>${nomeCampo}:</b> de <i>${txtVelho}</i> para <b style="color:#dc3545;">${txtNovo}</b>`);
                 }
             });
-        } 
+        } else if (key === 'HorarioNobre') {
+            if (JSON.stringify(valorNovo || {}) !== JSON.stringify(valorVelho || {})) {
+                mudancasDescartadas.push(`• <b>Parâmetros do Horário Nobre</b> foram modificados`);
+            }
+        }
         // DEMAIS REGRAS PADRÃO (Valores simples)
         else if (valorNovo !== valorVelho) {
             const nomeCampo = dicNomesRegras[key] || key;
@@ -640,7 +666,18 @@ function salvarRegrasDeReserva() {
             if (alterouObjeto) {
                 payloadFirebase['PermiteAgendar'] = valorNovo;
             }
-        } 
+        } else if (key === 'HorarioNobre') {
+            if (JSON.stringify(valorNovo || {}) !== JSON.stringify(valorVelho || {})) {
+                const resumoNobre = `${valorNovo.inicio}h às ${valorNovo.fim}h (${valorNovo.dias === 'todos' ? 'Todos os dias' : 'Seg a Sex'})`;
+                mudancas.push(`
+                    <div style="margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px dashed rgba(148, 163, 184, 0.3); color: var(--txt-padrao, #475569); font-size: 13px; line-height: 1.6;">
+                        • <b style="color: var(--txt-titulo, #1e293b);">Parâmetros do Horário Nobre:</b><br>
+                        atualizado para <span style="color: #10b981; font-weight: bold;">${resumoNobre}</span>
+                    </div>
+                `);
+                payloadFirebase['HorarioNobre'] = valorNovo;
+            }
+        }
         // DEMAIS REGRAS PADRÃO (Valores simples)
         else if (valorNovo !== valorVelho) {
             const nomeCampo = dicNomesRegras[key] || key;
@@ -1242,6 +1279,56 @@ function atualizarBadgeQuemPodeAgendar() {
     }
 }
 
+function toggleGavetaHorarioNobreSaaS() {
+    if (navigator.vibrate) navigator.vibrate(20);
+    const cardBox = document.getElementById('box-horario-nobre');
+    if (cardBox) cardBox.classList.toggle('aberto');
+}
+
+function toggleSwitchHorarioNobreSaaS(isAtivo) {
+    if (navigator.vibrate) navigator.vibrate(20);
+    const cardBox = document.getElementById('box-horario-nobre');
+    if (cardBox) {
+        if (isAtivo) cardBox.classList.add('aberto');
+        else cardBox.classList.remove('aberto');
+    }
+    atualizarResumoHorarioNobreSaaS();
+}
+
+function atualizarResumoHorarioNobreSaaS() {
+    const chkAtivo = document.getElementById('regra-horario-nobre');
+    const elIni = document.getElementById('regra-nobre-inicio');
+    const elFim = document.getElementById('regra-nobre-fim');
+    const el1h = document.getElementById('regra-nobre-apenas-1h');
+    const elDuplas = document.getElementById('regra-nobre-apenas-duplas');
+    const badge = document.getElementById('lbl-badge-horario-nobre');
+
+    if (!badge || !chkAtivo) return;
+
+    if (!chkAtivo.checked) {
+        badge.textContent = 'Desativado';
+        badge.style.background = 'rgba(148, 163, 184, 0.18)';
+        badge.style.color = '#64748b';
+        return;
+    }
+
+    let ini = parseInt(elIni?.value || 18, 10);
+    let fim = parseInt(elFim?.value || 21, 10);
+    if (fim <= ini && elFim) {
+        fim = ini + 1;
+        elFim.value = String(fim);
+    }
+
+    const regrasTxt = [];
+    if (el1h?.checked) regrasTxt.push('1h');
+    if (elDuplas?.checked) regrasTxt.push('Duplas');
+    const sufixo = regrasTxt.length > 0 ? ` • ${regrasTxt.join(' + ')}` : '';
+
+    badge.textContent = `${ini}h–${fim}h${sufixo}`;
+    badge.style.background = 'rgba(245, 158, 11, 0.16)';
+    badge.style.color = '#b45309';
+}
+
 /**
  * ========================================================
  * 10.B. GAVETA: QUEM PODE ARBITRAR (CONTROLE REATIVO)
@@ -1714,46 +1801,6 @@ function dispararConvitesTemporadaSaaS() {
     }
 }
 
-// MODAL 1: Escolha Inicial (Quando NÃO há temporada aberta)
-function exibirModalInicialDisparoTemporadaSaaS() {
-    const msgHTML = `
-        <div class="prompt-ranking-container">
-            <p class="prompt-ranking-desc">Você está prestes a abrir as inscrições para uma nova temporada do Ranking. Como deseja organizar a fila inicial?</p>
-
-            <div class="prompt-ranking-options">
-                <label class="prompt-ranking-card">
-                    <input type="radio" name="rd_ordem_ranking" value="livre" class="prompt-ranking-radio" checked>
-                    <div>
-                        <strong class="prompt-ranking-title">Inscrição Livre (Estaca Zero)</strong>
-                        <span class="prompt-ranking-sub">Quem aceitar o convite primeiro no aplicativo, entra nas primeiras posições da tabela.</span>
-                    </div>
-                </label>
-
-                <label class="prompt-ranking-card">
-                    <input type="radio" name="rd_ordem_ranking" value="herdada" class="prompt-ranking-radio">
-                    <div>
-                        <strong class="prompt-ranking-title">Herdar Classificação Anterior</strong>
-                        <span class="prompt-ranking-sub">Usa a posição final da última temporada como ordem de largada (Cabeças de Chave).</span>
-                    </div>
-                </label>
-            </div>
-        </div>
-    `;
-
-    showPrompt("Disparar Convites da Temporada", msgHTML, () => {
-        const radios = document.getElementsByName('rd_ordem_ranking');
-        let tipoOrdemEscolhida = 'livre';
-        
-        for (let r of radios) {
-            if (r.checked) {
-                tipoOrdemEscolhida = r.value;
-                break;
-            }
-        }
-        
-        processarDisparoTemporadaFirebase(tipoOrdemEscolhida);
-    });
-}
 
 // MODAL 1: Escolha Inicial (Primeiro disparo de convites da temporada)
 function exibirModalInicialDisparoTemporadaSaaS() {

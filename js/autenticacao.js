@@ -558,7 +558,7 @@ function fazerLoginJogador() {
                 return showToast('Seu cadastro não possui senha ou data de nascimento. Procure a secretaria.', 'error');
             }
 
-            if (senhaDigitada === parseInt(senhaCorreta).toString() || senhaDigitada === senhaCorreta) {
+            if (senhaDigitada.trim() === String(senhaCorreta).trim()) {
                 // PERSISTÊNCIA COMPLETA (SSOT)
                 localStorage.setItem('jogadorLogadoId', idJogador);
                 localStorage.setItem('jogadorLogadoNome', dados.nomeCompleto);

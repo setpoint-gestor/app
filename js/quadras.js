@@ -401,7 +401,7 @@ function exibirAvisoLimitePlanoStarterSaaS(estadoTrial = null) {
             'O <b>Plano Starter</b> inclui <b>1 quadra gratuita</b>.<br>' +
             'Para cadastrar ou operar múltiplas quadras, faça upgrade para o <b style="color: #16a34a;">Plano Arena PRO</b>.' +
             textoExtraTrial +
-        '</div>';
+        '</div>'; 
 
     if (typeof showPrompt === 'function') {
         showPrompt('Limite do Plano Starter', msgHTML, () => {
@@ -586,19 +586,28 @@ function salvarConfiguracaoRichQuadraSaaS() {
 // ==========================================================================
 function filtrarQuadrasPorNomeSaaS(valor) {
     filtroPesquisaSaaS = valor.trim().toLowerCase();
+    const infoClube = (typeof infoClubeGlobal !== 'undefined' && infoClubeGlobal) ? infoClubeGlobal : {};
+    const estadoTrial = typeof obterEstadoTrialB2B === 'function'
+        ? obterEstadoTrialB2B(infoClube, clubeAtivoId)
+        : null;
+
     database.ref(`${raizBanco}/config/Quadras`).once('value').then((snapshot) => {
         const dados = snapshot.val() || {};
-        renderizarCardsQuadrasDoBanco(dados.quantidade || 0, dados.nomes || {});
+        renderizarCardsQuadrasDoBanco(dados.quantidade || 0, dados.nomes || {}, estadoTrial);
     });
 }
 
 function alternarInversaoOrdemSaaS() {
     ordemInvertidaSaaS = !ordemInvertidaSaaS;
     localStorage.setItem('setpoint_ordem_quadras', ordemInvertidaSaaS);
+    const infoClube = (typeof infoClubeGlobal !== 'undefined' && infoClubeGlobal) ? infoClubeGlobal : {};
+    const estadoTrial = typeof obterEstadoTrialB2B === 'function'
+        ? obterEstadoTrialB2B(infoClube, clubeAtivoId)
+        : null;
     
     database.ref(`${raizBanco}/config/Quadras`).once('value').then((snapshot) => {
         const dados = snapshot.val() || {};
-        renderizarCardsQuadrasDoBanco(dados.quantidade || 0, dados.nomes || {});
+        renderizarCardsQuadrasDoBanco(dados.quantidade || 0, dados.nomes || {}, estadoTrial);
     });
 }
 
