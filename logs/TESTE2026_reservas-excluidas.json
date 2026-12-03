@@ -74,5 +74,43 @@
         "hora": 16
       }
     ]
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-03T19:58:19.699Z",
+    "dataLocal": "03/12/2026, 16:58:19",
+    "autor": "Administração (Gestor)",
+    "acao": "EXCLUSÃO_AGENDAMENTO",
+    "motivo": "Manutenção cancelada pela Equipe",
+    "clube": "TESTE2026",
+    "quadra": "Quadra 1",
+    "horario": "19:00 - 21:00",
+    "duracao": "2 Horas",
+    "data": "04-12-2026",
+    "statusNoMomentoDaExclusao": "confirmada",
+    "organizadorDaReserva": "Erick",
+    "confirmacoes": {
+      "Erick": true
+    },
+    "jogadores": "💦 Manutenção",
+    "jogadores_completo": "💦 Manutenção",
+    "slotsExcluidos": [
+      {
+        "dia": 5,
+        "hora": 19
+      },
+      {
+        "dia": 5,
+        "hora": 20
+      },
+      {
+        "dia": 5,
+        "hora": 21
+      },
+      {
+        "dia": 5,
+        "hora": 22
+      }
+    ]
   }
 ]
