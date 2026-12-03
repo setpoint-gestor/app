@@ -570,5 +570,36 @@
         "hora": 9
       }
     ]
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-03T20:36:25.722Z",
+    "dataLocal": "03/12/2026, 17:36:25",
+    "autor": "VANIA ARBITRA",
+    "acao": "EXCLUSÃO_AGENDAMENTO",
+    "motivo": "Excluído via Painel pelo Usuário",
+    "clube": "TESTE2026",
+    "quadra": "Quadra 1",
+    "horario": "18:00 - 20:00",
+    "duracao": "2 Horas",
+    "data": "04-12-2026",
+    "statusNoMomentoDaExclusao": "pendente",
+    "organizadorDaReserva": "VANIA ARBITRA",
+    "confirmacoes": {
+      "Erick": false,
+      "Vania": true
+    },
+    "jogadores": "Vania, Erick",
+    "jogadores_completo": "VANIA ARBITRA, ERICK MANUTENCAO",
+    "slotsExcluidos": [
+      {
+        "dia": 5,
+        "hora": 18
+      },
+      {
+        "dia": 5,
+        "hora": 19
+      }
+    ]
   }
 ]
