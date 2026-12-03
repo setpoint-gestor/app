@@ -910,5 +910,32 @@
         "hora": 12
       }
     ]
+  },
+  {
+    "origem": "sistema",
+    "timestamp": "2026-12-03T21:38:30.494Z",
+    "dataLocal": "03/12/2026, 18:38:30",
+    "autor": "Rotina Automática de Sistema",
+    "acao": "EXCLUSÃO_HISTÓRICO",
+    "motivo": "Limpeza automática por decurso do prazo de exibição (1d)",
+    "clube": "NIKKEI",
+    "quadra": "Rafael Martins",
+    "horario": "06:00 - 07:00",
+    "duracao": "1 Hora",
+    "data": "28-11-2026",
+    "statusNoMomentoDaExclusao": "confirmada",
+    "organizadorDaReserva": "ADRIANO GOMES FEITOSA",
+    "confirmacoes": {
+      "Adriano Feitosa": true
+    },
+    "jogadores": "Adriano Feitosa",
+    "jogadores_completo": "ADRIANO GOMES FEITOSA",
+    "slotsExcluidos": [
+      {
+        "quadra": "Rafael Martins",
+        "dia": 6,
+        "hora": 6
+      }
+    ]
   }
 ]
