@@ -353,5 +353,35 @@
         "hora": 15
       }
     ]
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-03T20:11:00.290Z",
+    "dataLocal": "03/12/2026, 17:11:00",
+    "autor": "Administração (Gestor)",
+    "acao": "EXCLUSÃO_AGENDAMENTO",
+    "motivo": "Aula cancelada pelo Professor",
+    "clube": "TESTE2026",
+    "quadra": "Quadra 1",
+    "horario": "18:00 - 20:00",
+    "duracao": "2 Horas",
+    "data": "04-12-2026",
+    "statusNoMomentoDaExclusao": "confirmada",
+    "organizadorDaReserva": "Rildo",
+    "confirmacoes": {
+      "Rildo": true
+    },
+    "jogadores": "Aula",
+    "jogadores_completo": "Aula",
+    "slotsExcluidos": [
+      {
+        "dia": 5,
+        "hora": 18
+      },
+      {
+        "dia": 5,
+        "hora": 19
+      }
+    ]
   }
 ]
