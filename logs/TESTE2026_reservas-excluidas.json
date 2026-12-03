@@ -541,5 +541,34 @@
         "hora": 10
       }
     ]
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-03T20:26:39.576Z",
+    "dataLocal": "03/12/2026, 17:26:39",
+    "autor": "CARLOS TITULAR",
+    "acao": "EDICAO_AGENDAMENTO",
+    "motivo": "Reserva editada. Atletas alterados com sucesso.",
+    "clube": "TESTE2026",
+    "quadra": "Quadra 1",
+    "horario": "09:00 - 10:00",
+    "duracao": "1 Hora",
+    "data": "05-12-2026",
+    "statusNoMomentoDaExclusao": "pendente",
+    "organizadorDaReserva": "CARLOS TITULAR",
+    "confirmacoes": {
+      "Carlos": true,
+      "Lucas": true,
+      "Rildo": false
+    },
+    "jogadores": "Carlos, Lucas, Rildo",
+    "jogadores_completo": "CARLOS TITULAR, LUCAS DEPENDENTE, RILDO PROFESSOR",
+    "slotsExcluidos": [
+      {
+        "quadra": "Quadra - 1",
+        "dia": 6,
+        "hora": 9
+      }
+    ]
   }
 ]
