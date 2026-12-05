@@ -31,7 +31,7 @@
             --danger: #ef4444;
             --warning: #f59e0b;
             --border: #334155;
-            --hover-row: rgba(255, 255, 255, 0.03);
+            --hover-row: rgba(255, 255, 255, 0.03); 
         }
 
         body {
@@ -746,8 +746,8 @@
 
         const EMAIL_MESTRE = "ronaldo.taborda@gmail.com";
         
-        // 🔥 AMNÉSIA TOTAL: Sem persistência de sessão no F5
-        auth.setPersistence(firebase.auth.Auth.Persistence.NONE);
+        // 🔑 PERSISTÊNCIA LOCAL: Compartilha a sessão autenticada do Dev com abas abertas via God Mode
+        auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
 
         // 2. AUTENTICAÇÃO
         auth.onAuthStateChanged((user) => {
