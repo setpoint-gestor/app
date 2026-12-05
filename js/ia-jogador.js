@@ -961,22 +961,33 @@ function executarAcaoDaIA(jsonDaIA) {
                     }
 
                     setTimeout(() => {
-                        let quadraNum = 1;
+                        let quadraNum = null;
                         const matchQuadraIA = String(parametros.quadra_id || '').match(/\d+/);
                         if (matchQuadraIA) {
                             quadraNum = parseInt(matchQuadraIA[0], 10);
                         } else {
-                            const btnAtivo = document.querySelector('.tab-btn.active') || document.querySelector('.aba-quadra.active');
+                            const btnAtivo = document.querySelector('.tab-container .tab-button.active') || document.querySelector('.tab-btn.active');
                             if (btnAtivo) {
-                                const parts = btnAtivo.id.split('-');
-                                const num = parseInt(parts[parts.length - 1], 10);
-                                if (!isNaN(num)) quadraNum = num;
+                                const matchBtn = (btnAtivo.dataset.nomeReal || btnAtivo.id || '').match(/\d+/);
+                                if (matchBtn) quadraNum = parseInt(matchBtn[0], 10);
                             }
                         }
 
                         fecharBarraConcierge();
+
+                        if (quadraNum && typeof selecionarQuadraSaaS === 'function') {
+                            let nomeQuadraAlvo = `Quadra ${quadraNum}`;
+                            if (typeof configQuadrasGlobal !== 'undefined' && configQuadrasGlobal?.nomes?.[quadraNum]) {
+                                const dq = configQuadrasGlobal.nomes[quadraNum];
+                                nomeQuadraAlvo = typeof dq === 'object' ? (dq.nome || nomeQuadraAlvo) : dq;
+                            }
+                            if (typeof quadraSelecionadaSaaS === 'undefined' || quadraSelecionadaSaaS !== nomeQuadraAlvo) {
+                                selecionarQuadraSaaS(nomeQuadraAlvo);
+                            }
+                        }
+
                         if (typeof abrirAgendamentoSaaS === 'function') {
-                            abrirAgendamentoSaaS(diaSetPoint, horaNumero, { quadra: quadraNum });
+                            abrirAgendamentoSaaS(diaSetPoint, horaNumero);
                         }
                     }, 1500);
                 }

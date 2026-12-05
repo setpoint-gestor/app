@@ -375,8 +375,8 @@ function capturarCarrinhoRegrasDOM() {
         PartidasAbertas: document.getElementById('regra-partidas-abertas').checked,
         PrivacidadeLGPD: document.getElementById('regra-privacidade-lgpd').checked,
         LimiteReservas: parseInt(document.getElementById('regra-limite-reservas').value),
-        RestricaoNobre: document.getElementById('regra-horario-nobre').checked,
         HorarioNobre: {
+            ativo: document.getElementById('regra-horario-nobre').checked,
             inicio: parseInt(document.getElementById('regra-nobre-inicio')?.value || 18, 10),
             fim: parseInt(document.getElementById('regra-nobre-fim')?.value || 21, 10),
             dias: document.getElementById('regra-nobre-dias')?.value || 'seg_sex',
@@ -443,10 +443,9 @@ function renderizarInputsModalRegras() {
     document.getElementById('regra-privacidade-lgpd').checked = data.PrivacidadeLGPD === true;
     
     document.getElementById('regra-limite-reservas').value = data.LimiteReservas !== undefined ? data.LimiteReservas : 3;
-    const nobreAtivo = data.RestricaoNobre !== false;
-    document.getElementById('regra-horario-nobre').checked = nobreAtivo;
-
     const hn = data.HorarioNobre || {};
+    const nobreAtivo = hn.ativo !== undefined ? (hn.ativo === true) : (data.RestricaoNobre !== false);
+    document.getElementById('regra-horario-nobre').checked = nobreAtivo;
     const elNobreIni = document.getElementById('regra-nobre-inicio');
     const elNobreFim = document.getElementById('regra-nobre-fim');
     const elNobreDias = document.getElementById('regra-nobre-dias');
@@ -668,14 +667,17 @@ function salvarRegrasDeReserva() {
             }
         } else if (key === 'HorarioNobre') {
             if (JSON.stringify(valorNovo || {}) !== JSON.stringify(valorVelho || {})) {
-                const resumoNobre = `${valorNovo.inicio}h às ${valorNovo.fim}h (${valorNovo.dias === 'todos' ? 'Todos os dias' : 'Seg a Sex'})`;
+                const resumoNobre = valorNovo.ativo
+                    ? `Ativado (${valorNovo.inicio}h às ${valorNovo.fim}h • ${valorNovo.dias === 'todos' ? 'Todos os dias' : 'Seg a Sex'})`
+                    : `Desativado`;
                 mudancas.push(`
                     <div style="margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px dashed rgba(148, 163, 184, 0.3); color: var(--txt-padrao, #475569); font-size: 13px; line-height: 1.6;">
-                        • <b style="color: var(--txt-titulo, #1e293b);">Parâmetros do Horário Nobre:</b><br>
+                        • <b style="color: var(--txt-titulo, #1e293b);">Restrição de Horário Nobre:</b><br>
                         atualizado para <span style="color: #10b981; font-weight: bold;">${resumoNobre}</span>
                     </div>
                 `);
                 payloadFirebase['HorarioNobre'] = valorNovo;
+                payloadFirebase['RestricaoNobre'] = null; // Remove chave legada solta na raiz
             }
         }
         // DEMAIS REGRAS PADRÃO (Valores simples)
@@ -1059,9 +1061,17 @@ function sincronizarSelectPerfisGaveta3(perfilSelecionar = "") {
 
     selectP.innerHTML = "";
 
-    const perfis = (configRegrasGlobal && configRegrasGlobal.Perfis) ? configRegrasGlobal.Perfis : {
-        "Admin": { abreviacao: "Admin", cor: "#dc3545" }
-    };
+    const perfis = Object.assign(
+        {
+            "Admin": {
+                abreviacao: "Admin",
+                cor: "#dc3545",
+                descricao: "Perfil padrão do sistema",
+                permissoes: { super_admin: true }
+            }
+        },
+        (configRegrasGlobal && configRegrasGlobal.Perfis) ? configRegrasGlobal.Perfis : {}
+    );
 
     Object.keys(perfis).forEach(pKey => {
         const opt = document.createElement('option');

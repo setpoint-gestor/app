@@ -317,7 +317,22 @@ function cadastrarNovoClube() {
                     sistemas: { 
                         config: { 
                             Abrir: true,
-                            limiteIaDiario: 5 // Cota inicial automática injetada para novos clubes
+                            limiteIaDiario: 5, // Cota inicial automática injetada para novos clubes
+                            Perfis: {
+                                Admin: {
+                                    abreviacao: "Admin",
+                                    cor: "#dc3545",
+                                    descricao: "Perfil padrão do sistema",
+                                    permissoes: {
+                                        super_admin: true,
+                                        gestao_jogadores: false,
+                                        gerir_reservas: false,
+                                        gestor_aulas: false,
+                                        gestor_torneios: false,
+                                        controle_quadras: false
+                                    }
+                                }
+                            }
                         }, 
                         jogadores: {}, 
                         reservas: {} 

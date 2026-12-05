@@ -1794,9 +1794,10 @@ function validarPermissaoUsuarioAgendarSaaS() {
 
 function obterConfigHorarioNobreAtivaSaaS() {
     const regras = (typeof configRegrasGlobal !== 'undefined' && configRegrasGlobal) ? configRegrasGlobal : {};
-    if (regras.RestricaoNobre !== true) return null;
-
     const hn = regras.HorarioNobre || {};
+    const ativo = hn.ativo !== undefined ? (hn.ativo === true) : (regras.RestricaoNobre !== false);
+    if (!ativo) return null;
+
     return {
         inicio: hn.inicio !== undefined ? parseInt(hn.inicio, 10) : 18,
         fim: hn.fim !== undefined ? parseInt(hn.fim, 10) : 21,

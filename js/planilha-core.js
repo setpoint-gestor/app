@@ -829,8 +829,11 @@ function plotarReservasAtivas(reservas) {
             return;
         }
 
-        // 🛡️ TRAVA ANTI-DUPLICIDADE 2H: Ignora a 2ª célula de um bloco de 2h para alarmes e plotagem
-        if (r.borda === undefined && r.status !== 'aula_cancelada') {
+        const ehAulaOuManut = (r.tipo === 'aula' || r.tipo === 'manutencao' ||
+            (r.jogadores && (r.jogadores.toLowerCase() === 'aula' || r.jogadores.includes('Manutenção'))));
+
+        // 🛡️ TRAVA ANTI-DUPLICIDADE 2H: Ignora a 2ª célula de jogos comuns/ranking (Aulas/Manutenções seguem para ocultar a célula mesclada)
+        if (!ehAulaOuManut && r.borda === undefined && r.status !== 'aula_cancelada') {
             return;
         }
 
@@ -853,10 +856,6 @@ function plotarReservasAtivas(reservas) {
             }
         }
         // --- ⏰ FIM: ALARME INVISÍVEL ---
-
-        if (r.borda === undefined && r.status !== 'aula_cancelada') {
-            return;
-        }
         
         const cel = document.getElementById(`cel-${r.hora}-${r.dia}`);
         if (!cel) return;
@@ -1838,7 +1837,22 @@ function renderizarAgendaPessoalSaaS() {
                         badgeStatusHtml = `<span style="font-size: 9.5px; font-weight: 800; color: #d97706; background: #fef3c7; border: 1px solid #fde68a; padding: 2px 6px; border-radius: 6px;" title="Aguardando confirmação da taxa do convidado">Pendente $</span>`;
                     }
                 } else {
-                    badgeStatusHtml = `<span style="font-size: 9.5px; font-weight: 800; color: #d97706; background: #fef3c7; border: 1px solid #fde68a; padding: 2px 6px; border-radius: 6px;">Pendente</span>`;
+                    const confsAgenda = r.confirmacoes || {};
+                    const idJogAgenda = localStorage.getItem('jogadorLogadoId') || '';
+                    const apelidoJogAgenda = (idJogAgenda && typeof jogadoresGlobal !== 'undefined' && jogadoresGlobal[idJogAgenda])
+                        ? norm(jogadoresGlobal[idJogAgenda].apelido || '')
+                        : normNomeLogado;
+
+                    const souConvidadoPendenteAgenda = Object.keys(confsAgenda).some(k => {
+                        const kNorm = norm(k);
+                        return confsAgenda[k] === false && (kNorm === normNomeLogado || (apelidoJogAgenda && kNorm === apelidoJogAgenda));
+                    });
+
+                    if (souConvidadoPendenteAgenda) {
+                        badgeStatusHtml = `<span onclick="if(typeof criarListaIgnoradosPersistenteSaaS==='function'){window.ignoradosSessaoSaaS=criarListaIgnoradosPersistenteSaaS([]);if(typeof sincronizarConvitesAdiadosStorageSaaS==='function')sincronizarConvitesAdiadosStorageSaaS([]);}else{window.ignoradosSessaoSaaS=[];}if(typeof toggleAgendaVisual==='function'){const b=document.getElementById('agenda-conteudo');if(b&&b.style.display==='block')toggleAgendaVisual();}if(typeof iniciarRadarDeConvitesSaaS==='function')iniciarRadarDeConvitesSaaS(true);" style="font-size: 9.5px; font-weight: 800; color: #d97706; background: #fef3c7; border: 1px solid #fde68a; padding: 2px 6px; border-radius: 6px; cursor: pointer; text-decoration: underline;" title="Toque para responder aos convites pendentes">Pendente</span>`;
+                    } else {
+                        badgeStatusHtml = `<span style="font-size: 9.5px; font-weight: 800; color: #d97706; background: #fef3c7; border: 1px solid #fde68a; padding: 2px 6px; border-radius: 6px;">Pendente</span>`;
+                    }
                 }
             } else {
                 badgeStatusHtml = `<span style="font-size: 9.5px; font-weight: 800; color: #15803d; background: #dcfce7; border: 1px solid #86efac; padding: 2px 6px; border-radius: 6px;">Confirmado</span>`;
@@ -2144,14 +2158,15 @@ function verificarContextoSeguroBannerAdMobSaaS() {
         return false;
     }
 
-    // 4. Oculta sempre que qualquer modal, gaveta, prompt, barra da IA ou popover estiver visível
+    // 4. Oculta sempre que qualquer modal, gaveta, prompt, barra da IA ou popover estiver realmente visível
     const overlays = document.querySelectorAll(
-        '.modal-overlay, .modal-form-overlay, .bottom-sheet-overlay, .sheet-SaaS-overlay, .modal-overlay-notif, .modal-prompt-overlay, [id^="modal-"], #popover-central-baixas, #ia-backdrop.ativo, #ia-barra-mestra.aberta'
+        '.modal-overlay, .modal-form-overlay, .bottom-sheet-overlay, .sheet-SaaS-overlay, .modal-overlay-notif, .modal-prompt-overlay, #popover-central-baixas, #ia-backdrop.ativo, #ia-barra-mestra.aberta'
     );
     for (let i = 0; i < overlays.length; i++) {
         const el = overlays[i];
         const estilo = window.getComputedStyle(el);
-        if (estilo && estilo.display !== 'none' && estilo.visibility !== 'hidden') {
+        const visivelNoLayout = (el.offsetParent !== null) || (estilo && estilo.position === 'fixed' && estilo.display !== 'none');
+        if (visivelNoLayout && estilo && estilo.display !== 'none' && estilo.visibility !== 'hidden') {
             return false;
         }
     }
@@ -2188,16 +2203,17 @@ async function gerenciarBannerAdMobNativoSaaS(deveExibir) {
                     window.admobInicializadoSaaS = true;
                 }
 
-                // ID oficial de teste do Google AdMob (substituível remotamente por Clubes/SaaS_Config/admob_banner_id)
-                const adUnitId = window.admobBannerIdRemotoSaaS || 'ca-app-pub-3940256099942544/6300978111';
+                // ID oficial de teste do Google AdMob (substituível remotamente por Clubes/SaaS_Config/admob)
+             const adUnitId = window.admobBannerIdRemotoSaaS || 'ca-app-pub-3940256099942544/6300978111';
+             const isModoTeste = !window.admobBannerIdRemotoSaaS || adUnitId.includes('3940256099942544');
 
-                await AdMobPlugin.showBanner({
-                    adId: adUnitId,
-                    adSize: 'ADAPTIVE_BANNER',
-                    position: 'BOTTOM_CENTER',
-                    margin: 0,
-                    isTesting: !window.admobBannerIdRemotoSaaS
-                });
+             await AdMobPlugin.showBanner({
+                 adId: adUnitId,
+                 adSize: 'ADAPTIVE_BANNER',
+                 position: 'BOTTOM_CENTER',
+                 margin: 0,
+                 isTesting: isModoTeste
+             });
                 window.admobBannerAtivoNativo = true;
             } else {
                 if (typeof AdMobPlugin.removeBanner === 'function') {
@@ -2318,27 +2334,28 @@ async function solicitarVideoPremiadoAdMobSaaS(callbackSucesso, tituloRecurso = 
             }
 
             const adUnitId = window.admobRewardedIdRemotoSaaS || 'ca-app-pub-3940256099942544/5224354917';
+         const isModoTeste = !window.admobRewardedIdRemotoSaaS || adUnitId.includes('3940256099942544');
 
-            if (typeof AdMobPlugin.removeAllListeners === 'function') {
-                await AdMobPlugin.removeAllListeners();
-            }
+         if (typeof AdMobPlugin.removeAllListeners === 'function') {
+             await AdMobPlugin.removeAllListeners();
+         }
 
-            let recompensaEntregue = false;
+         let recompensaEntregue = false;
 
-            AdMobPlugin.addListener('onRewardedVideoAdReward', () => {
-                recompensaEntregue = true;
-            });
+         AdMobPlugin.addListener('onRewardedVideoAdReward', () => {
+             recompensaEntregue = true;
+         });
 
-            AdMobPlugin.addListener('onRewardedVideoAdDismissed', () => {
-                if (recompensaEntregue && typeof callbackSucesso === 'function') {
-                    callbackSucesso();
-                } else if (!recompensaEntregue) {
-                    showToast("Vídeo cancelado. A recompensa não foi liberada.", "warning");
-                }
-            });
+         AdMobPlugin.addListener('onRewardedVideoAdDismissed', () => {
+             if (recompensaEntregue && typeof callbackSucesso === 'function') {
+                 callbackSucesso();
+             } else if (!recompensaEntregue) {
+                 showToast("Vídeo cancelado. A recompensa não foi liberada.", "warning");
+             }
+         });
 
-            await AdMobPlugin.prepareRewardVideoAd({ adId: adUnitId, isTesting: !window.admobRewardedIdRemotoSaaS });
-            await AdMobPlugin.showRewardVideoAd();
+         await AdMobPlugin.prepareRewardVideoAd({ adId: adUnitId, isTesting: isModoTeste });
+         await AdMobPlugin.showRewardVideoAd();
 
         } catch (erro) {
             console.warn('[AdMob SaaS] Erro no Vídeo Premiado:', erro);
