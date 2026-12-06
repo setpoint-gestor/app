@@ -907,5 +907,86 @@
         "hora": 10
       }
     ]
+  },
+  {
+    "origem": "sistema",
+    "timestamp": "2026-12-06T12:18:49.406Z",
+    "dataLocal": "06/12/2026, 09:18:49",
+    "autor": "Rotina Automática de Sistema",
+    "acao": "EXCLUSÃO_HISTÓRICO",
+    "motivo": "Limpeza automática por decurso do prazo de exibição (1d)",
+    "clube": "TESTE2026",
+    "quadra": "Quadra 1",
+    "horario": "10:00 - 11:00",
+    "duracao": "1 Hora",
+    "data": "04-12-2026",
+    "statusNoMomentoDaExclusao": "confirmada",
+    "organizadorDaReserva": "Rildo",
+    "confirmacoes": {
+      "Rildo": true
+    },
+    "jogadores": "Aula",
+    "jogadores_completo": "Aula",
+    "slotsExcluidos": [
+      {
+        "quadra": "Quadra - 1",
+        "dia": 5,
+        "hora": 10
+      }
+    ]
+  },
+  {
+    "origem": "sistema",
+    "timestamp": "2026-12-06T12:18:49.416Z",
+    "dataLocal": "06/12/2026, 09:18:49",
+    "autor": "Rotina Automática de Sistema",
+    "acao": "EXCLUSÃO_HISTÓRICO",
+    "motivo": "Limpeza automática por decurso do prazo de exibição (1d)",
+    "clube": "TESTE2026",
+    "quadra": "Quadra 1",
+    "horario": "11:00 - 12:00",
+    "duracao": "1 Hora",
+    "data": "04-12-2026",
+    "statusNoMomentoDaExclusao": "confirmada",
+    "organizadorDaReserva": "Erick",
+    "confirmacoes": {
+      "Erick": true
+    },
+    "jogadores": "💦 Manutenção",
+    "jogadores_completo": "💦 Manutenção",
+    "slotsExcluidos": [
+      {
+        "quadra": "Quadra - 1",
+        "dia": 5,
+        "hora": 11
+      }
+    ]
+  },
+  {
+    "origem": "sistema",
+    "timestamp": "2026-12-06T12:18:49.416Z",
+    "dataLocal": "06/12/2026, 09:18:49",
+    "autor": "Rotina Automática de Sistema",
+    "acao": "EXCLUSÃO_HISTÓRICO",
+    "motivo": "Limpeza automática por decurso do prazo de exibição (1d)",
+    "clube": "TESTE2026",
+    "quadra": "Quadra 1",
+    "horario": "17:00 - 18:00",
+    "duracao": "1 Hora",
+    "data": "04-12-2026",
+    "statusNoMomentoDaExclusao": "confirmada",
+    "organizadorDaReserva": "CARLOS TITULAR",
+    "confirmacoes": {
+      "Carlos": true
+    },
+    "jogadores": "Carlos",
+    "jogadores_completo": "CARLOS TITULAR",
+    "slotsExcluidos": [
+      {
+        "quadra": "Quadra - 1",
+        "dia": 5,
+        "hora": 17
+      }
+    ]
   }
 ]
