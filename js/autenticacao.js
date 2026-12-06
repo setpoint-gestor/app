@@ -1295,18 +1295,12 @@ window.addEventListener('load', () => {
 /**
  * Executa a atualização conforme o canal configurado (Google Play Store ou APK Direto)
  */
+/**
+ * DIAGNÓSTICO TEMPORÁRIO: Registra cada etapa na tela do celular
+ */
 async function executarDownloadEInstalacaoApkSaaS() {
     window.isBaixandoAtualizacao = true;
 
-    // 1. MODO PRODUÇÃO GOOGLE PLAY: Redireciona para a loja oficial e bloqueia download de APK externo
-    if (window.canalDistribuicaoSaaS === "GOOGLE_PLAY") {
-        const urlLoja = window.urlPlayStoreSaaS || "https://play.google.com/store/apps/details?id=com.ronaldo.setpoint";
-        window.isBaixandoAtualizacao = false;
-        window.open(urlLoja, '_blank', 'noopener,noreferrer');
-        return;
-    }
-
-    // 2. MODO TESTES (APK_DIRETO): Download silencioso via Capacitor Filesystem + FileOpener
     const btnConfirmar = document.getElementById('btn-saas-confirmar-atualizacao');
     const btnAdiar = document.getElementById('btn-saas-adiar-atualizacao');
     const containerProgresso = document.getElementById('container-progresso-download');
@@ -1318,28 +1312,52 @@ async function executarDownloadEInstalacaoApkSaaS() {
     if (btnAdiar) btnAdiar.style.display = 'none';
     if (containerProgresso) containerProgresso.style.display = 'block';
 
+    // Cria painel visual de log dentro do modal
+    let boxLog = document.getElementById('debug-log-atualizacao');
+    if (!boxLog && containerProgresso) {
+        boxLog = document.createElement('div');
+        boxLog.id = 'debug-log-atualizacao';
+        boxLog.style.cssText = 'margin-top:12px; padding:10px; background:#0f172a; color:#38bdf8; font-family:monospace; font-size:11px; text-align:left; border-radius:8px; max-height:180px; overflow-y:auto; white-space:pre-wrap; word-break:break-all; line-height:1.4;';
+        containerProgresso.appendChild(boxLog);
+    }
+
+    const registrarLog = (msg, cor = '#38bdf8') => {
+        const hora = new Date().toLocaleTimeString('pt-BR');
+        if (boxLog) {
+            boxLog.innerHTML += `<div style="color:${cor}; margin-bottom:4px;">[${hora}] ${msg}</div>`;
+            boxLog.scrollTop = boxLog.scrollHeight;
+        }
+        console.log(`[DEBUG UPDATE] ${msg}`);
+    };
+
     const url = window.urlApkAtualizacaoSaaS || "https://setpoint-gestor.github.io/app/app-debug.apk";
     const isNativo = !!(window.Capacitor && window.Capacitor.isNativePlatform());
 
+    registrarLog(`1. Plataforma nativa: ${isNativo}`);
+    registrarLog(`2. Canal: ${window.canalDistribuicaoSaaS || 'indefinido'}`);
+    registrarLog(`3. URL alvo: ${url}`);
+
     if (!isNativo) {
-        const elNova = document.getElementById('lbl-versao-nova-app');
-        const novaVersaoTexto = elNova ? elNova.textContent.replace('v', '').trim() : '';
-        if (novaVersaoTexto) {
-            localStorage.setItem('versaoWebLocalSimulada', novaVersaoTexto);
-        }
-        const modal = document.getElementById('modal-atualizacao-disponivel');
-        if (modal) modal.style.display = 'none';
+        registrarLog('Modo Web detectado (abortando fluxo nativo).', '#facc15');
         window.isBaixandoAtualizacao = false;
         return;
     }
 
     try {
-        const Filesystem = window.Capacitor.Plugins.Filesystem;
-        const FileOpener = window.Capacitor.Plugins.FileOpener || window.Capacitor.Plugins.CapawesomeTeamCapacitorFileOpener;
+        const plugins = (window.Capacitor && window.Capacitor.Plugins) ? window.Capacitor.Plugins : {};
+        registrarLog(`4. Plugins disponíveis: ${Object.keys(plugins).join(', ') || 'NENHUM'}`);
 
-        if (!Filesystem || !FileOpener) throw new Error("Plugins nativos ausentes.");
+        const Filesystem = plugins.Filesystem;
+        const FileOpener = plugins.FileOpener || plugins.CapawesomeTeamCapacitorFileOpener;
+
+        registrarLog(`5. Filesystem: ${!!Filesystem} | FileOpener: ${!!FileOpener}`);
+
+        if (!Filesystem || !FileOpener) {
+            throw new Error("Plugins nativos ausentes (Filesystem ou FileOpener).");
+        }
 
         if (txtStatus) txtStatus.innerText = "Baixando atualização...";
+        registrarLog('6. Iniciando Filesystem.downloadFile...');
 
         const progressListener = await Filesystem.addListener('progress', (status) => {
             if (status.bytes > 0 && status.contentLength > 0) {
@@ -1359,27 +1377,26 @@ async function executarDownloadEInstalacaoApkSaaS() {
             progressListener.remove();
         }
 
+        registrarLog(`7. Download concluído! Resposta: ${JSON.stringify(res)}`, '#4ade80');
+
         if (txtStatus) txtStatus.innerText = "Abrindo instalador...";
         if (barraProgresso) barraProgresso.style.width = '100%';
         if (txtPorcentagem) txtPorcentagem.innerText = '100%';
 
         const caminhoFinal = res.path || res.uri;
+        registrarLog(`8. Chamando FileOpener.openFile com caminho: ${caminhoFinal}`);
 
         await FileOpener.openFile({
             path: caminhoFinal,
             filePath: caminhoFinal
         });
 
-        setTimeout(() => {
-            const modal = document.getElementById('modal-atualizacao-disponivel');
-            if (modal) modal.style.display = 'none';
-        }, 1000);
+        registrarLog('9. FileOpener.openFile retornou SEM exceção!', '#4ade80');
 
     } catch (erro) {
-        console.error("Erro no download nativo:", erro);
-        
-        if (txtStatus) txtStatus.innerText = "Erro ao atualizar. Tente novamente.";
-        if (btnConfirmar) btnConfirmar.style.display = 'block';
+        const detalheErro = erro && (erro.message || erro.errorMessage || JSON.stringify(erro)) || String(erro);
+        registrarLog(`❌ ERRO CAPTURADO: ${detalheErro}`, '#f87171');
+        if (txtStatus) txtStatus.innerText = "Erro capturado no diagnóstico acima.";
         window.isBaixandoAtualizacao = false;
     }
 }
