@@ -4303,7 +4303,7 @@
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('sw.js?v=12')
                     .then(reg => {
-                        console.log('✅ PWA: Service Worker ativado!', reg.scope);
+                        console.log('✅ PWA: Service Worker ativado!', reg.scope); 
                         
                         // 🔄 SENSOR DE ATUALIZAÇÃO INVISÍVEL
                         reg.onupdatefound = () => {
