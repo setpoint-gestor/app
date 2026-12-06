@@ -26,15 +26,12 @@ auth.onAuthStateChanged((user) => {
             const nomeClubeReal = snapNome.val() || godModeClube;
             document.getElementById('txt-nome-clube').textContent = nomeClubeReal;
 
-            // Injeção da Versão e Sincronização Global
+            // Injeção da Versão no cabeçalho do Gestor (Somente Leitura)
             const elVersaoGestor = document.getElementById('txt-versao-gestor');  
             if (elVersaoGestor) {
                 if (window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') {
                     const versaoAndroidNativa = window.AndroidBridge.getAppVersion();
                     elVersaoGestor.textContent = "v" + versaoAndroidNativa;
-                    
-                    // 🤖 MÁGICA: O APK (God Mode) avisa o Firebase qual é a versão atual!
-                    //database.ref('Clubes/SaaS_Config/versao_web').set(versaoAndroidNativa);
                 } else {
                     elVersaoGestor.textContent = "v" + versaoWebGlobal;
                 }
@@ -101,16 +98,12 @@ auth.onAuthStateChanged((user) => {
                 if (typeof iniciarOuvinteMestreSaaS === 'function') iniciarOuvinteMestreSaaS();
                 
                 document.getElementById('txt-nome-clube').textContent = nomeClubeReal;
-				// 📱 INJEÇÃO DA VERSÃO REAL DO APK + GATILHO DE ATUALIZAÇÃO GLOBAL
+				// 📱 Injeção da versão no cabeçalho do Gestor (Somente Leitura)
                 const elVersaoGestor = document.getElementById('txt-versao-gestor');
                 if (elVersaoGestor) {
                     if (window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') {
                         const versaoAndroidNativa = window.AndroidBridge.getAppVersion();
                         elVersaoGestor.textContent = "v" + versaoAndroidNativa;
-                        
-                        // 🤖 MÁGICA: O Gestor (APK) avisa o Firebase qual é a versão atual!
-                        //database.ref('Clubes/SaaS_Config/versao_web').set(versaoAndroidNativa);
-                        
                     } else {
                         // Se não for APK (Web/PC), mostra a versão que o Firebase enviou
                         elVersaoGestor.textContent = "v" + versaoWebGlobal;
@@ -220,16 +213,12 @@ function loginGestorAuth() {
                 raizBanco = `Clubes/${codigoClubeEncontrado}/sistemas`;
                 
 				document.getElementById('txt-nome-clube').textContent = nomeClubeReal;
-				// 📱 INJEÇÃO DA VERSÃO REAL DO APK + GATILHO DE ATUALIZAÇÃO GLOBAL
+				// 📱 Injeção da versão no cabeçalho do Gestor (Somente Leitura)
                 const elVersaoGestor = document.getElementById('txt-versao-gestor');
                 if (elVersaoGestor) {
                     if (window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') {
                         const versaoAndroidNativa = window.AndroidBridge.getAppVersion();
                         elVersaoGestor.textContent = "v" + versaoAndroidNativa;
-                        
-                        // 🤖 MÁGICA: O Gestor (APK) avisa o Firebase qual é a versão atual!
-                        //database.ref('Clubes/SaaS_Config/versao_web').set(versaoAndroidNativa); 
-                        
                     } else {
                         // Se não for APK (Web/PC), mostra a versão que o Firebase enviou
                         elVersaoGestor.textContent = "v" + versaoWebGlobal;
@@ -1250,7 +1239,8 @@ function verificarAtualizacaoDisponivelSaaS() {
     // Aborta a verificação se o usuário já clicou em Atualizar
     if (window.isBaixandoAtualizacao) return;
 
-    let versaoLocal = localStorage.getItem('versaoWebLocalSimulada') || "1.8.6"; 
+    const versaoPadraoApp = (typeof versaoWebGlobal !== 'undefined' && versaoWebGlobal) ? versaoWebGlobal : "2.1.9";
+    let versaoLocal = localStorage.getItem('versaoWebLocalSimulada') || versaoPadraoApp; 
     if (window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') {
         versaoLocal = window.AndroidBridge.getAppVersion();
     }
@@ -1259,7 +1249,7 @@ function verificarAtualizacaoDisponivelSaaS() {
         if (!snapshot.exists()) return;
         
         const configSaaS = snapshot.val();
-        const versaoServidor = configSaaS.versao_web || "1.8.6";
+        const versaoServidor = configSaaS.versao_web || versaoPadraoApp;
         const urlApk = configSaaS.url_apk || "";
         const urlPlayStore = configSaaS.url_playstore || "https://play.google.com/store/apps/details?id=com.ronaldo.setpoint";
         const forcar = configSaaS.forcar_atualizacao === true;
@@ -1269,14 +1259,6 @@ function verificarAtualizacaoDisponivelSaaS() {
         window.urlApkAtualizacaoSaaS = urlApk;
         window.urlPlayStoreSaaS = urlPlayStore;
 
-        // Trava de elevação (Aparelho de teste APK atualizado sobrescreve o banco apenas em APK_DIRETO)
-        const eVersaoMaisRecente = compararVersoesSemVerSaaS(versaoServidor, versaoLocal);
-        if (eVersaoMaisRecente && canal === "APK_DIRETO" && window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function') {
-            console.log('[SaaS Update] Dispositivo com versão superior identificada (v' + versaoLocal + '). Sincronizando servidor...');
-            database.ref('Clubes/SaaS_Config/versao_web').set(versaoLocal);
-            return; 
-        }
-
         const haNovaVersao = compararVersoesSemVerSaaS(versaoLocal, versaoServidor);
 
         if (haNovaVersao && (canal === "APK_DIRETO" || canal === "GOOGLE_PLAY") && !window.isBaixandoAtualizacao) {
@@ -1285,9 +1267,13 @@ function verificarAtualizacaoDisponivelSaaS() {
             const elAtual = document.getElementById('lbl-versao-atual-app');
             const elNova = document.getElementById('lbl-versao-nova-app');
             const btnAdiar = document.getElementById('btn-saas-adiar-atualizacao');
+            const btnConfirmar = document.getElementById('btn-saas-confirmar-atualizacao');
             
             if (elAtual) elAtual.textContent = "v" + versaoLocal;
             if (elNova) elNova.textContent = "v" + versaoServidor;
+            if (btnConfirmar) {
+                btnConfirmar.textContent = (canal === "GOOGLE_PLAY") ? "Atualizar na Google Play" : "Atualizar Agora";
+            }
             
             if (btnAdiar) {
                 btnAdiar.style.display = forcar ? 'none' : 'inline-block';
@@ -1316,7 +1302,7 @@ async function executarDownloadEInstalacaoApkSaaS() {
     if (window.canalDistribuicaoSaaS === "GOOGLE_PLAY") {
         const urlLoja = window.urlPlayStoreSaaS || "https://play.google.com/store/apps/details?id=com.ronaldo.setpoint";
         window.isBaixandoAtualizacao = false;
-        window.open(urlLoja, '_system');
+        window.open(urlLoja, '_blank', 'noopener,noreferrer');
         return;
     }
 
