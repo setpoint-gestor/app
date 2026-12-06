@@ -1,0 +1,56 @@
+name: Sincronizar Versao SaaS no Firebase
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'version.json'
+  workflow_dispatch:
+
+jobs:
+  sync-firebase-version:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar codigo do repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Ler versao_web do version.json e publicar no Firebase
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          npm install --no-save firebase-admin
+          node -e '
+            const fs = require("fs");
+            const admin = require("firebase-admin");
+
+            const rawVersion = JSON.parse(fs.readFileSync("version.json", "utf8"));
+            const versao = String(rawVersion.versao_web || "").trim().replace(/^v/i, "");
+
+            if (!/^\d+\.\d+\.\d+$/.test(versao)) {
+              console.error("Erro: versao_web invalida no version.json:", versao);
+              process.exit(1);
+            }
+
+            const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
+            admin.initializeApp({
+              credential: admin.credential.cert(serviceAccount),
+              databaseURL: "https://agenda-5ce95-default-rtdb.firebaseio.com"
+            });
+
+            admin.database().ref("Clubes/SaaS_Config/versao_web").set(versao)
+              .then(() => {
+                console.log("Sucesso! Clubes/SaaS_Config/versao_web atualizado para:", versao);
+                process.exit(0);
+              })
+              .catch((err) => {
+                console.error("Falha ao gravar no Firebase:", err);
+                process.exit(1);
+              });
+          '
