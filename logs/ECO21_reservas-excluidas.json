@@ -1572,5 +1572,86 @@
         "hora": 15
       }
     ]
+  },
+  {
+    "origem": "sistema",
+    "timestamp": "2026-12-07T22:42:47.078Z",
+    "dataLocal": "07/12/2026, 19:42:47",
+    "autor": "Rotina Automática de Sistema",
+    "acao": "EXCLUSÃO_HISTÓRICO",
+    "motivo": "Limpeza automática por decurso do prazo de exibição (3d)",
+    "clube": "ECO21",
+    "quadra": "Quadra 1 - Coberta 1",
+    "horario": "10:00 - 11:00",
+    "duracao": "1 Hora",
+    "data": "03-12-2026",
+    "statusNoMomentoDaExclusao": "confirmada",
+    "organizadorDaReserva": "Rildo",
+    "confirmacoes": {
+      "Rildo": true
+    },
+    "jogadores": "Aula",
+    "jogadores_completo": "Aula",
+    "slotsExcluidos": [
+      {
+        "quadra": "Quadra - 1",
+        "dia": 4,
+        "hora": 10
+      }
+    ]
+  },
+  {
+    "origem": "sistema",
+    "timestamp": "2026-12-07T22:42:47.084Z",
+    "dataLocal": "07/12/2026, 19:42:47",
+    "autor": "Rotina Automática de Sistema",
+    "acao": "EXCLUSÃO_HISTÓRICO",
+    "motivo": "Limpeza automática por decurso do prazo de exibição (3d)",
+    "clube": "ECO21",
+    "quadra": "Quadra 1 - Coberta 1",
+    "horario": "13:00 - 14:00",
+    "duracao": "1 Hora",
+    "data": "03-12-2026",
+    "statusNoMomentoDaExclusao": "confirmada",
+    "organizadorDaReserva": "ALEXANDER ZVEREV",
+    "confirmacoes": {
+      "Zverev": true
+    },
+    "jogadores": "Zverev",
+    "jogadores_completo": "ALEXANDER ZVEREV",
+    "slotsExcluidos": [
+      {
+        "quadra": "Quadra - 1",
+        "dia": 4,
+        "hora": 13
+      }
+    ]
+  },
+  {
+    "origem": "sistema",
+    "timestamp": "2026-12-07T22:42:47.084Z",
+    "dataLocal": "07/12/2026, 19:42:47",
+    "autor": "Rotina Automática de Sistema",
+    "acao": "EXCLUSÃO_HISTÓRICO",
+    "motivo": "Limpeza automática por decurso do prazo de exibição (3d)",
+    "clube": "ECO21",
+    "quadra": "Quadra 1 - Coberta 1",
+    "horario": "09:00 - 10:00",
+    "duracao": "1 Hora",
+    "data": "03-12-2026",
+    "statusNoMomentoDaExclusao": "confirmada",
+    "organizadorDaReserva": "Rildo",
+    "confirmacoes": {
+      "Rildo": true
+    },
+    "jogadores": "Aula",
+    "jogadores_completo": "Aula",
+    "slotsExcluidos": [
+      {
+        "quadra": "Quadra - 1",
+        "dia": 4,
+        "hora": 9
+      }
+    ]
   }
 ]
