@@ -1653,5 +1653,65 @@
         "hora": 9
       }
     ]
+  },
+  {
+    "origem": "sistema",
+    "timestamp": "2026-12-08T17:16:21.737Z",
+    "dataLocal": "08/12/2026, 14:16:21",
+    "autor": "Rotina Automática de Sistema",
+    "acao": "EXCLUSÃO_HISTÓRICO",
+    "motivo": "Limpeza automática por decurso do prazo de exibição (3d)",
+    "clube": "ECO21",
+    "quadra": "Quadra 2 - Aberta",
+    "horario": "06:00 - 07:00",
+    "duracao": "1 Hora",
+    "data": "04-12-2026",
+    "statusNoMomentoDaExclusao": "confirmada",
+    "organizadorDaReserva": "ALEXANDER ZVEREV",
+    "confirmacoes": {
+      "Zverev": true
+    },
+    "jogadores": "Zverev",
+    "jogadores_completo": "ALEXANDER ZVEREV",
+    "slotsExcluidos": [
+      {
+        "quadra": "Quadra - 2",
+        "dia": 5,
+        "hora": 6
+      }
+    ]
+  },
+  {
+    "origem": "sistema",
+    "timestamp": "2026-12-08T17:16:21.737Z",
+    "dataLocal": "08/12/2026, 14:16:21",
+    "autor": "Rotina Automática de Sistema",
+    "acao": "EXCLUSÃO_HISTÓRICO",
+    "motivo": "Limpeza automática por decurso do prazo de exibição (3d)",
+    "clube": "ECO21",
+    "quadra": "Quadra 2 - Aberta",
+    "horario": "07:00 - 09:00",
+    "duracao": "2 Horas",
+    "data": "04-12-2026",
+    "statusNoMomentoDaExclusao": "confirmada",
+    "organizadorDaReserva": "ALEXANDER ZVEREV",
+    "confirmacoes": {
+      "Alex": true,
+      "Zverev": true
+    },
+    "jogadores": "Zverev, Alex",
+    "jogadores_completo": "ALEXANDER ZVEREV, ALEX DE SOUZA",
+    "slotsExcluidos": [
+      {
+        "quadra": "Quadra - 2",
+        "dia": 5,
+        "hora": 7
+      },
+      {
+        "quadra": "Quadra - 2",
+        "dia": 5,
+        "hora": 8
+      }
+    ]
   }
 ]
