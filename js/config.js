@@ -28,7 +28,7 @@ let timerAutoSaveGrades = null;         // Temporizador de debounce (700ms) do A
  * Altera de escopo entre as abas originais da tela mestre (Arena / Quadras) 
  */
 function mudarEscopoConfig(escopoTarget) {
-    if (navigator.vibrate) navigator.vibrate(30);    
+    if (navigator.vibrate) navigator.vibrate(30);     
 
     document.getElementById('btn-escopo-arena').classList.remove('ativa');
     document.getElementById('btn-escopo-quadras').classList.remove('ativa');
@@ -2187,9 +2187,62 @@ function setStatusAutoSaveDatasEspeciais(tipo, texto) {
     else ico.textContent = 'cloud_done';
 }
 
+let editandoCabecalhoDataEspecial = false;
+
+function fecharMenusCardDataEspecialSaaS() {
+    document.querySelectorAll('.de-kebab-menu.aberto').forEach((m) => m.classList.remove('aberto'));
+}
+
+function toggleMenuCardDataEspecialSaaS(event, id) {
+    if (event) event.stopPropagation();
+    const menu = document.getElementById(`de-kebab-menu-${id}`);
+    if (!menu) return;
+    const estavaAberto = menu.classList.contains('aberto');
+    fecharMenusCardDataEspecialSaaS();
+    if (!estavaAberto) {
+        menu.classList.add('aberto');
+    }
+}
+
+document.addEventListener('click', () => {
+    fecharMenusCardDataEspecialSaaS();
+});
+
+function editarCabecalhoDataEspecialSaaS(event, id) {
+    if (event) event.stopPropagation();
+    fecharMenusCardDataEspecialSaaS();
+    if (navigator.vibrate) navigator.vibrate(25);
+
+    if (periodoDataEspecialAtivoId !== id) {
+        if (timerAutoSaveDatasEspeciais && periodoDataEspecialAtivoId) {
+            clearTimeout(timerAutoSaveDatasEspeciais);
+            timerAutoSaveDatasEspeciais = null;
+            persistirPeriodoDataEspecialFirebaseSaaS(periodoDataEspecialAtivoId);
+        }
+        periodoDataEspecialAtivoId = id;
+    }
+
+    editandoCabecalhoDataEspecial = true;
+    renderizarListaDatasEspeciaisSaaS();
+    renderizarEditorDatasEspeciaisSaaS();
+
+    const inpTitulo = document.getElementById('inp-de-titulo');
+    if (inpTitulo) {
+        inpTitulo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => inpTitulo.focus(), 150);
+    }
+}
+
+function recolherCabecalhoDataEspecialSaaS() {
+    if (navigator.vibrate) navigator.vibrate(20);
+    editandoCabecalhoDataEspecial = false;
+    renderizarEditorDatasEspeciaisSaaS();
+}
+
 function inicializarModuloDatasEspeciaisSaaS() {
     clearTimeout(timerAutoSaveDatasEspeciais);
     timerAutoSaveDatasEspeciais = null;
+    editandoCabecalhoDataEspecial = false;
 
     database.ref(`${raizBanco}/config/Horarios/Especiais`).once('value').then((snap) => {
         const dados = snap.val() || {};
@@ -2209,7 +2262,7 @@ function inicializarModuloDatasEspeciaisSaaS() {
             renderizarEditorDatasEspeciaisSaaS();
         }
         setStatusAutoSaveDatasEspeciais('salvo', 'Salvo');
-    })
+    });
 }
 
 function validarPeriodoDataEspecialSaaS(p) {
@@ -2275,6 +2328,7 @@ function agendarAutoSaveDatasEspeciaisSaaS() {
 
 function fecharTelaDatasEspeciaisSaaS() {
     if (navigator.vibrate) navigator.vibrate(25);
+    fecharMenusCardDataEspecialSaaS();
     if (timerAutoSaveDatasEspeciais) {
         clearTimeout(timerAutoSaveDatasEspeciais);
         timerAutoSaveDatasEspeciais = null;
@@ -2329,9 +2383,21 @@ function renderizarListaDatasEspeciaisSaaS() {
                     <input type="checkbox" ${p.ativo !== false ? 'checked' : ''} onchange="alternarAtivoDataEspecialSaaS('${id}', this.checked)">
                     <span class="de-slider"></span>
                 </label>
-                <button type="button" class="de-btn de-btn-danger-soft" onclick="excluirPeriodoDataEspecialSaaS('${id}')" title="Excluir período">
-                    <span class="material-icons" style="font-size:16px;">delete</span>
-                </button>
+                <div class="de-kebab-wrap">
+                    <button type="button" class="de-btn-kebab-card" onclick="toggleMenuCardDataEspecialSaaS(event, '${id}')" title="Mais opções">
+                        <span class="material-icons">more_vert</span>
+                    </button>
+                    <div id="de-kebab-menu-${id}" class="de-kebab-menu">
+                        <button type="button" class="de-kebab-item" onclick="editarCabecalhoDataEspecialSaaS(event, '${id}')">
+                            <span class="material-icons">edit</span>
+                            <span>Editar</span>
+                        </button>
+                        <button type="button" class="de-kebab-item danger" onclick="fecharMenusCardDataEspecialSaaS(); excluirPeriodoDataEspecialSaaS('${id}')">
+                            <span class="material-icons">delete</span>
+                            <span>Excluir</span>
+                        </button>
+                    </div>
+                </div>
             </div>
         `;
         container.appendChild(card);
@@ -2339,12 +2405,14 @@ function renderizarListaDatasEspeciaisSaaS() {
 }
 
 function selecionarPeriodoDataEspecialSaaS(id) {
+    fecharMenusCardDataEspecialSaaS();
     if (timerAutoSaveDatasEspeciais && periodoDataEspecialAtivoId) {
         clearTimeout(timerAutoSaveDatasEspeciais);
         timerAutoSaveDatasEspeciais = null;
         persistirPeriodoDataEspecialFirebaseSaaS(periodoDataEspecialAtivoId);
     }
     periodoDataEspecialAtivoId = id;
+    editandoCabecalhoDataEspecial = false;
     renderizarListaDatasEspeciaisSaaS();
     renderizarEditorDatasEspeciaisSaaS();
 }
@@ -2391,6 +2459,7 @@ function obterProximaDataLivreEspecialSaaS(baseYMD) {
 
 function criarNovoPeriodoDataEspecialSaaS() {
     if (navigator.vibrate) navigator.vibrate(25);
+    fecharMenusCardDataEspecialSaaS();
     const novoId = `especial_${Date.now()}`;
     const hoje = (typeof obterDataLocalYMDSaaS === 'function')
         ? obterDataLocalYMDSaaS()
@@ -2407,6 +2476,7 @@ function criarNovoPeriodoDataEspecialSaaS() {
         }
     };
     periodoDataEspecialAtivoId = novoId;
+    editandoCabecalhoDataEspecial = true;
     renderizarListaDatasEspeciaisSaaS();
     renderizarEditorDatasEspeciaisSaaS();
     setStatusAutoSaveDatasEspeciais('alerta', 'Informe o título');
@@ -2449,6 +2519,7 @@ function excluirPeriodoDataEspecialSaaS(id) {
                     delete configDatasEspeciaisGlobal[id];
                     const restantes = Object.keys(carrinhoDatasEspeciais);
                     periodoDataEspecialAtivoId = restantes[0] || null;
+                    editandoCabecalhoDataEspecial = false;
                     renderizarListaDatasEspeciaisSaaS();
                     if (periodoDataEspecialAtivoId) renderizarEditorDatasEspeciaisSaaS();
                     setStatusAutoSaveDatasEspeciais('salvo', 'Excluído ✓');
@@ -2469,12 +2540,34 @@ function renderizarEditorDatasEspeciaisSaaS() {
     const inpTitulo = document.getElementById('inp-de-titulo');
     const inpInicio = document.getElementById('inp-de-inicio');
     const inpFim = document.getElementById('inp-de-fim');
+    const formTopo = document.querySelector('#editor-datas-especiais-saas .de-form-grid-topo');
     const tbody = document.getElementById('tbody-datas-especiais-saas');
     if (!tbody) return;
 
     if (inpTitulo) inpTitulo.value = p.titulo || '';
     if (inpInicio) inpInicio.value = p.inicio || '';
     if (inpFim) inpFim.value = p.fim || '';
+
+    const deveExibirCabecalho = editandoCabecalhoDataEspecial || !(p.titulo && p.titulo.trim());
+    if (formTopo) {
+        formTopo.style.display = deveExibirCabecalho ? 'grid' : 'none';
+
+        let btnRecolher = document.getElementById('btn-de-recolher-cabecalho');
+        if (deveExibirCabecalho && p.titulo && p.titulo.trim()) {
+            if (!btnRecolher) {
+                btnRecolher = document.createElement('button');
+                btnRecolher.id = 'btn-de-recolher-cabecalho';
+                btnRecolher.type = 'button';
+                btnRecolher.className = 'de-btn de-btn-outline de-btn-recolher-topo';
+                btnRecolher.innerHTML = `<span class="material-icons" style="font-size:15px;">expand_less</span> Concluir edição`;
+                btnRecolher.onclick = recolherCabecalhoDataEspecialSaaS;
+                formTopo.appendChild(btnRecolher);
+            }
+            btnRecolher.style.display = 'inline-flex';
+        } else if (btnRecolher) {
+            btnRecolher.style.display = 'none';
+        }
+    }
 
     tbody.innerHTML = '';
     if (!p.dias) p.dias = {};
