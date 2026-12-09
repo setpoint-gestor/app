@@ -15,7 +15,7 @@
     padding: 0 !important; 
     display: flex;
     flex-direction: column;
-    background-color: var(--bg-site, #f4f6f8);      
+    background-color: var(--bg-site, #f4f6f8);       
 }
 
 #modal-config-ranking .header-painel {
@@ -2624,9 +2624,14 @@ body.dark-mode .badge-pix.pendente { background: #78350f; color: #fde047; border
 /* 17. ABA 7 - RANKING GERAL (FILA MESTRE & CONTROLES)     */
 /* ======================================================== */
 @media (max-width: 768px) {
-    /* 1. Espaçamento entre o cabeçalho laranja e os filtros */
+    /* 0. Oculta o título redundante "📊 Ranking Geral" apenas no celular */
+    #accordion-item-ranking-geral .accordion-content-inner > div:first-child {
+        display: none !important;
+    }
+
+    /* 1. Espaçamento equilibrado entre o cabeçalho laranja e os filtros */
     #accordion-item-ranking-geral .ranking-top-bar {
-        margin-top: 16px !important;
+        margin-top: 12px !important;
     }
 
     /* 2. Quebra do grupo de filtros em 2 linhas */
@@ -2678,12 +2683,11 @@ body.dark-mode .badge-pix.pendente { background: #78350f; color: #fde047; border
         font-size: 12px !important;
     }
 
-    /* 8. Espaçamento entre o cabeçalho laranja e o painel de configurações */
+    /* 8. Espaçamento equilibrado entre o cabeçalho laranja e o painel de configurações */
     #accordion-item-ranking-geral #visao-config-ranking-geral {
-        margin-top: 16px !important;
+        margin-top: 12px !important;
     }
 }
-
 
 /* ======================================================== */
 /* 18. VISÃO PIRÂMIDE LÚDICA DA CENTRAL DO RANKING          */
