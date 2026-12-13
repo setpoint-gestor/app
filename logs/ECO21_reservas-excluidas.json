@@ -160,5 +160,31 @@
         "hora": 8
       }
     ]
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-13T19:55:16.614Z",
+    "dataLocal": "13/12/2026, 16:55:16",
+    "autor": "ALEX DE SOUZA",
+    "acao": "EXCLUSÃO_AGENDAMENTO",
+    "motivo": "Excluído via Painel pelo Usuário",
+    "clube": "ECO21",
+    "quadra": "Quadra 1 - Coberta 1",
+    "horario": "16:00 - 17:00",
+    "duracao": "1 Hora",
+    "data": "13-12-2026",
+    "statusNoMomentoDaExclusao": "confirmada",
+    "organizadorDaReserva": "ALEX DE SOUZA",
+    "confirmacoes": {
+      "Alex": true
+    },
+    "jogadores": "Alex",
+    "jogadores_completo": "ALEX DE SOUZA",
+    "slotsExcluidos": [
+      {
+        "dia": 7,
+        "hora": 16
+      }
+    ]
   }
 ]
