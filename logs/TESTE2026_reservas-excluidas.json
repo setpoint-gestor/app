@@ -1185,5 +1185,26 @@
         "hora": 7
       }
     ]
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-14T16:56:58.145Z",
+    "dataLocal": "14/12/2026, 13:56:58",
+    "autor": "ATLETA TESTE EXCLUSAO (Autoexclusão pelo Usuário)",
+    "acao": "EXCLUSÃO_CONTA",
+    "motivo": "O próprio usuário solicitou o encerramento permanente da conta e confirmou digitando \"EXCLUIR\" via Web PC. Nenhuma reserva futura ativa no momento da exclusão.",
+    "clube": "TESTE2026",
+    "quadra": "Cadastro de Atletas",
+    "horario": "Web PC",
+    "duracao": "Conta Encerrada",
+    "data": "14-12-2026",
+    "statusNoMomentoDaExclusao": "conta_excluida",
+    "organizadorDaReserva": "ATLETA TESTE EXCLUSAO",
+    "confirmacoes": {
+      "TesteExclusao": true
+    },
+    "jogadores": "TesteExclusao",
+    "jogadores_completo": "ATLETA TESTE EXCLUSAO (titular)",
+    "slotsExcluidos": []
   }
 ]
