@@ -1206,5 +1206,9 @@
     "jogadores": "TesteExclusao",
     "jogadores_completo": "ATLETA TESTE EXCLUSAO (titular)",
     "slotsExcluidos": []
+  },
+  {
+    "acao": "TESTE_FAXINA",
+    "timestamp": "2026-12-15T21:14:11.517Z"
   }
 ]
