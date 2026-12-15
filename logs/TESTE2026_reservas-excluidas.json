@@ -1210,5 +1210,32 @@
   {
     "acao": "TESTE_FAXINA",
     "timestamp": "2026-12-15T21:14:11.517Z"
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-15T21:40:44.757Z",
+    "dataLocal": "15/12/2026, 18:40:44",
+    "autor": "CARLOS TITULAR",
+    "acao": "EXCLUSÃO_AGENDAMENTO",
+    "motivo": "Excluído via Painel pelo Usuário",
+    "clube": "TESTE2026",
+    "quadra": "Quadra 1",
+    "horario": "06:00 - 07:00",
+    "duracao": "1 Hora",
+    "data": "16-12-2026",
+    "statusNoMomentoDaExclusao": "pendente",
+    "organizadorDaReserva": "CARLOS TITULAR",
+    "confirmacoes": {
+      "Carlos": true,
+      "Lucas": false
+    },
+    "jogadores": "Carlos, Lucas",
+    "jogadores_completo": "CARLOS TITULAR, LUCAS DEPENDENTE",
+    "slotsExcluidos": [
+      {
+        "dia": 3,
+        "hora": 6
+      }
+    ]
   }
 ]
