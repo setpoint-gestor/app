@@ -114,8 +114,10 @@ function renderizarVisaoMataMataSaaS(containerAlvo, chaveCatData, idLogado, part
             posClean = posRaw.replace('º', '').trim();
         }
         
-        const seedHtml = `<span class="seed-num" style="display: inline-block; width: 16px; flex-shrink: 0; font-size: 10px; font-weight: 400; color: #94a3b8; text-align: left;">${posClean}</span>`;        
-		const nomeForm = (id === idLogado) ? `${cap(nomeStr)} <span class="tag-voce" style="font-size: 10px; color: #15803d; font-weight: 800;">(Você)</span>` : cap(nomeStr);
+        const escGrp = (typeof escapeHtmlSaaS === 'function') ? escapeHtmlSaaS : (s => String(s || ''));
+        const nomeSeguroGrp = escGrp(cap(nomeStr));
+        const seedHtml = `<span class="seed-num" style="display: inline-block; width: 16px; flex-shrink: 0; font-size: 10px; font-weight: 400; color: #94a3b8; text-align: left;">${escGrp(posClean)}</span>`;        
+		const nomeForm = (id === idLogado) ? `${nomeSeguroGrp} <span class="tag-voce" style="font-size: 10px; color: #15803d; font-weight: 800;">(Você)</span>` : nomeSeguroGrp;
 
         return `
             <div style="display: flex; align-items: center; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
@@ -629,8 +631,10 @@ async function executarExportacaoMataMataPNGSaaS() {
             posClean = posRaw.replace('º', '').trim();
         }
 
-        const seedHtml = `<span class="seed-num" style="display: inline-block; width: 16px; flex-shrink: 0; font-size: 10px; font-weight: 400; color: #94a3b8; text-align: left;">${posClean}</span>`;
-        const nomeForm = (id === idLogado) ? `${cap(nomeStr)} <span class="tag-voce" style="font-size: 10px; color: #15803d; font-weight: 800;">(Você)</span>` : cap(nomeStr);
+        const escGrpPng = (typeof escapeHtmlSaaS === 'function') ? escapeHtmlSaaS : (s => String(s || ''));
+        const nomeSeguroGrpPng = escGrpPng(cap(nomeStr));
+        const seedHtml = `<span class="seed-num" style="display: inline-block; width: 16px; flex-shrink: 0; font-size: 10px; font-weight: 400; color: #94a3b8; text-align: left;">${escGrpPng(posClean)}</span>`;
+        const nomeForm = (id === idLogado) ? `${nomeSeguroGrpPng} <span class="tag-voce" style="font-size: 10px; color: #15803d; font-weight: 800;">(Você)</span>` : nomeSeguroGrpPng;
 
         return `
             <div style="display: flex; align-items: center; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">

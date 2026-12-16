@@ -141,8 +141,6 @@ if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App
 // 3. UTILITÁRIOS GLOBAIS DE UI (Interface do Usuário)
 // ==========================================
 
-
-
 /**
  * Exibe as notificações em formato de Pílula Flutuante com Click-to-Dismiss seguro.
  */
@@ -151,6 +149,95 @@ if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App
 // ==========================================
 window.filaToastsSaaS = window.filaToastsSaaS || [];
 window.toastAtivoSaaS = window.toastAtivoSaaS || false;
+
+
+/**
+ * Sanitiza strings externas antes de injetar via .innerHTML (Blindagem Anti-XSS)
+ */
+function escapeHtmlSaaS(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+}
+
+window.firebaseConectadoSaaS = true;
+window.firebaseJaConectouSaaS = false;
+if (typeof database !== 'undefined' && database) {
+    database.ref('.info/connected').on('value', (snap) => {
+        const conectado = (snap.val() === true);
+        if (conectado) {
+            window.firebaseJaConectouSaaS = true;
+            window.firebaseConectadoSaaS = true;
+        } else if (window.firebaseJaConectouSaaS) {
+            window.firebaseConectadoSaaS = false;
+        }
+    });
+}
+
+function consultarFirebaseComTimeoutSaaS(ref, timeoutMs = 5000) {
+    if ((typeof navigator !== 'undefined' && navigator.onLine === false) || window.firebaseConectadoSaaS === false) {
+        return Promise.reject(new Error('SEM_CONEXAO_FIREBASE'));
+    }
+
+    let timerId = null;
+    const promessaTimeout = new Promise((_, reject) => {
+        timerId = setTimeout(() => reject(new Error('TIMEOUT_CONEXAO_FIREBASE')), timeoutMs);
+    });
+
+    return Promise.race([
+        ref.once('value').then((snap) => {
+            clearTimeout(timerId);
+            return snap;
+        }),
+        promessaTimeout
+    ]).catch((err) => {
+        clearTimeout(timerId);
+        throw err;
+    });
+}
+
+/**
+ * Exibe recuperação amigável na tela de loading quando a conexão falha no boot
+ */
+function exibirTelaFalhaConexaoStartupSaaS(mensagem = 'Não foi possível conectar ao servidor. Verifique sua internet.') {
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => exibirTelaFalhaConexaoStartupSaaS(mensagem), { once: true });
+        return;
+    }
+    if (typeof navegarApp === 'function') {
+        navegarApp('tela-loading');
+    }
+    const telaLoading = document.getElementById('tela-loading');
+    if (!telaLoading) return;
+
+    const spinner = telaLoading.querySelector('.spinner, .loader, .loading-spinner');
+    if (spinner) spinner.style.display = 'none';
+
+    const txtLoading = telaLoading.querySelector('p');
+    if (txtLoading) {
+        txtLoading.innerHTML = `
+            <span style="display: block; font-size: 28px; margin-bottom: 8px;">📡</span>
+            <strong style="display: block; color: #1e293b; font-size: 15px; margin-bottom: 6px;">Sem conexão com a arena</strong>
+            <span style="display: block; color: #64748b; font-size: 13px; line-height: 1.45; max-width: 280px; margin: 0 auto 16px auto;">
+                ${escapeHtmlSaaS(mensagem)}
+            </span>
+            <div style="display: flex; flex-direction: column; gap: 8px; max-width: 240px; margin: 0 auto;">
+                <button type="button" onclick="window.location.reload()"
+                        style="background: #15803d; color: #ffffff; border: none; border-radius: 10px; padding: 11px 16px; font-size: 13.5px; font-weight: 700; cursor: pointer;">
+                    Tentar Novamente
+                </button>
+                <button type="button" onclick="localStorage.removeItem('setpoint_jogador_clube_id'); localStorage.removeItem('jogadorLogadoId'); localStorage.removeItem('jogadorLogadoNome'); window.location.href = window.location.pathname;"
+                        style="background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; border-radius: 10px; padding: 9px 14px; font-size: 12.5px; font-weight: 700; cursor: pointer;">
+                    Trocar Clube / Início
+                </button>
+            </div>
+        `;
+    }
+}
 
 /**
  * Exibe as notificações em formato de Pílula Flutuante com Click-to-Dismiss seguro.
@@ -765,7 +852,7 @@ function fecharModalConfig(idModal) {
 function obterChavePasseModoEscuroSaaS() {
     const clube = (typeof clubeAtivoId !== 'undefined' && clubeAtivoId)
         ? clubeAtivoId
-        : (localStorage.getItem('setpoint_jogador_clube_id') || 'default');
+        : (localStorage.getItem('setpoint_jogador_clube_id') || localStorage.getItem('god_mode_clube') || 'default');
     const idJog = localStorage.getItem('jogadorLogadoId') || 'anon';
     return 'setpoint_darkmode_until_' + clube + '_' + idJog;
 }
@@ -787,59 +874,88 @@ function usuarioIsentoAnuncioModoEscuroSaaS() {
     const ehGestorOuDev = (typeof isGestorLogado !== 'undefined' && isGestorLogado) || isGodMode;
     if (ehGestorOuDev) return true;
 
+    const idJog = localStorage.getItem('jogadorLogadoId');
+    const dadosJog = (idJog && typeof jogadoresGlobal !== 'undefined' && jogadoresGlobal) ? jogadoresGlobal[idJog] : null;
     const ehPro = (typeof perfilEhPro !== 'undefined' && perfilEhPro === true) ||
+                  (dadosJog && dadosJog.plano === 'pro') ||
                   (typeof verificarTrialProAtivoSaaS === 'function' && verificarTrialProAtivoSaaS());
     if (ehPro) return true;
 
-    if (window.clubeExibeAnunciosSaaS === false || window.admobAtivoRemotoSaaS === false) {
+    const exibeAnunciosClube = (typeof infoClubeGlobal !== 'undefined' && infoClubeGlobal && infoClubeGlobal.exibir_anuncios !== undefined)
+        ? infoClubeGlobal.exibir_anuncios
+        : window.clubeExibeAnunciosSaaS;
+
+    if (exibeAnunciosClube === false || window.admobAtivoRemotoSaaS === false) {
         return true;
     }
 
     return temPasseModoEscuroAtivoSaaS();
 }
 
+window.sincronizarIconesTemaSaaS = function (isDark) {
+    const btnTemaSocio = document.getElementById('fab-toggle-tema');
+    const btnTemaGestor = document.getElementById('btn-tema-gestor');
+
+    if (btnTemaSocio) {
+        const iconeSocio = btnTemaSocio.querySelector('.material-icons');
+        const txtSocio = btnTemaSocio.querySelector('.perfil-linha-txt');
+
+        if (iconeSocio) {
+            iconeSocio.textContent = isDark ? 'light_mode' : 'dark_mode';
+            iconeSocio.style.color = isDark ? '#f59e0b' : '';
+        }
+        if (txtSocio) {
+            txtSocio.textContent = isDark ? 'Modo Claro' : 'Modo Escuro';
+        }
+    }
+    if (btnTemaGestor) {
+        btnTemaGestor.textContent = isDark ? 'light_mode' : 'dark_mode';
+        btnTemaGestor.style.color = isDark ? '#f59e0b' : '';
+    }
+};
+
+window.aplicarTemaVisualSaaS = function (ativarEscuro) {
+    document.body.classList.toggle('dark-mode', !!ativarEscuro);
+    localStorage.setItem('theme', ativarEscuro ? 'dark' : 'light');
+    if (typeof window.sincronizarIconesTemaSaaS === 'function') {
+        window.sincronizarIconesTemaSaaS(!!ativarEscuro);
+    }
+};
+
+window.revalidarTemaEscuroPosBootSaaS = function () {
+    const temaSalvo = localStorage.getItem('theme');
+    if (temaSalvo !== 'dark') return;
+
+    // Aguarda enquanto o estado de sessão ainda está sendo carregado do Firebase
+    const idJog = localStorage.getItem('jogadorLogadoId');
+    const aguardaGestor = !isGestorLogado && !idJog && !localStorage.getItem('god_mode_clube');
+    if (aguardaGestor) return;
+
+    if (idJog && !isGestorLogado) {
+        const infoClubeCarregada = typeof infoClubeGlobal === 'object' && infoClubeGlobal !== null && Object.keys(infoClubeGlobal).length > 0;
+        const jogadoresCarregados = typeof jogadoresGlobal === 'object' && jogadoresGlobal !== null && Object.keys(jogadoresGlobal).length > 0;
+        if (!infoClubeCarregada || !jogadoresCarregados) return;
+    }
+
+    if (!usuarioIsentoAnuncioModoEscuroSaaS()) {
+        window.aplicarTemaVisualSaaS(false);
+    } else {
+        document.body.classList.add('dark-mode');
+        window.sincronizarIconesTemaSaaS(true);
+    }
+};
+
 document.addEventListener('DOMContentLoaded', () => {
     const btnTemaSocio = document.getElementById('fab-toggle-tema');
     const btnTemaGestor = document.getElementById('btn-tema-gestor');
 
-    // 🔄 Função interna para sincronizar o estado visual dos ícones de forma segura
-    const sincronizarIconesTema = (isDark) => {
-        if (btnTemaSocio) {
-            const iconeSocio = btnTemaSocio.querySelector('.material-icons');
-            const txtSocio = btnTemaSocio.querySelector('.perfil-linha-txt');
-
-            if (iconeSocio) {
-                iconeSocio.textContent = isDark ? 'light_mode' : 'dark_mode';
-                // ☀️ Sol amarelo vivo no modo escuro, padrão no modo claro
-                iconeSocio.style.color = isDark ? '#f59e0b' : '';
-            }
-            if (txtSocio) {
-                // 🌓 Alterna o rótulo contextual: Modo Claro vs Modo Escuro
-                txtSocio.textContent = isDark ? 'Modo Claro' : 'Modo Escuro';
-            }
-        }
-        if (btnTemaGestor) {
-            btnTemaGestor.textContent = isDark ? 'light_mode' : 'dark_mode';
-            btnTemaGestor.style.color = isDark ? '#f59e0b' : '';
-        }
-    };
-
-    const aplicarTemaVisualSaaS = (ativarEscuro) => {
-        document.body.classList.toggle('dark-mode', !!ativarEscuro);
-        localStorage.setItem('theme', ativarEscuro ? 'dark' : 'light');
-        sincronizarIconesTema(!!ativarEscuro);
-    };
-
-    // 1. Aplica o tema salvo na memória ao abrir o aplicativo (validando se o passe 24h ainda vale)
-    let temaSalvo = localStorage.getItem('theme');
-    if (temaSalvo === 'dark' && !usuarioIsentoAnuncioModoEscuroSaaS()) {
-        temaSalvo = 'light';
-        localStorage.setItem('theme', 'light');
-    }
-    if (temaSalvo === 'dark') {
+    // 1. Restaura imediatamente o tema salvo sem apagar antes da autenticação do Firebase concluir
+    const temaSalvo = localStorage.getItem('theme');
+    const iniciarEscuro = (temaSalvo === 'dark');
+    if (iniciarEscuro) {
         document.body.classList.add('dark-mode');
     }
-    sincronizarIconesTema(temaSalvo === 'dark');
+    window.sincronizarIconesTemaSaaS(iniciarEscuro);
 
     // Motor unificado de inversão de tema mestre
     const alternarTemaMestre = () => {
@@ -849,13 +965,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Voltar para o Modo Claro é sempre livre e imediato
         if (estaNoEscuro) {
-            aplicarTemaVisualSaaS(false);
+            window.aplicarTemaVisualSaaS(false);
             return;
         }
 
         // Ativar o Modo Escuro: libera direto para Gestor, PRO ou quem já tem passe 24h ativo
         if (usuarioIsentoAnuncioModoEscuroSaaS()) {
-            aplicarTemaVisualSaaS(true);
+            window.aplicarTemaVisualSaaS(true);
             return;
         }
 
@@ -866,11 +982,11 @@ document.addEventListener('DOMContentLoaded', () => {
             solicitarVideoPremiadoAdMobSaaS(() => {
                 const expiraEm = Date.now() + (24 * 60 * 60 * 1000);
                 localStorage.setItem(obterChavePasseModoEscuroSaaS(), String(expiraEm));
-                aplicarTemaVisualSaaS(true);
+                window.aplicarTemaVisualSaaS(true);
                 showToast('Modo Escuro liberado por 24 horas!', 'success', 3500);
             }, 'Modo Escuro por 24 horas');
         } else {
-            aplicarTemaVisualSaaS(true);
+            window.aplicarTemaVisualSaaS(true);
         }
     };
 
@@ -878,8 +994,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (btnTemaSocio) btnTemaSocio.addEventListener('click', alternarTemaMestre);
     if (btnTemaGestor) btnTemaGestor.addEventListener('click', alternarTemaMestre);
 });
-
-
 
 // ==========================================
 // 6. OUVINTES MESTRES SAAS (Single Source of Truth)
@@ -889,16 +1003,40 @@ document.addEventListener('DOMContentLoaded', () => {
  * Inicia a conexão vital com as configurações do clube no Firebase.
  * Deve ser acionado uma única vez após o sistema reconhecer a raizBanco.
  */
+window.listenersMestresSaaS = window.listenersMestresSaaS || [];
+
+function registrarListenerMestreSaaS(ref, cb) {
+    ref.on('value', cb);
+    window.listenersMestresSaaS.push({ ref, cb });
+    return cb;
+}
+
 function iniciarOuvinteMestreSaaS() {
 	
     // Trava de segurança: impede que a conexão seja duplicada acidentalmente
     if (window.ouvinteMestreSaaSAtivo) return;
-    window.ouvinteMestreSaaSAtivo = true; 
+    window.ouvinteMestreSaaSAtivo = true;
+	
+	const dbGlobal = firebase.database();
+    const database = {
+        ref: (caminho) => ({
+            on: (evento, callback) => registrarListenerMestreSaaS(dbGlobal.ref(caminho), callback)
+        })
+    };
+	
+	// 📜 PRÉ-AQUECIMENTO SILENCIOSO DOS LOGS (GESTOR): Aquece o Worker e a RAM logo após o login
+    if (isGestorLogado && typeof carregarLogsEExecutarFaxinaSaaS === 'function') {
+        setTimeout(() => {
+            carregarLogsEExecutarFaxinaSaaS();
+        }, 1200);
+    }
 
     // 🛑 OUVINTE MESTRE DO CLUBE (LICENÇA / KILL SWITCH + PLANO B2B EM TEMPO REAL)
     database.ref(`Clubes/${clubeAtivoId}/info_clube`).on('value', (snapshot) => {
         infoClubeGlobal = snapshot.val() || {};
         isLicencaAtivaGlobal = infoClubeGlobal.ativo !== false;
+		
+        if (typeof revalidarTemaEscuroPosBootSaaS === 'function') revalidarTemaEscuroPosBootSaaS();
 		
 		if (typeof atualizarBannerPlanoGestorSaaS === 'function') {
             atualizarBannerPlanoGestorSaaS();
@@ -1013,6 +1151,8 @@ function iniciarOuvinteMestreSaaS() {
     database.ref(`${raizBanco}/jogadores`).on('value', (snapshot) => {
         jogadoresGlobal = snapshot.val() || {};
         jogadoresGlobalAlterado = true; // 🔥 Liga o alerta de alteração
+		
+		if (typeof revalidarTemaEscuroPosBootSaaS === 'function') revalidarTemaEscuroPosBootSaaS();
         
         // 🛡️ SINCRONIZAÇÃO DE PERFIS EM TEMPO REAL E CACHE LOCAL
         const idLogado = localStorage.getItem('jogadorLogadoId');
@@ -1437,6 +1577,7 @@ function atualizarBannerPlanoGestorSaaS() {
         return;
     }
 
+    const isNativo = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
     const info = (typeof infoClubeGlobal === 'object' && infoClubeGlobal) ? infoClubeGlobal : {};
     const estadoTrial = typeof obterEstadoTrialB2B === 'function'
         ? obterEstadoTrialB2B(info, clubeAtivoId)
@@ -1457,13 +1598,13 @@ function atualizarBannerPlanoGestorSaaS() {
         const diasTxt = estadoTrial.diasRestantesTrial === 1 ? '1 dia restante' : `${estadoTrial.diasRestantesTrial} dias restantes`;
         if (titulo) titulo.textContent = 'Plano Starter • Teste PRO Ativo';
         if (sub) sub.textContent = `Múltiplas quadras liberadas • ${diasTxt}`;
-        if (btn) btn.textContent = 'PRO';
+        if (btn) btn.textContent = isNativo ? 'Ver Plano' : 'PRO';
     } else {
         card.classList.remove('is-pro');
         if (iconBox) iconBox.innerHTML = '<i class="material-icons">workspace_premium</i>';
         if (titulo) titulo.textContent = 'Plano Starter';
         if (sub) sub.textContent = '1 quadra gratuita • Recursos completos';
-        if (btn) btn.textContent = 'Seja PRO';
+        if (btn) btn.textContent = isNativo ? 'Ver Plano' : 'Seja PRO';
     }
 }
 
@@ -1479,10 +1620,16 @@ function abrirModalPlanoGestorSaaS() {
 
     if (!modal || !body) return;
 
+    const isNativo = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
     const info = (typeof infoClubeGlobal === 'object' && infoClubeGlobal) ? infoClubeGlobal : {};
     const estadoTrial = typeof obterEstadoTrialB2B === 'function'
         ? obterEstadoTrialB2B(info, clubeAtivoId)
         : { isPlanoPro: (info.plano_b2b || info.plano) === 'pro', trialAtivo: false, emCooldown: false, podeAtivarTrial: true };
+
+    const avisoWebAntiSteeringHTML = `
+        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; font-size: 12.5px; color: #475569; text-align: center; line-height: 1.45; margin-top: 10px;">
+            Para gerenciar o plano da sua arena, acesse:<br><b style="color: #1e293b; font-size: 13px;">setpoint-gestor.github.io/app/site.html</b>
+        </div>`;
 
     if (estadoTrial.isPlanoPro) {
         const isBetaIsento = (window.faseBetaAtivaSaaS === true) && ((info.status_pagamento === 'isento') || (Number(info.valor_mensal) === 0));
@@ -1490,6 +1637,13 @@ function abrirModalPlanoGestorSaaS() {
         if (icon) icon.textContent = 'verified';
         if (titulo) titulo.textContent = isBetaIsento ? 'Plano Arena PRO (Beta)' : 'Plano Arena PRO';
         if (sub) sub.textContent = isBetaIsento ? `${info.nome || 'Sua Arena'} • Acesso gratuito Beta` : `${info.nome || 'Sua Arena'} • Assinatura ativa`;
+
+        const acaoInferiorPro = isNativo
+            ? avisoWebAntiSteeringHTML
+            : `<button type="button" class="btn-assinar-pro" style="background: #f1f5f9; color: #334155; box-shadow: none;" onclick="simularRetornoStarterGestorSaaS()">
+                   Simular Retorno ao Plano Starter
+               </button>`;
+
         body.innerHTML = `
             <div class="status-plano-box">
                 <b>Plano Atual:</b> ${isBetaIsento ? 'Arena PRO (Fase Beta Gratuita)' : 'Arena PRO'}<br>
@@ -1501,23 +1655,24 @@ function abrirModalPlanoGestorSaaS() {
                 <li><i class="material-icons">check_circle</i> Todos os módulos liberados (Ranking, IA e Logs)</li>
                 <li><i class="material-icons">check_circle</i> Remoção de anúncios para todos os seus sócios</li>
             </ul>
-            <button type="button" class="btn-assinar-pro" style="background: #f1f5f9; color: #334155; box-shadow: none;" onclick="simularRetornoStarterGestorSaaS()">
-                Simular Retorno ao Plano Starter
-            </button>
+            ${acaoInferiorPro}
         `;
     } else {
         if (header) header.classList.remove('is-pro');
         if (icon) icon.textContent = 'workspace_premium';
         if (titulo) titulo.textContent = 'SetPoint Arena PRO';
-        if (sub) sub.textContent = 'Expanda sua arena sem limites';
+        if (sub) sub.textContent = isNativo ? 'Status do plano da sua arena' : 'Expanda sua arena sem limites';
 
         let blocoTrialHTML = '';
         if (estadoTrial.trialAtivo) {
             const diasTxt = estadoTrial.diasRestantesTrial === 1 ? '1 dia restante' : `${estadoTrial.diasRestantesTrial} dias restantes`;
-            blocoTrialHTML = `
-                <button type="button" onclick="simularRetornoStarterGestorSaaS()" style="width: 100%; padding: 11px 14px; border-radius: 12px; border: 1.5px solid #8b5cf6; background: #f5f3ff; color: #6d28d9; font-size: 12.5px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
-                    <i class="material-icons" style="font-size: 18px;">verified</i> Teste PRO Ativo (${diasTxt}) • Encerrar Teste
-                </button>`;
+            blocoTrialHTML = isNativo
+                ? `<div style="width: 100%; padding: 11px 14px; border-radius: 12px; border: 1.5px solid #8b5cf6; background: #f5f3ff; color: #6d28d9; font-size: 12.5px; font-weight: 800; text-align: center; box-sizing: border-box;">
+                       <i class="material-icons" style="font-size: 16px; vertical-align: middle;">verified</i> Teste PRO Ativo (${diasTxt})
+                   </div>`
+                : `<button type="button" onclick="simularRetornoStarterGestorSaaS()" style="width: 100%; padding: 11px 14px; border-radius: 12px; border: 1.5px solid #8b5cf6; background: #f5f3ff; color: #6d28d9; font-size: 12.5px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                       <i class="material-icons" style="font-size: 18px;">verified</i> Teste PRO Ativo (${diasTxt}) • Encerrar Teste
+                   </button>`;
         } else if (estadoTrial.emCooldown) {
             blocoTrialHTML = `
                 <button type="button" disabled style="width: 100%; padding: 11px 14px; border-radius: 12px; border: 1px dashed #cbd5e1; background: #f8fafc; color: #94a3b8; font-size: 12px; font-weight: 700; cursor: not-allowed; display: flex; align-items: center; justify-content: center; gap: 6px;">
@@ -1530,21 +1685,41 @@ function abrirModalPlanoGestorSaaS() {
                 </button>`;
         }
 
-        body.innerHTML = `
-            <ul class="pro-beneficios">
-                <li><i class="material-icons">check_circle</i> Libere múltiplas quadras na sua arena</li>
-                <li><i class="material-icons">check_circle</i> Remove anúncios de todos os atletas</li>
-                <li><i class="material-icons">check_circle</i> Suporte prioritário para a gestão do clube</li>
-            </ul>
-            <div class="pro-preco-box">
-                <div class="pro-preco-valor">R$ 89,90 <span class="pro-preco-periodo">/ mês</span></div>
-                <div class="pro-preco-periodo">Cancele quando quiser • Sem fidelidade</div>
-            </div>
-            <button type="button" id="btn-assinar-arena-pro-gestor" class="btn-assinar-pro" onclick="simularAssinaturaArenaProGestorSaaS()">
-                Assinar Arena PRO
-            </button>
-            ${blocoTrialHTML}
-        `;
+        if (isNativo) {
+            const statusAtualTxt = estadoTrial.trialAtivo
+                ? `Plano Starter • Teste PRO Ativo (${estadoTrial.diasRestantesTrial === 1 ? '1 dia restante' : `${estadoTrial.diasRestantesTrial} dias restantes`})`
+                : 'Plano Starter (1 quadra gratuita)';
+
+            body.innerHTML = `
+                <div class="status-plano-box">
+                    <b>Plano Atual:</b> ${statusAtualTxt}<br>
+                    <b>Anúncios no App dos Atletas:</b> ${info.exibir_anuncios === false ? 'Desativados' : 'Ativos'}
+                </div>
+                <ul class="pro-beneficios">
+                    <li><i class="material-icons">check_circle</i> Cadastro e gestão de múltiplas quadras</li>
+                    <li><i class="material-icons">check_circle</i> Todos os módulos liberados (Ranking, IA e Logs)</li>
+                    <li><i class="material-icons">check_circle</i> Remoção de anúncios para todos os seus sócios</li>
+                </ul>
+                ${blocoTrialHTML}
+                ${avisoWebAntiSteeringHTML}
+            `;
+        } else {
+            body.innerHTML = `
+                <ul class="pro-beneficios">
+                    <li><i class="material-icons">check_circle</i> Libere múltiplas quadras na sua arena</li>
+                    <li><i class="material-icons">check_circle</i> Remove anúncios de todos os atletas</li>
+                    <li><i class="material-icons">check_circle</i> Suporte prioritário para a gestão do clube</li>
+                </ul>
+                <div class="pro-preco-box">
+                    <div class="pro-preco-valor">R$ 89,90 <span class="pro-preco-periodo">/ mês</span></div>
+                    <div class="pro-preco-periodo">Cancele quando quiser • Sem fidelidade</div>
+                </div>
+                <button type="button" id="btn-assinar-arena-pro-gestor" class="btn-assinar-pro" onclick="simularAssinaturaArenaProGestorSaaS()">
+                    Assinar Arena PRO
+                </button>
+                ${blocoTrialHTML}
+            `;
+        }
     }
 
     modal.style.display = 'flex';
@@ -1660,7 +1835,8 @@ async function enviarFilaLogsAoGitHubSaaS(arrayNovosLogs) {
         const respostaGet = await fetch(urlWorkerLogs, {
             method: "POST",
             headers: {
-                "Content-Type": "application/json"
+                "Content-Type": "application/json",
+                "X-SetPoint-App": "setpoint-gestor-v2"
             },
             body: JSON.stringify({
                 clubeId: clubeAtivoId,
@@ -1688,7 +1864,8 @@ async function enviarFilaLogsAoGitHubSaaS(arrayNovosLogs) {
         const respostaPut = await fetch(urlWorkerLogs, {
             method: "POST",
             headers: {
-                "Content-Type": "application/json"
+                "Content-Type": "application/json",
+                "X-SetPoint-App": "setpoint-gestor-v2"
             },
             body: JSON.stringify({
                 clubeId: clubeAtivoId,
@@ -2008,7 +2185,7 @@ function removerPresencaOnlineSaaS(encerrarLogAcesso = true, motivoSaida = 'Inat
 
 
 /**
- * Monitora interações físicas, visibilidade da aba e foco da janela (Universal Cross-Browser)
+ * Monitora interações físicas e visibilidade da aba/app (Universal Cross-Browser)
  */
 function iniciarMonitorOciosidadeSaaS() {
     if (window.monitorOciosidadeAtivo) return;
@@ -2044,13 +2221,6 @@ function iniciarMonitorOciosidadeSaaS() {
     window.addEventListener('keydown', resetarCronometro);
     window.addEventListener('click', resetarCronometro);
     window.addEventListener('touchstart', resetarCronometro);
-
-    window.addEventListener('blur', () => {
-        usuarioEstaOciosoSaaS = true;
-        // Recolhe presença imediata do contador ao vivo, mantendo a sessão em tolerância de 5 min
-        removerPresencaOnlineSaaS(false);
-    });
-
     window.addEventListener('focus', resetarCronometro);
 
     document.addEventListener('visibilitychange', () => {
@@ -2123,9 +2293,52 @@ function desligarTodosRadaresSaaS() {
         if (listenerNotificacoesCallback && idLogado) database.ref(`${raizBanco}/jogadores/${idLogado}/notificacoes`).off('value', listenerNotificacoesCallback);
         if (listenerRankingCallback) database.ref(`${raizBanco}/convites_ranking`).off('value', listenerRankingCallback);
     }
+
+    if (Array.isArray(window.listenersMestresSaaS)) {
+        window.listenersMestresSaaS.forEach(item => {
+            if (item && item.ref && item.cb) item.ref.off('value', item.cb);
+        });
+        window.listenersMestresSaaS = [];
+    }
+
+    if (typeof ouvinteQuadraAtual !== 'undefined' && ouvinteQuadraAtual) {
+        ouvinteQuadraAtual.off();
+        ouvinteQuadraAtual = null;
+    }
+
+    if (typeof desligarListenersCadastroSaaS === 'function') {
+        desligarListenersCadastroSaaS();
+    }
+
     if (timerConfirmacaoConvitesSaaS) {
         clearTimeout(timerConfirmacaoConvitesSaaS);
         timerConfirmacaoConvitesSaaS = null;
+    }
+    if (intervaloHeartbeatSaaS) {
+        clearInterval(intervaloHeartbeatSaaS);
+        intervaloHeartbeatSaaS = null;
+    }
+    if (temporizadorOciosidadeSaaS) {
+        clearTimeout(temporizadorOciosidadeSaaS);
+        temporizadorOciosidadeSaaS = null;
+    }
+    if (window.intervaloAnunciosClubeSaaS) {
+        clearInterval(window.intervaloAnunciosClubeSaaS);
+        window.intervaloAnunciosClubeSaaS = null;
+    }
+    if (window.intervaloRadarBaixasSaaS) {
+        clearInterval(window.intervaloRadarBaixasSaaS);
+        window.intervaloRadarBaixasSaaS = null;
+    }
+    if (typeof refAnunciosClubeSaaS !== 'undefined' && refAnunciosClubeSaaS && cbAnunciosClubeSaaS) {
+        refAnunciosClubeSaaS.off('value', cbAnunciosClubeSaaS);
+        refAnunciosClubeSaaS = null;
+        cbAnunciosClubeSaaS = null;
+    }
+    if (typeof refRadarBaixasSaaS !== 'undefined' && refRadarBaixasSaaS && cbRadarBaixasSaaS) {
+        refRadarBaixasSaaS.off('value', cbRadarBaixasSaaS);
+        refRadarBaixasSaaS = null;
+        cbRadarBaixasSaaS = null;
     }
 
     radarConvitesAtivoId = null;
@@ -2137,6 +2350,9 @@ function desligarTodosRadaresSaaS() {
     listenerNotificacoesCallback = null;
     listenerRankingCallback = null;
     qtdNotificacoesAnterior = null;
+    window.ouvinteMestreSaaSAtivo = false;
+    window.ouvinteAnunciosClubeAtivo = false;
+    window.radarBaixasAtivo = false;
     window.temConviteRankingPendenteSocio = false;
     window.ignoradosSessaoSaaS = criarListaIgnoradosPersistenteSaaS([]); 
 }
@@ -2300,7 +2516,7 @@ function iniciarRadarDeConvitesSaaS(forcar = false) {
         avaliarConvitesPendentesSnapshotSaaS(ultimoSnapshotReservasConvitesSaaS);
     };
 
-    database.ref(`${raizBanco}/reservas`).on('value', listenerConvitesCallback);
+    database.ref(`${raizBanco}/reservas`).on('value', listenerConvitesCallback); 
 }
 
 
@@ -2312,9 +2528,16 @@ database.ref('Clubes/SaaS_Config/versao_web').on('value', (snapshot) => {
         versaoWebGlobal = snapshot.val();
         console.log("📱 [SaaS Version] Versão Web/iOS sincronizada: v" + versaoWebGlobal);
 
+        // 🔄 Atualiza reativamente o crachá de versão no Painel do Gestor (Web/iOS)
+        const elVersaoGestor = document.getElementById('txt-versao-gestor');
+        const temBridgeNativa = !!(window.AndroidBridge && typeof window.AndroidBridge.getAppVersion === 'function');
+        if (elVersaoGestor && !temBridgeNativa) {
+            elVersaoGestor.textContent = "v" + versaoWebGlobal;
+        }
+
         // 🚀 DISPARO EM TEMPO REAL: Se houver mudança no banco, avalia a versão na hora sem precisar trocar de aba
         if (typeof verificarAtualizacaoDisponivelSaaS === 'function') {
-            verificarAtualizacaoDisponivelSaaS();
+            verificarAtualizacaoDisponivelSaaS(); 
         }
     }
 });
@@ -2834,7 +3057,7 @@ async function inicializarWebPushPwaSaaS() {
         // 4. Garante que o Service Worker está registado e pronto
         let registration = await navigator.serviceWorker.getRegistration();
         if (!registration) {
-            registration = await navigator.serviceWorker.register('./sw.js?v=12');
+            registration = await navigator.serviceWorker.register('./sw.js?v=13');
         }
         await navigator.serviceWorker.ready;
 

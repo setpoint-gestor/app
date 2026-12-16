@@ -13,8 +13,58 @@ let filtrosAtivosTipo = new Set();
 let filtrosAtivosReserva = new Set();
 let filtrosAtivosJogo = new Set();
 
+let logsCacheInicializado = false;
+let promessaSyncLogsEmAndamento = null;
+
+function obterChaveStorageLogsSaaS() {
+    const clube = (typeof clubeAtivoId !== 'undefined' && clubeAtivoId) ? clubeAtivoId : 'default';
+    return `setpoint_logs_auditoria_${clube}`;
+}
+
+function restaurarLogsCacheLocalSaaS() {
+    if (logsCacheInicializado && logsLocaisCache.length > 0) return true;
+    try {
+        const raw = localStorage.getItem(obterChaveStorageLogsSaaS());
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+                logsLocaisCache = parsed;
+                logsCacheInicializado = true;
+                return true;
+            }
+        }
+    } catch (e) {}
+    return false;
+}
+
+function salvarLogsCacheLocalSaaS(lista) {
+    try {
+        localStorage.setItem(obterChaveStorageLogsSaaS(), JSON.stringify(lista || []));
+    } catch (e) {}
+}
+
+function gerarSkeletonTimelineLogsHTML(qtd = 4) {
+    let html = '';
+    for (let i = 0; i < qtd; i++) {
+        html += `
+            <div class="timeline-item-saas skeleton-item-log">
+                <div class="timeline-dot-saas skeleton-dot-log"></div>
+                <div class="timeline-card-saas skeleton-card-log">
+                    <div class="skeleton-row-top">
+                        <span class="skeleton-shimmer skeleton-pill"></span>
+                        <span class="skeleton-shimmer skeleton-date"></span>
+                    </div>
+                    <div class="skeleton-shimmer skeleton-title"></div>
+                    <div class="skeleton-shimmer skeleton-sub"></div>
+                </div>
+            </div>
+        `;
+    }
+    return html;
+}
+
 /**
- * Ponto de Entrada: Abre o modal de logs, atualiza a retenção e carrega a Timeline
+ * Ponto de Entrada: Abre o modal de logs com abertura instantânea via cache e sync silencioso
  */
 async function abrirModuloLogs() {
     if (navigator.vibrate) navigator.vibrate(30);
@@ -27,140 +77,160 @@ async function abrirModuloLogs() {
     }
 
     // 2. Abre a janela modal do sistema
-    abrirModalConfig('modal-historico-logs'); 
+    abrirModalConfig('modal-historico-logs');
 
-    // 3. Exibe o estado de carregamento
-    const container = document.getElementById('container-timeline-logs');
-    if (container) {
-        container.innerHTML = `
-            <div style="text-align: center; color: #64748b; padding: 40px 0; font-size: 14px;">
-                <i class="material-icons" style="font-size: 32px; animation: spin 1s linear infinite; margin-bottom: 8px;">sync</i><br>
-                Buscando histórico de auditoria no servidor...
-            </div>
-        `;
+    // 3. Se já existe cache na RAM ou no aparelho, exibe em 0 ms; senão, exibe Skeleton Cards dinâmicos
+    const temCacheImediato = restaurarLogsCacheLocalSaaS();
+    if (temCacheImediato) {
+        filtrarLogsReativoSaaS();
+    } else {
+        const container = document.getElementById('container-timeline-logs');
+        if (container) {
+            container.innerHTML = gerarSkeletonTimelineLogsHTML(4);
+        }
     }
 
-    // 4. Executa a leitura + auto-faxina silenciosa
-    logsLocaisCache = await carregarLogsEExecutarFaxinaSaaS();
-    
-    // 5. Aplica a renderização inicial
-    filtrarLogsReativoSaaS();
+    // 4. Sincroniza com o servidor em segundo plano e re-renderiza apenas se houver mudança
+    const assinaturaAntes = JSON.stringify(logsLocaisCache);
+    await carregarLogsEExecutarFaxinaSaaS();
+
+    const modalAberto = document.getElementById('modal-historico-logs')?.style.display === 'flex';
+    if (modalAberto && (!temCacheImediato || JSON.stringify(logsLocaisCache) !== assinaturaAntes)) {
+        filtrarLogsReativoSaaS();
+    }
 }
 
 /**
  * Motor de Leitura e Auto-Faxina Silenciosa do Histórico via Cloudflare Worker (/logs)
+ * Deduplica chamadas concorrentes e roda o PUT de limpeza em background sem travar a UI.
  */
-async function carregarLogsEExecutarFaxinaSaaS() {
-    console.log("📜 [Logs SaaS] Iniciando sincronização e auto-faxina do histórico...");
+function carregarLogsEExecutarFaxinaSaaS() {
+    if (promessaSyncLogsEmAndamento) return promessaSyncLogsEmAndamento;
 
-    if (!clubeAtivoId || !raizBanco) {
-        console.warn("⚠️ [Logs SaaS] Abortado: Clube ativo não identificado.");
-        return [];
-    }
+    promessaSyncLogsEmAndamento = (async () => {
+        console.log("📜 [Logs SaaS] Sincronizando histórico...");
 
-    const urlWorkerLogs = "https://setpoint-api.ronaldo-taborda.workers.dev/logs";
+        if (!clubeAtivoId || !raizBanco) {
+            console.warn("⚠️ [Logs SaaS] Abortado: Clube ativo não identificado.");
+            return logsLocaisCache;
+        }
 
-    let existenteSha = null;
-    let arrayLogsGitHub = [];
+        const urlWorkerLogs = "https://setpoint-api.ronaldo-taborda.workers.dev/logs";
+        let existenteSha = null;
+        let arrayLogsGitHub = null;
 
-    try {
-        const respostaGet = await fetch(urlWorkerLogs, {
+        // Dispara leitura do Worker e logs_pendentes do Firebase em paralelo
+        const reqWorker = fetch(urlWorkerLogs, {
             method: "POST",
             headers: {
-                "Content-Type": "application/json"
+                "Content-Type": "application/json",
+                "X-SetPoint-App": "setpoint-gestor-v2"
             },
             body: JSON.stringify({
                 clubeId: clubeAtivoId,
                 method: "GET"
             })
+        }).then(async (respostaGet) => {
+            if (respostaGet.ok) {
+                const dadosArquivo = await respostaGet.json();
+                existenteSha = dadosArquivo.sha;
+                const conteudoDecodificado = decodeURIComponent(escape(atob(dadosArquivo.content)));
+                arrayLogsGitHub = JSON.parse(conteudoDecodificado || "[]");
+            } else if (respostaGet.status === 404) {
+                arrayLogsGitHub = [];
+            } else {
+                throw new Error(`Status HTTP ${respostaGet.status}`);
+            }
+        }).catch((err) => {
+            console.error("❌ [Logs SaaS] Erro ao conectar ao Worker de Logs:", err);
         });
 
-        if (respostaGet.ok) {
-            const dadosArquivo = await respostaGet.json();
-            existenteSha = dadosArquivo.sha;
-            const conteudoDecodificado = decodeURIComponent(escape(atob(dadosArquivo.content)));
-            arrayLogsGitHub = JSON.parse(conteudoDecodificado || "[]");
-        } else if (respostaGet.status === 404) {
-            console.log(`📝 [Logs SaaS] Histórico inédito para o clube: ${clubeAtivoId}`);
-            arrayLogsGitHub = [];
-        } else {
-            throw new Error(`Status HTTP ${respostaGet.status}`);
-        }
-    } catch (err) {
-        console.error("❌ [Logs SaaS] Erro ao conectar ao Worker de Logs:", err);
-    }
-
-    let logsPendentesFirebase = [];
-    let chavesPendentesLidas = [];
-    try {
-        const snapPendentes = await database.ref(`${raizBanco}/logs_pendentes`).once('value');
-        const objPendentes = snapPendentes.val() || {};
-        chavesPendentesLidas = Object.keys(objPendentes);
-        logsPendentesFirebase = Object.values(objPendentes);
-    } catch (e) {
-        console.error("❌ [Logs SaaS] Erro ao verificar logs_pendentes no Firebase:", e);
-    }
-
-    let todosOsLogs = [...arrayLogsGitHub, ...logsPendentesFirebase];
-    let houveMudaçaOuLimpeza = logsPendentesFirebase.length > 0;
-
-    const diasRetencao = (typeof DiasLimpezaLogs !== 'undefined' && DiasLimpezaLogs !== null) ? DiasLimpezaLogs : 15;
-
-    if (diasRetencao > 0 && todosOsLogs.length > 0) {
-        const agoraMs = Date.now();
-        const limiteMs = diasRetencao * 24 * 60 * 60 * 1000;
-        const totalAntes = todosOsLogs.length;
-
-        todosOsLogs = todosOsLogs.filter(log => {
-            if ((log.acao || "").toUpperCase().includes('EXCLUSÃO_CONTA')) return true;
-            if (!log.timestamp) return true;
-            const logMs = new Date(log.timestamp).getTime();
-            const idadeMs = agoraMs - logMs;
-            return idadeMs <= limiteMs;
+        let logsPendentesFirebase = [];
+        let chavesPendentesLidas = [];
+        const reqFirebase = database.ref(`${raizBanco}/logs_pendentes`).once('value').then((snapPendentes) => {
+            const objPendentes = snapPendentes.val() || {};
+            chavesPendentesLidas = Object.keys(objPendentes);
+            logsPendentesFirebase = Object.values(objPendentes);
+        }).catch((e) => {
+            console.error("❌ [Logs SaaS] Erro ao verificar logs_pendentes no Firebase:", e);
         });
 
-        if (todosOsLogs.length < totalAntes) {
-            houveMudaçaOuLimpeza = true;
-            console.log(`🧹 [Logs SaaS] Auto-Faxina: ${totalAntes - todosOsLogs.length} registro(s) expirado(s) purgado(s) (Limite: ${diasRetencao}d).`);
+        await Promise.all([reqWorker, reqFirebase]);
+
+        // Fallback seguro se o Worker falhar: aproveita o cache existente + pendentes
+        if (arrayLogsGitHub === null) {
+            restaurarLogsCacheLocalSaaS();
+            arrayLogsGitHub = [...logsLocaisCache];
         }
-    }
 
-    if (houveMudaçaOuLimpeza) {
-        try {
-            const payloadString = JSON.stringify(todosOsLogs, null, 2);
-            const payloadBase64 = b64EncodeUnicodeSaaS(payloadString);
+        let todosOsLogs = [...arrayLogsGitHub, ...logsPendentesFirebase];
+        let houveMudancaOuLimpeza = logsPendentesFirebase.length > 0;
 
-            const respostaPut = await fetch(urlWorkerLogs, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    clubeId: clubeAtivoId,
-                    method: "PUT",
-                    body: {
-                        message: `🤖 [SetPoint SaaS] Auto-Faxina / Resgate: Mantidos ${todosOsLogs.length} registro(s) (Retenção: ${diasRetencao}d).`,
-                        content: payloadBase64,
-                        sha: existenteSha
-                    }
-                })
+        const diasRetencao = (typeof DiasLimpezaLogs !== 'undefined' && DiasLimpezaLogs !== null) ? DiasLimpezaLogs : 15;
+
+        if (diasRetencao > 0 && todosOsLogs.length > 0) {
+            const agoraMs = Date.now();
+            const limiteMs = diasRetencao * 24 * 60 * 60 * 1000;
+            const totalAntes = todosOsLogs.length;
+
+            todosOsLogs = todosOsLogs.filter(log => {
+                if ((log.acao || "").toUpperCase().includes('EXCLUSÃO_CONTA')) return true;
+                if (!log.timestamp) return true;
+                const logMs = new Date(log.timestamp).getTime();
+                return (agoraMs - logMs) <= limiteMs;
             });
 
-            if (respostaPut.ok) {
-                console.log("✅ [Logs SaaS] Histórico sincronizado e limpo com sucesso via Worker!");
-                if (chavesPendentesLidas.length > 0) {
-                    const updatesLimpeza = {};
-                    chavesPendentesLidas.forEach(k => { updatesLimpeza[k] = null; });
-                    await database.ref(`${raizBanco}/logs_pendentes`).update(updatesLimpeza);
-                }
+            if (todosOsLogs.length < totalAntes) {
+                houveMudancaOuLimpeza = true;
+                console.log(`🧹 [Logs SaaS] Auto-Faxina: ${totalAntes - todosOsLogs.length} registro(s) expirado(s) purgado(s).`);
             }
-        } catch (err) {
-            console.error("❌ [Logs SaaS] Falha ao atualizar histórico limpo no Worker:", err);
         }
-    }
 
-    logsLocaisCache = todosOsLogs;
-    return logsLocaisCache;
+        logsLocaisCache = todosOsLogs;
+        logsCacheInicializado = true;
+        salvarLogsCacheLocalSaaS(todosOsLogs);
+
+        // Executa o PUT da faxina/resgate em segundo plano sem bloquear a exibição na tela
+        if (houveMudancaOuLimpeza) {
+            (async () => {
+                try {
+                    const payloadString = JSON.stringify(todosOsLogs, null, 2);
+                    const payloadBase64 = b64EncodeUnicodeSaaS(payloadString);
+
+                    const respostaPut = await fetch(urlWorkerLogs, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "X-SetPoint-App": "setpoint-gestor-v2"
+                        },
+                        body: JSON.stringify({
+                            clubeId: clubeAtivoId,
+                            method: "PUT",
+                            body: {
+                                message: `🤖 [SetPoint SaaS] Auto-Faxina / Resgate: Mantidos ${todosOsLogs.length} registro(s) (Retenção: ${diasRetencao}d).`,
+                                content: payloadBase64,
+                                sha: existenteSha
+                            }
+                        })
+                    });
+
+                    if (respostaPut.ok && chavesPendentesLidas.length > 0) {
+                        const updatesLimpeza = {};
+                        chavesPendentesLidas.forEach(k => { updatesLimpeza[k] = null; });
+                        await database.ref(`${raizBanco}/logs_pendentes`).update(updatesLimpeza);
+                    }
+                } catch (err) {
+                    console.error("❌ [Logs SaaS] Falha ao atualizar histórico limpo no Worker:", err);
+                }
+            })();
+        }
+
+        return logsLocaisCache;
+    })().finally(() => {
+        promessaSyncLogsEmAndamento = null;
+    });
+
+    return promessaSyncLogsEmAndamento;
 }
 
 /**
@@ -256,9 +326,10 @@ function renderizarTimelineLogsSaaS(lista) {
                     });
                 }
 
+                const escLog = (typeof escapeHtmlSaaS === 'function') ? escapeHtmlSaaS : (s => String(s || ''));
                 htmlJogadoresList += `
                     <div class="player-status-item" style="align-items: center;">
-                        <span style="flex: 1; text-align: left; padding-right: 12px; line-height: 1.3;">• ${nomeJogador}</span>
+                        <span style="flex: 1; text-align: left; padding-right: 12px; line-height: 1.3;">• ${escLog(nomeJogador)}</span>
                         <span style="color: ${statusCor}; font-weight: bold; text-align: right; max-width: 45%; line-height: 1.3;">${statusTxt}</span>
                     </div>
                 `;
@@ -267,6 +338,7 @@ function renderizarTimelineLogsSaaS(lista) {
             htmlJogadoresList = `<div style="color: #94a3b8; font-style: italic;">Informação de jogadores não registrada.</div>`;
         }
 
+        const escCard = (typeof escapeHtmlSaaS === 'function') ? escapeHtmlSaaS : (s => String(s || ''));
         htmlTimeline += `
             <div class="timeline-item-saas">
                 <div class="timeline-dot-saas" style="border-color: ${corBordaDot};"></div>
@@ -276,21 +348,21 @@ function renderizarTimelineLogsSaaS(lista) {
                         <span class="badge-tag ${tagClasse}">
                             <i class="material-icons" style="font-size: 12px;">${tagIcone}</i> ${tagTexto}
                         </span>
-                        <span style="font-size: 12px; color: var(--txt-suave, #94a3b8); font-weight: 500;">${dataHoraFormatada}</span>
+                        <span style="font-size: 12px; color: var(--txt-suave, #94a3b8); font-weight: 500;">${escCard(dataHoraFormatada)}</span>
                     </div>
 
                     <div style="font-weight: 800; font-size: 15px; color: var(--txt-titulo, #1e293b);">
-                        ${log.quadra || 'Quadra'} • ${log.data || ''} <span style="white-space: nowrap;">(${log.horario || ''})</span>
+                        ${escCard(log.quadra || 'Quadra')} • ${escCard(log.data || '')} <span style="white-space: nowrap;">(${escCard(log.horario || '')})</span>
                     </div>
 
                     <div style="font-size: 13px; color: var(--txt-corpo, #475569); margin-top: 4px;">
-                        Autor da Ação: <b>${log.autor || 'Sistema'}</b>
+                        Autor da Ação: <b>${escCard(log.autor || 'Sistema')}</b>
                     </div>
 
                     <!-- GAVETA EXPANSÍVEL DE DETALHES DA AUDITORIA -->
                     <div id="drawer-log-${index}" class="details-drawer-saas">
                         <p style="margin: 0 0 10px 0; color: #b91c1c; font-size: 13px; line-height: 1.5; background: #fff1f2; padding: 10px; border-radius: 6px; border: 1px solid #fecdd3;">
-                            <b>Motivo:</b> ${log.motivo || 'Sem motivo registrado.'}
+                            <b>Motivo:</b> ${escCard(log.motivo || 'Sem motivo registrado.')}
                         </p>
 
                         <div style="font-size: 11px; font-weight: 800; color: var(--txt-suave, #94a3b8); margin-bottom: 6px; letter-spacing: 0.5px;">
@@ -541,12 +613,13 @@ function exportarLogsPDFSaaS() {
             tagTexto = 'Evição Parcial';
         }
 
-        const dataLog = log.dataLocal || log.timestamp || "-";
-        const quadra = log.quadra || "Quadra";
-        const horario = `${log.data || ''} (${log.horario || ''})`;
-        const autor = log.autor || "Sistema";
-        const motivo = log.motivo || "Não informado";
-        const jogadores = log.jogadores_completo || log.jogadores || "-";
+        const escPdf = (typeof escapeHtmlSaaS === 'function') ? escapeHtmlSaaS : (s => String(s || ''));
+        const dataLog = escPdf(log.dataLocal || log.timestamp || "-");
+        const quadra = escPdf(log.quadra || "Quadra");
+        const horario = escPdf(`${log.data || ''} (${log.horario || ''})`);
+        const autor = escPdf(log.autor || "Sistema");
+        const motivo = escPdf(log.motivo || "Não informado");
+        const jogadores = escPdf(log.jogadores_completo || log.jogadores || "-");
 
         linhasTabelaHTML += `
             <tr>

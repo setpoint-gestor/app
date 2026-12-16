@@ -7,8 +7,26 @@
 
 let perfisConfigGlobal = {};
 let listenersJogadoresAtivos = false;
+let refPerfisCadastroSaaS = null;
+let cbPerfisCadastroSaaS = null;
+let refJogadoresCadastroSaaS = null;
+let cbJogadoresCadastroSaaS = null;
 let modoEdicao = false;
 let confeteJaDisparado = false;
+
+function desligarListenersCadastroSaaS() {
+    if (refPerfisCadastroSaaS && cbPerfisCadastroSaaS) {
+        refPerfisCadastroSaaS.off('value', cbPerfisCadastroSaaS);
+    }
+    if (refJogadoresCadastroSaaS && cbJogadoresCadastroSaaS) {
+        refJogadoresCadastroSaaS.off('value', cbJogadoresCadastroSaaS);
+    }
+    refPerfisCadastroSaaS = null;
+    cbPerfisCadastroSaaS = null;
+    refJogadoresCadastroSaaS = null;
+    cbJogadoresCadastroSaaS = null;
+    listenersJogadoresAtivos = false;
+}
 
 // ==========================================
 // 2. INICIALIZAÇÃO DO MÓDULO AND ABAS
@@ -21,7 +39,8 @@ function abrirModuloJogadores() {
     if (!listenersJogadoresAtivos && raizBanco) {
         listenersJogadoresAtivos = true; 
         
-        database.ref(`${raizBanco}/config/Perfis`).on('value', (snap) => {
+        refPerfisCadastroSaaS = database.ref(`${raizBanco}/config/Perfis`);
+        cbPerfisCadastroSaaS = (snap) => {
             perfisConfigGlobal = snap.val() || {
                 'Admin': { cor: '#dc3545', abreviacao: 'Admin' },
                 'Professor': { cor: '#198754', abreviacao: 'Prof' }, 
@@ -29,13 +48,16 @@ function abrirModuloJogadores() {
             };
             renderizarCheckboxesPerfis();
             renderizarCardsJogadores();  
-        });
+        };
+        refPerfisCadastroSaaS.on('value', cbPerfisCadastroSaaS);
 
-        database.ref(`${raizBanco}/jogadores`).on('value', (snap) => {
+        refJogadoresCadastroSaaS = database.ref(`${raizBanco}/jogadores`);
+        cbJogadoresCadastroSaaS = (snap) => {
             jogadoresGlobal = snap.val() || {};
             renderizarCardsJogadores();
             checarAniversariosDoDia();
-        });
+        };
+        refJogadoresCadastroSaaS.on('value', cbJogadoresCadastroSaaS);
     }
 }
 
@@ -190,24 +212,25 @@ function renderizarCardsJogadores() {
             });
         }
 
+        const esc = (typeof escapeHtmlSaaS === 'function') ? escapeHtmlSaaS : (s => String(s || ''));
         const card = document.createElement('div');
         card.className = `player-card ${isAtivo ? '' : 'jogador-inativo'}`;
-        const nomeEscapado = nomeReal.replace(/'/g, "\\'");
+        const nomeEscapadoAttr = esc(nomeReal).replace(/&#039;/g, "\\'");
 
         card.innerHTML = `
-            <div class="player-avatar">${extrairIniciais(nomeReal)}</div>
+            <div class="player-avatar">${esc(extrairIniciais(nomeReal))}</div>
             <div class="player-info">
-                <h4 class="player-name">${capitalizarNome(nomeReal)}</h4>
-                <div style="font-size: 13px; color: #7f8c8d; margin-bottom: 5px;">Apelido: ${capitalizarNome(dados.apelido)}</div>
+                <h4 class="player-name">${esc(capitalizarNome(nomeReal))}</h4>
+                <div style="font-size: 13px; color: #7f8c8d; margin-bottom: 5px;">Apelido: ${esc(capitalizarNome(dados.apelido))}</div>
                 <div class="player-badges">${badgesHtml}</div>
             </div>
             <div class="kebab-container">
-                <button class="btn-kebab" onclick="toggleKebabMenu(event, '${jog.id}')"><i class="material-icons">more_vert</i></button>
-                <div id="dropdown-${jog.id}" class="dropdown-kebab">
-                    <button class="dropdown-item" onclick="event.stopPropagation(); acaoEditarKebab('${jog.id}')"><i class="material-icons" style="color: #3498db;">edit</i> Editar Dados</button>
-                    <button class="dropdown-item" onclick="event.stopPropagation(); acaoBloquearKebab('${jog.id}')"><i class="material-icons" style="color: #f39c12;">${isAtivo ? 'block' : 'check_circle'}</i> ${isAtivo ? 'Bloquear Sócio' : 'Ativar Sócio'}</button>
-                    <button class="dropdown-item" onclick="event.stopPropagation(); acaoWhatsAppKebab('${jog.id}')"><i class="material-icons" style="color: #27ae60;">chat</i> WhatsApp</button>
-                    <button class="dropdown-item item-excluir" onclick="event.stopPropagation(); acaoExcluirKebab('${jog.id}', '${nomeEscapado}')"><i class="material-icons">delete</i> Excluir Conta</button>
+                <button class="btn-kebab" onclick="toggleKebabMenu(event, '${esc(jog.id)}')"><i class="material-icons">more_vert</i></button>
+                <div id="dropdown-${esc(jog.id)}" class="dropdown-kebab">
+                    <button class="dropdown-item" onclick="event.stopPropagation(); acaoEditarKebab('${esc(jog.id)}')"><i class="material-icons" style="color: #3498db;">edit</i> Editar Dados</button>
+                    <button class="dropdown-item" onclick="event.stopPropagation(); acaoBloquearKebab('${esc(jog.id)}')"><i class="material-icons" style="color: #f39c12;">${isAtivo ? 'block' : 'check_circle'}</i> ${isAtivo ? 'Bloquear Sócio' : 'Ativar Sócio'}</button>
+                    <button class="dropdown-item" onclick="event.stopPropagation(); acaoWhatsAppKebab('${esc(jog.id)}')"><i class="material-icons" style="color: #27ae60;">chat</i> WhatsApp</button>
+                    <button class="dropdown-item item-excluir" onclick="event.stopPropagation(); acaoExcluirKebab('${esc(jog.id)}', '${nomeEscapadoAttr}')"><i class="material-icons">delete</i> Excluir Conta</button>
                 </div>
             </div>`;
         container.appendChild(card);
@@ -704,11 +727,12 @@ function renderizarAniversarios() {
         grupos[j.mes].push(j); 
     });
     
+    const escNiver = (typeof escapeHtmlSaaS === 'function') ? escapeHtmlSaaS : (s => String(s || ''));
     Object.keys(grupos).sort((a,b) => a - b).forEach(mes => {
         let divMes = `<div class="niver-group"><div class="niver-mes-titulo">${mesesStr[mes]}</div>`;
         grupos[mes].sort((a,b) => a.dia - b.dia).forEach(j => { 
             const ehHoje = (j.dia === new Date().getDate() && parseInt(mes) === (new Date().getMonth()+1)); 
-            divMes += `<div class="niver-item ${ehHoje ? 'niver-hoje' : ''}"><div class="niver-dia">${String(j.dia).padStart(2,'0')}</div><div style="flex:1;"><div style="font-weight:bold;">${j.nome}${ehHoje ? '<span class="badge" style="background:#e74c3c; margin-left:10px;">🎉 Hoje!</span>' : ''}</div><div style="font-size:13px; color:#888;">${j.apelido}</div></div></div>`; 
+            divMes += `<div class="niver-item ${ehHoje ? 'niver-hoje' : ''}"><div class="niver-dia">${String(j.dia).padStart(2,'0')}</div><div style="flex:1;"><div style="font-weight:bold;">${escNiver(j.nome)}${ehHoje ? '<span class="badge" style="background:#e74c3c; margin-left:10px;">🎉 Hoje!</span>' : ''}</div><div style="font-size:13px; color:#888;">${escNiver(j.apelido)}</div></div></div>`; 
         });
         container.innerHTML += divMes + '</div>';
     });

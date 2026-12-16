@@ -436,7 +436,10 @@ async function excluirRegulamentoPdfGitHubSaaS(urlOuArquivo) {
     try {
         await fetch(urlWorkerRegulamento, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: {
+                "Content-Type": "application/json",
+                "X-SetPoint-App": "setpoint-gestor-v2"
+            },
             body: JSON.stringify({
                 clubeId: clubeAtivoId || "SaaS",
                 method: "DELETE",
@@ -2022,7 +2025,10 @@ function salvarCalendarioEAbrirInscricoesSaaS() {
 
                 const resposta = await fetch(urlWorkerRegulamento, {
                     method: "POST",
-                    headers: { "Content-Type": "application/json" },
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-SetPoint-App": "setpoint-gestor-v2"
+                    },
                     body: JSON.stringify({
                         clubeId: clubeAtivoId || "SaaS",
                         contentBase64: base64Puro

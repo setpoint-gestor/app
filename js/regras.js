@@ -1536,10 +1536,10 @@ function toggleGavetaFaseInicialRankingSaaS() {
  * Alterna abrir/fechar a gaveta do Critério de Desempate
  */
 function toggleGavetaDesempateSaaS() {
-    // 🟢 TRAVA DE SEGURANÇA: Bloqueia a abertura se houver torneio ativo
-    const conf = (configRegrasGlobal && configRegrasGlobal.ranking) ? configRegrasGlobal.ranking : {};
-    const faseAtual = parseInt(conf.faseAtual, 10) || 1;
-    if (faseAtual > 1) return;
+    const { ehTorneioAtivo } = (typeof obterEstadoTorneioAtivoSaaS === 'function')
+        ? obterEstadoTorneioAtivoSaaS()
+        : { ehTorneioAtivo: false };
+    if (ehTorneioAtivo) return;
 
     const cardBox = document.getElementById('box-criterio-desempate');
     if (cardBox) cardBox.classList.toggle('aberto');
@@ -1603,8 +1603,9 @@ function atualizarPilulaResumoDesempateSaaS() {
         badge.style.background = 'rgba(46, 139, 87, 0.15)';
         badge.style.color = 'var(--cor-primaria, #28a745)';
 
+        const isMobile = window.innerWidth <= 768;
         const textoSequencia = itensAtivos
-            .map((item, idx) => `${idx + 1}º ${item.nome}`)
+            .map((item, idx) => isMobile ? item.nome : `${idx + 1}º ${item.nome}`)
             .join(' ➔ ');
 
         badge.textContent = textoSequencia;

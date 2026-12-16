@@ -4,6 +4,17 @@
 // ==========================================
 // 1. CHASSI MOTOR INTERNO DE AUTO LOGIN (PERSISTÊNCIA)
 // ==========================================
+setTimeout(() => {
+    const telaLoading = document.getElementById('tela-loading');
+    const aindaCarregando = telaLoading && telaLoading.classList.contains('ativa');
+	if (aindaCarregando) {
+        console.warn('📡 [Startup Offline/Timeout] Tempo limite de 6s atingido na tela de carregamento.');
+        if (typeof exibirTelaFalhaConexaoStartupSaaS === 'function') {
+            exibirTelaFalhaConexaoStartupSaaS('Não foi possível conectar ao servidor da arena. Verifique sua internet e tente novamente.');
+        }
+    }
+}, 6000);
+
 auth.onAuthStateChanged((user) => {
     if (!carregamentoInicial) return; // Trava de segurança: roda apenas no boot
 
@@ -70,7 +81,11 @@ auth.onAuthStateChanged((user) => {
     if (user) {
         // ROTA DO GESTOR (Logado no Firebase Auth)
         carregamentoInicial = false;
-        database.ref('Clubes').once('value').then((snapshot) => {
+        const reqClubesGestor = (typeof consultarFirebaseComTimeoutSaaS === 'function')
+            ? consultarFirebaseComTimeoutSaaS(database.ref('Clubes'), 8000)
+            : database.ref('Clubes').once('value');
+
+        reqClubesGestor.then((snapshot) => {
             let codigoClubeEncontrado = null;
             let nomeClubeReal = "Clube";     
 
@@ -142,8 +157,12 @@ auth.onAuthStateChanged((user) => {
             
             if (typeof iniciarOuvinteMestreSaaS === 'function') iniciarOuvinteMestreSaaS();
             
-            // 🛑 CHECAGEM DE LICENÇA NO AUTO-LOGIN DO F5
-            database.ref(`Clubes/${clubeSalvoId}/info_clube/ativo`).once('value').then((snapAtivo) => {
+            // 🛑 CHECAGEM DE LICENÇA NO AUTO-LOGIN DO F5 (Blindado contra Offline / Timeout)
+            const reqLicencaJogador = (typeof consultarFirebaseComTimeoutSaaS === 'function')
+                ? consultarFirebaseComTimeoutSaaS(database.ref(`Clubes/${clubeSalvoId}/info_clube/ativo`), 8000)
+                : database.ref(`Clubes/${clubeSalvoId}/info_clube/ativo`).once('value');
+
+            reqLicencaJogador.then((snapAtivo) => {
                 if (snapAtivo.val() === false && !localStorage.getItem('god_mode_clube')) {
                     navegarApp('tela-manutencao'); 
                     return;
@@ -167,17 +186,36 @@ auth.onAuthStateChanged((user) => {
                 document.getElementById('nome-clube-encontrado').textContent = clubeSalvoNome;
                 carregarDropdownLoginsSocio();
                 navegarApp('tela-jogador-login');
+            }).catch((errStartup) => {
+                console.warn('📡 [Startup Offline/Timeout] Falha ao validar ambiente do jogador:', errStartup);
+                if (typeof exibirTelaFalhaConexaoStartupSaaS === 'function') {
+                    exibirTelaFalhaConexaoStartupSaaS('Não foi possível conectar ao servidor da arena. Verifique sua internet e tente novamente.');
+                } else {
+                    navegarApp('tela-boas-vindas');
+                }
             });
         } else {
-            // Primeiro acesso real ou vindo diretamente do site
-            const urlParams = new URLSearchParams(window.location.search);
-            const telaDesejada = urlParams.get('tela');
+            // Checa conectividade real mesmo no primeiro acesso do zero
+            const reqPingBoot = (typeof consultarFirebaseComTimeoutSaaS === 'function')
+                ? consultarFirebaseComTimeoutSaaS(database.ref('Clubes/SaaS_Config/versao_web'), 5000)
+                : database.ref('Clubes/SaaS_Config/versao_web').once('value');
 
-            if (telaDesejada && typeof navegarApp === 'function') {
-                navegarApp(telaDesejada); // Abre direto na tela pedida pelo site (sem piscar!)
-            } else {
-                navegarApp('tela-boas-vindas');
-            }
+            reqPingBoot.then(() => {
+                const urlParams = new URLSearchParams(window.location.search);
+                const telaDesejada = urlParams.get('tela');
+
+                if (telaDesejada && typeof navegarApp === 'function') {
+                    navegarApp(telaDesejada);
+                } else {
+                    navegarApp('tela-boas-vindas');
+                }
+            }).catch(() => {
+                if (typeof exibirTelaFalhaConexaoStartupSaaS === 'function') {
+                    exibirTelaFalhaConexaoStartupSaaS('Não foi possível conectar ao servidor da arena. Verifique sua internet e tente novamente.');
+                } else {
+                    navegarApp('tela-boas-vindas');
+                }
+            });
         }
     }
 });
@@ -370,7 +408,26 @@ function verificarCodigoClube() {
     const codigo = document.getElementById('input-codigo-clube').value.trim().toUpperCase();
     if (codigo === "") return showToast('Digite o código do clube.', 'warning');
 
-    database.ref(`Clubes/${codigo}`).once('value').then((snapshot) => {
+    const btnProcurar = document.querySelector('#tela-jogador-codigo .btn-jogador');
+    const txtOriginal = btnProcurar ? btnProcurar.textContent : 'Procurar Clube';
+    if (btnProcurar) {
+        btnProcurar.textContent = 'Buscando...';
+        btnProcurar.disabled = true;
+    }
+
+    const restaurarBtn = () => {
+        if (btnProcurar) {
+            btnProcurar.textContent = txtOriginal;
+            btnProcurar.disabled = false;
+        }
+    };
+
+    const reqBuscaClube = (typeof consultarFirebaseComTimeoutSaaS === 'function')
+        ? consultarFirebaseComTimeoutSaaS(database.ref(`Clubes/${codigo}`), 6000)
+        : database.ref(`Clubes/${codigo}`).once('value');
+
+    reqBuscaClube.then((snapshot) => {
+        restaurarBtn();
         if (snapshot.exists()) {
             const dados = snapshot.val();
 
@@ -381,7 +438,7 @@ function verificarCodigoClube() {
 
             clubeAtivoId = codigo;
             
-			raizBanco = `Clubes/${codigo}/sistemas`; 
+            raizBanco = `Clubes/${codigo}/sistemas`; 
             const nomeRealClube = (dados.info_clube && dados.info_clube.nome) || `Clube: ${codigo}`;
             
             localStorage.setItem('setpoint_jogador_clube_id', codigo);
@@ -405,8 +462,9 @@ function verificarCodigoClube() {
         } else {
             showToast('Clube não encontrado. Verifique o código.', 'error');
         }
-    }).catch(err => {
-        showToast('Erro ao conectar. Tente novamente.', 'error');
+    }).catch(() => {
+        restaurarBtn();
+        showToast('Sem conexão com a internet. Verifique sua rede e tente novamente.', 'error');
     });
 }
 
@@ -544,7 +602,11 @@ function fazerLoginJogador() {
         btnEntrar.disabled = true;
     }
 
-    database.ref(`${raizBanco}/jogadores/${idJogador}`).once('value').then((snapshot) => {
+    const reqLoginJog = (typeof consultarFirebaseComTimeoutSaaS === 'function')
+        ? consultarFirebaseComTimeoutSaaS(database.ref(`${raizBanco}/jogadores/${idJogador}`), 6000)
+        : database.ref(`${raizBanco}/jogadores/${idJogador}`).once('value');
+
+    reqLoginJog.then((snapshot) => {
         if (btnEntrar) {
             btnEntrar.textContent = txtOriginal;
             btnEntrar.disabled = false;
@@ -593,17 +655,14 @@ function fazerLoginJogador() {
         } else {
             showToast('Cadastro não encontrado.', 'error');
         }
-    }).catch(err => {
+    }).catch(() => {
         if (btnEntrar) {
             btnEntrar.textContent = txtOriginal;
             btnEntrar.disabled = false;
         }
-        showToast('Erro ao validar senha.', 'error'); 
-        console.error(err);
+        showToast('Sem conexão com a internet. Verifique sua rede e tente novamente.', 'error');
     });
 }
-
-
 
 
 // ========================================== 
@@ -635,6 +694,9 @@ function fazerLogout() {
         isGestorLogado = false;
         localStorage.removeItem('jogadorLogadoId'); 
         localStorage.removeItem('jogadorLogadoNome');
+        localStorage.removeItem('jogadorLogadoSocio');
+        localStorage.removeItem('jogadorLogadoClasse');
+        localStorage.removeItem('jogadorLogadoPerfis');
         // Redireciona limpando os parâmetros da URL (?god_mode_clube)
         window.location.href = window.location.pathname;  
     }); 
@@ -642,8 +704,12 @@ function fazerLogout() {
 
 function trocarDeClubeJogador() { 
     localStorage.removeItem('setpoint_jogador_clube_id'); 
+    localStorage.removeItem('setpoint_jogador_clube_nome');
     localStorage.removeItem('jogadorLogadoId');
     localStorage.removeItem('jogadorLogadoNome');
+    localStorage.removeItem('jogadorLogadoSocio');
+    localStorage.removeItem('jogadorLogadoClasse');
+    localStorage.removeItem('jogadorLogadoPerfis');
     location.reload(); 
 }
 
@@ -1062,7 +1128,7 @@ function renderizarListaNotificacoesSocioSaaS() {
                 case 'cancelado_quorum':
                     if (n.isRanking || n.motivoRecusa) {
                         const blocoMotivoRecusa = n.motivoRecusa
-                            ? `<div class="box-destaque-resultado"><b>Motivo:</b> ${n.motivoRecusa}</div>`
+                            ? `<div class="box-destaque-resultado"><b>Motivo:</b> ${escapeHtmlSaaS(n.motivoRecusa)}</div>`
                             : '';
 
                         htmlCards += gerarCardNotificacaoHTML({
@@ -1070,7 +1136,7 @@ function renderizarListaNotificacoesSocioSaaS() {
                             tagTexto: '🏆 RANKING OFICIAL',
                             tagClasse: 'tag-gold',
                             titulo: 'Desafio recusado.',
-                            detalhe: `${n.adversario ? `<b>${n.adversario}</b> recusou a partida de Ranking` : 'A partida de Ranking foi recusada'} de <b>${n.detalhe || 'horário pendente'}</b>.${blocoMotivoRecusa}`,
+                            detalhe: `${n.adversario ? `<b>${escapeHtmlSaaS(n.adversario)}</b> recusou a partida de Ranking` : 'A partida de Ranking foi recusada'} de <b>${escapeHtmlSaaS(n.detalhe || 'horário pendente')}</b>.${blocoMotivoRecusa}`,
                             estiloCard: 'border-left: 4px solid #ef4444; background: #fef2f2;'
                         });
                     } else {
@@ -1080,7 +1146,7 @@ function renderizarListaNotificacoesSocioSaaS() {
                             tagClasse: '',
                             tagEstiloCustom: 'background: #e0f2fe; color: #0369a1; font-size: 10px; font-weight: 800; text-transform: uppercase; padding: 3px 8px; border-radius: 4px;',
                             titulo: 'Reserva cancelada.',
-                            detalhe: `${n.adversario ? `<b>${n.adversario}</b> recusou o convite.<br><br>` : ''}A sua reserva de <b>${n.detalhe || 'horário pendente'}</b> foi cancelada por falta de quórum.`,
+                            detalhe: `${n.adversario ? `<b>${escapeHtmlSaaS(n.adversario)}</b> recusou o convite.<br><br>` : ''}A sua reserva de <b>${escapeHtmlSaaS(n.detalhe || 'horário pendente')}</b> foi cancelada por falta de quórum.`,
                             estiloCard: 'border-left: 4px solid #ef4444; background: #fef2f2;'
                         });
                     }
@@ -1105,7 +1171,7 @@ function renderizarListaNotificacoesSocioSaaS() {
                         tagClasse: '',
                         tagEstiloCustom: 'background: #e0f2fe; color: #0369a1; font-size: 10px; font-weight: 800; text-transform: uppercase; padding: 3px 8px; border-radius: 4px;',
                         titulo: 'Convite recusado.',
-                        detalhe: `<b>${n.adversario || 'Um convidado'}</b> recusou o convite para a partida de <b>${n.detalhe || 'horário pendente'}</b>.<br><br>O atleta foi removido e a reserva segue mantida.`,
+                        detalhe: `<b>${escapeHtmlSaaS(n.adversario || 'Um convidado')}</b> recusou o convite para a partida de <b>${escapeHtmlSaaS(n.detalhe || 'horário pendente')}</b>.<br><br>O atleta foi removido e a reserva segue mantida.`,
                         estiloCard: 'border-left: 4px solid #ef4444; background: #fef2f2;'
                     });
                     break;
@@ -1129,7 +1195,7 @@ function renderizarListaNotificacoesSocioSaaS() {
                         tagClasse: '',
                         tagEstiloCustom: 'background: #e0f2fe; color: #0369a1; font-size: 10px; font-weight: 800; text-transform: uppercase; padding: 3px 8px; border-radius: 4px;',
                         titulo: 'Reserva Cancelada',
-                        detalhe: n.detalhe,
+                        detalhe: escapeHtmlSaaS(n.detalhe),
                         estiloCard: 'border-left: 4px solid #ef4444; background: #fef2f2;'
                     });
                     break;	
@@ -1267,26 +1333,33 @@ function verificarAtualizacaoDisponivelSaaS() {
         const haNovaVersao = compararVersoesSemVerSaaS(versaoLocal, versaoServidor);
 
         if (haNovaVersao && canal === "APK_DIRETO" && !window.isBaixandoAtualizacao) {
-            console.log('[SaaS Update] Nova versão (' + canal + '): v' + versaoLocal + ' -> v' + versaoServidor);
-            
-            const elAtual = document.getElementById('lbl-versao-atual-app');
-            const elNova = document.getElementById('lbl-versao-nova-app');
-            const btnAdiar = document.getElementById('btn-saas-adiar-atualizacao');
-            const btnConfirmar = document.getElementById('btn-saas-confirmar-atualizacao');
-            
-            if (elAtual) elAtual.textContent = "v" + versaoLocal;
-            if (elNova) elNova.textContent = "v" + versaoServidor;
-            if (btnConfirmar) {
-                btnConfirmar.textContent = "Atualizar Agora";
-            }
-            
-            if (btnAdiar) {
-                btnAdiar.style.display = forcar ? 'none' : 'inline-block';
-            }
+        console.log('[SaaS Update] Nova versão (' + canal + '): v' + versaoLocal + ' -> v' + versaoServidor);
+        
+			const elAtual = document.getElementById('lbl-versao-atual-app');
+			const elNova = document.getElementById('lbl-versao-nova-app');
+			const btnAdiar = document.getElementById('btn-saas-adiar-atualizacao');
+			const btnConfirmar = document.getElementById('btn-saas-confirmar-atualizacao');
+			const containerProgresso = document.getElementById('container-progresso-download');
+			const barraProgresso = document.getElementById('barra-progresso-download');
+			const txtPorcentagem = document.getElementById('txt-porcentagem-download');
+			
+			if (elAtual) elAtual.textContent = "v" + versaoLocal;
+			if (elNova) elNova.textContent = "v" + versaoServidor;
+			if (containerProgresso) containerProgresso.style.display = 'none';
+			if (barraProgresso) barraProgresso.style.width = '0%';
+			if (txtPorcentagem) txtPorcentagem.innerText = '0%';
+			if (btnConfirmar) {
+				btnConfirmar.textContent = "Atualizar Agora";
+				btnConfirmar.style.display = 'block';
+			}
+			
+			if (btnAdiar) {
+				btnAdiar.style.display = forcar ? 'none' : 'inline-block';
+			}
 
-            const modal = document.getElementById('modal-atualizacao-disponivel');
-            if (modal) modal.style.display = 'flex';
-        }
+			const modal = document.getElementById('modal-atualizacao-disponivel');
+			if (modal) modal.style.display = 'flex';
+		}
     }).catch(err => {
         console.error("[SaaS Update] Erro ao verificar atualização:", err);
     });
