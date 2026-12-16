@@ -12,7 +12,7 @@
     padding: 0 !important; 
     display: flex;
     flex-direction: column;
-    background-color: var(--bg-site, #f4f6f8);
+    background-color: var(--bg-site, #f4f6f8); 
 }
 
 
@@ -642,6 +642,46 @@ body.dark-mode .sub-item-desc {
     }
 }
 
+/* ======================================================== */
+/* 6.1. FOCO EXCLUSIVO E DESTAQUE DA ABA ATIVA NO MOBILE    */
+/* ======================================================== */
+@media (max-width: 768px) {
+    /* Oculta as demais abas quando uma estiver aberta, isolando-a no topo */
+    #modal-regras .sanfona-container:has(.accordion-item.active) .accordion-item:not(.active) {
+        display: none !important;
+    }
+
+    /* Destaque colorido no cabeçalho da aba selecionada (Tema Claro e Escuro) */
+    #modal-regras .accordion-item.active {
+        border-color: var(--cor-primaria, #2E8B57) !important;
+    }
+
+    #modal-regras .accordion-item.active .accordion-header,
+    body.dark-mode #modal-regras .accordion-item.active .accordion-header {
+        background: var(--cor-primaria, #2E8B57) !important;
+        color: #ffffff !important;
+    }
+
+    #modal-regras .accordion-item.active .accordion-header i,
+    #modal-regras .accordion-item.active .sidebar-title,
+    #modal-regras .accordion-item.active .icon-arrow,
+    body.dark-mode #modal-regras .accordion-item.active .accordion-header i,
+    body.dark-mode #modal-regras .accordion-item.active .sidebar-title,
+    body.dark-mode #modal-regras .accordion-item.active .icon-arrow {
+        color: #ffffff !important;
+    }
+
+    #modal-regras .accordion-item.active .sidebar-desc,
+    body.dark-mode #modal-regras .accordion-item.active .sidebar-desc {
+        color: rgba(255, 255, 255, 0.9) !important;
+    }
+
+    /* Respiro superior para o primeiro item interno após o cabeçalho colorido */
+    #modal-regras .accordion-item.active .accordion-content-inner {
+        padding-top: 16px;
+    }
+}
+
 
 /* ======================================================== */
 /* 7. MODAIS DE PERFIL E PERMISSÕES (PALETA E SWITCHES)     */
@@ -1034,15 +1074,18 @@ body.dark-mode #modal-editar-permissoes .saas-body {
 .tag-permissao i { font-size: 14px; }
 
 /* Dark Mode */
-body.dark-mode .acordeao-header { background: #262626; border-color: #444; }
+body.dark-mode .acordeao-container,
+body.dark-mode .acordeao-header { background: #262626 !important; border-color: #444 !important; }
 body.dark-mode .acordeao-resumo-texto { color: #f8fafc; }
 /* 🌓 MODO ESCURO: Dourado vivo para o "Acesso Total" */
 body.dark-mode #txt-resumo-permissao span {
     color: #eab308 !important;
 }
-body.dark-mode .acordeao-drawer { background: #1e1e1e; }
+body.dark-mode .acordeao-drawer { background: #1e1e1e !important; border-color: #333 !important; }
 body.dark-mode .tag-vazia { background: #262626; color: #94a3b8; border-color: #444; }
 body.dark-mode .tag-comum { background: #075985; color: #e0f2fe; border-color: #0284c7; }
+
+
 
 
 /* ======================================================== */

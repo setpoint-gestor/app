@@ -1679,6 +1679,112 @@ body.dark-mode .btn-edit-cal { background: #333333; border-color: #444444; color
     opacity: 0.6 !important;
 }
 
+/* Modo Escuro — Modal Súmula de Placar (#modal-sumula-ranking) */
+body.dark-mode #modal-sumula-ranking .modal-card-detalhes {
+    background-color: #1e1e1e !important;
+    border-color: #333333 !important;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7) !important;
+}
+
+body.dark-mode #modal-sumula-ranking .card-header-detalhes,
+body.dark-mode #modal-sumula-ranking .sumula-footer {
+    background-color: #1e1e1e !important;
+    border-color: #333333 !important;
+}
+
+body.dark-mode #modal-sumula-ranking .court-title-detalhes,
+body.dark-mode #modal-sumula-ranking .btn-header-icon {
+    color: #f8fafc !important;
+}
+
+body.dark-mode #modal-sumula-ranking .time-badge-detalhes {
+    color: #94a3b8 !important;
+}
+
+body.dark-mode #modal-sumula-ranking .btn-header-icon:active {
+    background-color: #262626 !important;
+}
+
+body.dark-mode #modal-sumula-ranking .body-detalhes {
+    background-color: #121212 !important;
+}
+
+body.dark-mode #modal-sumula-ranking .linha-atleta-placar,
+body.dark-mode #modal-sumula-ranking .vencedor-box {
+    background-color: #1e1e1e !important;
+    border-color: #333333 !important;
+}
+
+body.dark-mode #modal-sumula-ranking .nome-jogador,
+body.dark-mode #modal-sumula-ranking .vencedor-box {
+    color: #f8fafc !important;
+}
+
+body.dark-mode #modal-sumula-ranking .input-placar {
+    background-color: #252525 !important;
+    border-color: #444444 !important;
+    color: #f8fafc !important;
+}
+
+body.dark-mode #modal-sumula-ranking .input-placar:focus {
+    background-color: #1e1e1e !important;
+    border-color: #2E8B57 !important;
+}
+
+body.dark-mode #modal-sumula-ranking .input-tiebreak {
+    background-color: #252525 !important;
+    border-color: #444444 !important;
+    color: #fbbf24 !important;
+}
+
+body.dark-mode #modal-sumula-ranking .btn-app.btn-sucesso:disabled {
+    background-color: #252525 !important;
+    color: #64748b !important;
+}
+
+/* Menu Kebab (⋮) da Súmula no Modo Escuro */
+body.dark-mode #modal-sumula-ranking .dropdown-saas-menu {
+    background-color: rgba(30, 30, 30, 0.98) !important;
+    border-color: #333333 !important;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65) !important;
+}
+
+body.dark-mode #modal-sumula-ranking .item-menu-live {
+    background-color: #252525 !important;
+}
+
+body.dark-mode #modal-sumula-ranking .icon-wrap-live {
+    background-color: rgba(2, 132, 199, 0.2) !important;
+    color: #38bdf8 !important;
+}
+
+body.dark-mode #modal-sumula-ranking .lbl-live,
+body.dark-mode #modal-sumula-ranking .item-sumula-opt {
+    color: #f8fafc !important;
+}
+
+body.dark-mode #modal-sumula-ranking .item-sumula-opt:hover {
+    background-color: #262626 !important;
+}
+
+body.dark-mode #modal-sumula-ranking .icon-wrap-opt {
+    background-color: #252525 !important;
+    color: #cbd5e1 !important;
+}
+
+body.dark-mode #modal-sumula-ranking .icon-wrap-opt.danger {
+    background-color: rgba(220, 38, 38, 0.2) !important;
+    color: #f87171 !important;
+}
+
+body.dark-mode #modal-sumula-ranking .item-sumula-opt.danger {
+    color: #f87171 !important;
+}
+
+body.dark-mode #modal-sumula-ranking .divider-sumula {
+    background-color: #333333 !important;
+}
+
 
 /* ======================================================== */
 /* 8. GAVETA DE VALIDAÇÃO DE PLACAR (#modal-validacao-placar) */
@@ -1849,6 +1955,19 @@ body.dark-mode #modal-validacao-placar .placar-numeros {
     color: #f8fafc;
 }
 
+body.dark-mode #modal-validacao-placar .box-placar {
+    color: #94a3b8;
+}
+
+body.dark-mode #modal-validacao-placar .box-placar .vencedor-txt {
+    color: #4ade80;
+}
+
+body.dark-mode #modal-validacao-placar .box-placar .perdedor-txt {
+    color: #f8fafc;
+    font-weight: 600;
+}
+
 /* ======================================================== */
 /* 9. PAINEL DO ÁRBITRO (#modal-arbitro-placar)             */
 /* ======================================================== */
@@ -1968,13 +2087,33 @@ body.dark-mode #modal-arbitro-placar .convite-item {
     border-color: #333;
 }
 
+body.dark-mode #modal-arbitro-placar .txt-alerta {
+    background-color: rgba(220, 38, 38, 0.2);
+    color: #f87171;
+    border: 1px solid rgba(248, 113, 113, 0.35);
+}
+
 body.dark-mode #modal-arbitro-placar .box-placar {
     background: #1e1e1e;
     border-color: #444;
+    color: #94a3b8;
+}
+
+body.dark-mode #modal-arbitro-placar .box-placar .vencedor-txt {
+    color: #4ade80;
+}
+
+body.dark-mode #modal-arbitro-placar .box-placar .perdedor-txt {
+    color: #f8fafc;
+    font-weight: 600;
 }
 
 body.dark-mode #modal-arbitro-placar .placar-numeros {
     color: #f8fafc;
+}
+
+body.dark-mode #modal-arbitro-placar .motivo-recusa {
+    color: #fca5a5;
 }
 
 /* ======================================================== */
@@ -2084,6 +2223,9 @@ body.dark-mode #modal-arbitro-placar .placar-numeros {
 
 /* Adaptação para Modo Escuro */
 body.dark-mode .panel-aguardando { background: #1e1e1e; border-color: #333; color: #94a3b8; }
+body.dark-mode .panel-finalizada { background: rgba(16, 185, 129, 0.16); color: #34d399; border-color: rgba(52, 211, 153, 0.35); }
+body.dark-mode .panel-pendente   { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border-color: rgba(251, 191, 36, 0.35); }
+body.dark-mode .panel-anulada    { background: rgba(239, 68, 68, 0.16); color: #f87171; border-color: rgba(248, 113, 113, 0.35); }
 body.dark-mode .atp-table th { border-color: #333; }
 body.dark-mode .atp-table td { border-color: #262626; }
 body.dark-mode .atp-name { color: #f8fafc; }
@@ -2176,7 +2318,7 @@ body.dark-mode .winner-arrow { color: #f8fafc; }
     margin-top: 4px;
 }
 
-/* Modo Escuro - W.O. */
+/* Modo Escuro - W.O. e Desistência */
 body.dark-mode #modal-sumula-ranking .card-atleta-wo {
     background: #262626 !important;
     border-color: #333333;
@@ -2186,10 +2328,23 @@ body.dark-mode #modal-sumula-ranking .card-atleta-wo .nome {
     color: #f8fafc;
 }
 
+body.dark-mode #modal-sumula-ranking .card-atleta-wo:not(.selecionado):not(.desistente-selecionado) .tag-status {
+    background: #333333 !important;
+    color: #cbd5e1 !important;
+    border: 1px solid #444444;
+}
+
 body.dark-mode #modal-sumula-ranking .select-motivo-wo {
-    background: #262626;
+    background-color: #262626;
     border-color: #444444;
     color: #f8fafc;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23cbd5e1%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px top 50%;
+    background-size: 10px auto;
+    padding-right: 32px;
 }
 
 body.dark-mode .txt-motivo-wo {
@@ -2567,6 +2722,76 @@ body.dark-mode .micro-pill.destaque {
     color: #e0f2fe;
 }
 
+/* Controle Segmentado (Torneio Atual / Súmulas / Ranking Geral) no Modo Escuro */
+body.dark-mode #sheet-leaderboard-ranking .opt1-segmented {
+    background: #252525;
+    border: 1px solid #333333;
+}
+
+body.dark-mode #sheet-leaderboard-ranking .opt1-btn {
+    color: #94a3b8;
+}
+
+body.dark-mode #sheet-leaderboard-ranking .opt1-btn.active {
+    background: #1e1e1e;
+    color: #fbbf24;
+    border: 1px solid #444444;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+/* Passo 14.2 — Dica, Lista Pirâmide e Tabela Barragem no Modo Escuro */
+body.dark-mode #sheet-leaderboard-ranking .dropdowns-leaderboard-container {
+    border-bottom-color: #333333;
+}
+
+body.dark-mode #sheet-leaderboard-ranking .box-dica-leaderboard {
+    background: rgba(14, 165, 233, 0.15);
+    border-color: rgba(56, 189, 248, 0.35);
+    color: #7dd3fc;
+}
+
+body.dark-mode #sheet-leaderboard-ranking .item-leaderboard-piramide {
+    background: #252525;
+    border-color: #333333;
+    color: #f8fafc;
+}
+
+body.dark-mode #sheet-leaderboard-ranking .item-leaderboard-piramide.alcance-desafio {
+    background: rgba(249, 115, 22, 0.16);
+    border-color: rgba(251, 146, 60, 0.45);
+}
+
+body.dark-mode #sheet-leaderboard-ranking .item-leaderboard-piramide.voce {
+    background: rgba(34, 197, 94, 0.16);
+    border-color: #22c55e;
+}
+
+body.dark-mode #sheet-leaderboard-ranking .tabela-leaderboard-barragem th {
+    border-bottom-color: #333333;
+    color: #94a3b8;
+}
+
+body.dark-mode #sheet-leaderboard-ranking .tabela-leaderboard-barragem td {
+    border-bottom-color: #2a2a2a;
+    color: #f8fafc;
+}
+
+body.dark-mode #sheet-leaderboard-ranking .badge-pts-leaderboard {
+    background: rgba(34, 197, 94, 0.2);
+    color: #4ade80;
+}
+
+/* Correção de estilos inline injetados pelo ranking-ui-pdf.js no Modo Escuro */
+body.dark-mode #sheet-leaderboard-ranking .select-leaderboard-filtro:disabled {
+    background-color: #262626 !important;
+    border-color: #444444 !important;
+    color: #f8fafc !important;
+}
+
+body.dark-mode #sheet-leaderboard-ranking .item-leaderboard-piramide strong {
+    color: #f8fafc !important;
+}
+
 /* ======================================================== */
 /* 15. MODAL DE INSCRITOS & CONFERÊNCIA PIX                */
 /* ======================================================== */
@@ -2605,10 +2830,50 @@ body.dark-mode .micro-pill.destaque {
     border: 1px solid #fde68a;
 }
 
-body.dark-mode #modal-gerenciar-inscritos .modal-content { background: #1e1e1e !important; border-color: #333333; }
-body.dark-mode #container-lista-inscritos-pix .item-atleta-pix { background: #262626; border-color: #333333; }
-body.dark-mode .badge-pix.pago { background: #14532d; color: #86efac; border-color: #166534; }
-body.dark-mode .badge-pix.pendente { background: #78350f; color: #fde047; border-color: #92400e; }
+body.dark-mode #modal-gerenciar-inscritos .modal-content {
+    background: #1e1e1e !important;
+    border-color: #333333 !important;
+}
+
+body.dark-mode #modal-gerenciar-inscritos .modal-content > div:first-child {
+    border-bottom-color: #333333 !important;
+}
+
+body.dark-mode #modal-gerenciar-inscritos h2,
+body.dark-mode #modal-gerenciar-inscritos h3 {
+    color: #f8fafc !important;
+}
+
+body.dark-mode #modal-gerenciar-inscritos #container-lista-inscritos-pix {
+    background-color: #181818 !important;
+    border-color: #333333 !important;
+}
+
+body.dark-mode #container-lista-inscritos-pix .item-atleta-pix {
+    background: #262626;
+    border: 1px solid #333333;
+    color: #f8fafc;
+}
+
+body.dark-mode #container-lista-inscritos-pix .item-atleta-pix strong {
+    color: #f8fafc;
+}
+
+body.dark-mode #container-lista-inscritos-pix .item-atleta-pix > div:first-child > span:first-child {
+    color: #f8fafc !important;
+}
+
+body.dark-mode .badge-pix.pago {
+    background: #14532d;
+    color: #86efac;
+    border-color: #166534;
+}
+
+body.dark-mode .badge-pix.pendente {
+    background: #78350f;
+    color: #fde047;
+    border-color: #92400e;
+}
 
 /* ======================================================== */
 /* 16. FORMATO IMPRESSÃO PDF A4 (MURAL FÍSICO)              */
@@ -2845,6 +3110,68 @@ body.dark-mode .badge-pix.pendente { background: #78350f; color: #fde047; border
 }
 .pyr-tile.is-me .p-ord {
     color: #16a34a;
+}
+
+/* Modo Escuro — Visão Pirâmide Lúdica */
+body.dark-mode .square-toggle-btn,
+body.dark-mode .floating-toggle-btn {
+    background: #252525;
+    border-color: #f59e0b;
+    color: #fbbf24;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+body.dark-mode .square-toggle-btn:hover,
+body.dark-mode .floating-toggle-btn:hover {
+    background: #33270e;
+}
+
+body.dark-mode .pyramid-panel {
+    background: linear-gradient(180deg, #252117 0%, #1a1a1a 100%);
+    border-color: rgba(251, 191, 36, 0.28);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+
+body.dark-mode .pyr-tile {
+    background: #252525;
+    border-color: #3a3a3a;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+body.dark-mode .pyr-tile .p-ord {
+    color: #94a3b8;
+}
+
+body.dark-mode .pyr-tile .p-name {
+    color: #f8fafc;
+}
+
+body.dark-mode .pyr-tile.is-top {
+    background: rgba(245, 158, 11, 0.16);
+    border-color: #fbbf24;
+    box-shadow: 0 2px 10px rgba(245, 158, 11, 0.2);
+}
+
+body.dark-mode .pyr-tile.is-top .p-ord {
+    color: #fbbf24;
+}
+
+body.dark-mode .pyr-tile.is-target {
+    background: rgba(249, 115, 22, 0.16);
+    border-color: #fb923c;
+}
+
+body.dark-mode .pyr-tile.is-target .p-ord {
+    color: #fb923c;
+}
+
+body.dark-mode .pyr-tile.is-me {
+    background: rgba(34, 197, 94, 0.16);
+    border-color: #4ade80;
+}
+
+body.dark-mode .pyr-tile.is-me .p-ord {
+    color: #4ade80;
 }
 
 
@@ -3128,6 +3455,13 @@ body.dark-mode .badge-pix.pendente { background: #78350f; color: #fde047; border
 }
 
 /* Modo Escuro */
+body.dark-mode .select-saas-quadrante {
+    background-color: #252525;
+    border-color: #8b5cf6;
+    color: #c4b5fd;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
 body.dark-mode .column-header {
     background: #262626;
     color: #a78bfa;
@@ -3144,24 +3478,69 @@ body.dark-mode .match-card.bye {
     border-color: #404040;
 }
 
+body.dark-mode .match-card.voce {
+    background: rgba(34, 197, 94, 0.16) !important;
+    border-color: #22c55e !important;
+}
+
 body.dark-mode .match-player {
     color: #cbd5e1 !important;
+    border-bottom-color: #333333;
 }
 
 body.dark-mode .match-player.winner {
     color: #f8fafc !important;
 }
 
+body.dark-mode .bracket-nav-btn {
+    background: #252525;
+    border-color: #444444;
+    color: #cbd5e1;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+body.dark-mode .bracket-nav-btn:hover {
+    background: #2e2640;
+    border-color: #8b5cf6;
+    color: #c4b5fd;
+}
+
+body.dark-mode .btn-voltar-arvore-saas {
+    background: rgba(30, 30, 30, 0.95) !important;
+    border-color: #8b5cf6 !important;
+    color: #c4b5fd !important;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5) !important;
+}
+
+body.dark-mode .btn-voltar-arvore-saas:hover {
+    background-color: #2e2640 !important;
+}
+
+body.dark-mode .btn-png-saas {
+    background: rgba(30, 30, 30, 0.95) !important;
+    border-color: #10b981 !important;
+    color: #34d399 !important;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5) !important;
+}
+
+body.dark-mode .btn-png-saas:hover {
+    background-color: #132e25 !important;
+}
+
 /* ======================================================== */
 /* 20. GAVETA DESLIZANTE DE SUBCAMPOS (FASE INICIAL)        */
 /* ======================================================== */
 #modal-config-ranking .drawer-container {
-    max-height: 500px;
+    max-height: 1100px;
     overflow: hidden;
     transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, margin-top 0.3s ease;
     opacity: 1;
     margin-top: 4px;
     border-top: 1px solid #f1f5f9;
+}
+
+#modal-config-ranking #box-criterio-desempate.aberto .sub-drawer-box {
+    max-height: 650px;
 }
 
 #modal-config-ranking .drawer-container.closed {
@@ -3204,4 +3583,494 @@ body.dark-mode #modal-config-ranking .drawer-container.closed {
     #box-criterio-desempate .coluna-acao-direita {
         max-width: 50% !important;
     }
+}
+
+/* ======================================================== */
+/* 22. DARK MODE: CONFIGURAÇÕES DO RANKING                  */
+/* ======================================================== */
+
+/* Chassi, Cabeçalho Fixo e Bordas das Abas/Painel */
+body.dark-mode #modal-config-ranking .modal-content,
+body.dark-mode #modal-config-ranking .regras-content-scroll {
+    background-color: #121212 !important;
+}
+
+body.dark-mode #modal-config-ranking .header-painel {
+    background: #1e1e1e !important;
+    border-bottom-color: #333333 !important;
+}
+
+body.dark-mode #modal-config-ranking .header-painel h2 {
+    color: #f8fafc !important;
+}
+
+body.dark-mode #modal-config-ranking .header-painel span {
+    color: #94a3b8 !important;
+}
+
+body.dark-mode #modal-config-ranking .header-painel button {
+    color: #cbd5e1 !important;
+}
+
+body.dark-mode #modal-config-ranking .accordion-header,
+body.dark-mode #modal-config-ranking .accordion-content,
+body.dark-mode #modal-config-ranking .accordion-item {
+    border-color: #333333 !important;
+}
+
+/* Aba 2: Tipo de Torneio (Gaveta de Grupos) */
+body.dark-mode #modal-config-ranking #drawer-grupos-fase-inicial > div {
+    background-color: #252525 !important;
+    border-color: #333333 !important;
+}
+
+body.dark-mode #modal-config-ranking #drawer-grupos-fase-inicial .ctrl-row {
+    border-bottom-color: #333333 !important;
+}
+
+/* Aba 5: Gestão da Temporada (Resumo, Fases, Botões e Formulário Fase 1) */
+body.dark-mode #modal-config-ranking .btn-acao-pdf {
+    background-color: rgba(220, 38, 38, 0.18) !important;
+    border-color: rgba(248, 113, 113, 0.4) !important;
+    color: #f87171 !important;
+}
+
+body.dark-mode #modal-config-ranking .card-resumo-calendario .btn-edit-cal,
+body.dark-mode #modal-config-ranking .card-resumo-calendario .btn-acao-edit {
+    background-color: #1e1e1e !important;
+    border-color: #444444 !important;
+    color: #cbd5e1 !important;
+}
+
+body.dark-mode #modal-config-ranking .card-resumo-calendario .btn-edit-cal i,
+body.dark-mode #modal-config-ranking .card-resumo-calendario .btn-acao-edit i {
+    color: #cbd5e1 !important;
+}
+
+body.dark-mode #modal-config-ranking .btn-ranking-action:disabled {
+    background-color: #252525 !important;
+    border: 1px solid #333333 !important;
+    color: #64748b !important;
+}
+
+body.dark-mode #modal-config-ranking .badge-modelo-resumo {
+    background-color: rgba(56, 189, 248, 0.16) !important;
+    color: #7dd3fc !important;
+}
+
+body.dark-mode #modal-config-ranking .pill-resumo-cat {
+    background-color: rgba(167, 139, 250, 0.16) !important;
+    border-color: rgba(167, 139, 250, 0.35) !important;
+    color: #c4b5fd !important;
+}
+
+body.dark-mode #modal-config-ranking .info-azul {
+    background-color: rgba(59, 130, 246, 0.15) !important;
+    border-color: rgba(96, 165, 250, 0.35) !important;
+    color: #93c5fd !important;
+}
+
+body.dark-mode #modal-config-ranking .info-verde {
+    background-color: rgba(34, 197, 94, 0.15) !important;
+    border-color: rgba(74, 222, 128, 0.35) !important;
+    color: #86efac !important;
+}
+
+body.dark-mode #modal-config-ranking .info-roxa {
+    background-color: rgba(139, 92, 246, 0.16) !important;
+    border-color: rgba(167, 139, 250, 0.35) !important;
+    color: #c4b5fd !important;
+}
+
+body.dark-mode #modal-config-ranking .info-dourada {
+    background-color: rgba(234, 179, 8, 0.14) !important;
+    border-color: rgba(250, 204, 21, 0.35) !important;
+    color: #fde047 !important;
+}
+
+body.dark-mode #modal-config-ranking .box-status-info p,
+body.dark-mode #modal-config-ranking .box-status-info span,
+body.dark-mode #modal-config-ranking .box-status-info b {
+    color: inherit !important;
+}
+
+body.dark-mode #modal-config-ranking #container-seletor-gestor-categoria {
+    background-color: #252525 !important;
+    border-color: #333333 !important;
+}
+
+body.dark-mode #modal-config-ranking #container-seletor-gestor-categoria span {
+    color: #94a3b8 !important;
+}
+
+body.dark-mode #modal-config-ranking #container-seletor-gestor-categoria select {
+    background-color: #1e1e1e !important;
+    border-color: #444444 !important;
+    color: #f8fafc !important;
+}
+
+body.dark-mode #modal-config-ranking .secao-bloco {
+    background-color: #252525 !important;
+    border-color: #333333 !important;
+}
+
+body.dark-mode #modal-config-ranking .secao-bloco .secao-titulo {
+    color: #f8fafc !important;
+}
+
+body.dark-mode #modal-config-ranking .secao-bloco .field-group label {
+    color: #cbd5e1 !important;
+}
+
+body.dark-mode #modal-config-ranking .secao-bloco .input-app {
+    background-color: #1e1e1e !important;
+    border-color: #444444 !important;
+    color: #f8fafc !important;
+    color-scheme: dark;
+}
+
+body.dark-mode #modal-config-ranking .btn-upload-pdf {
+    background-color: #1e1e1e !important;
+    border-color: #444444 !important;
+    color: #cbd5e1 !important;
+}
+
+body.dark-mode #modal-config-ranking .classes-pills-container .pilula-check:not(.ativa) {
+    background-color: #1e1e1e !important;
+    border-color: #444444 !important;
+    color: #94a3b8 !important;
+}
+
+/* Balanço do Zeramento do Ranking (Aba 5 - injetado no #modalPrompt) */
+body.dark-mode #modalPrompt #promptMessage div[style*="fef2f2"],
+body.dark-mode #modalPrompt #promptMessage div[style*="fff5f5"] {
+    background-color: rgba(220, 38, 38, 0.16) !important;
+    border-color: rgba(248, 113, 113, 0.4) !important;
+    color: #fca5a5 !important;
+}
+
+body.dark-mode #modalPrompt #promptMessage div[style*="fef2f2"] *,
+body.dark-mode #modalPrompt #promptMessage div[style*="fff5f5"] * {
+    color: #fca5a5 !important;
+}
+
+body.dark-mode #modalPrompt #promptMessage div[style*="ffffff"],
+body.dark-mode #modalPrompt #promptMessage div[style*="f8fafc"] {
+    background-color: #252525 !important;
+    border-color: #333333 !important;
+    color: #cbd5e1 !important;
+}
+
+body.dark-mode #modalPrompt #promptMessage div[style*="ffffff"] li,
+body.dark-mode #modalPrompt #promptMessage div[style*="ffffff"] span,
+body.dark-mode #modalPrompt #promptMessage div[style*="f8fafc"] li,
+body.dark-mode #modalPrompt #promptMessage div[style*="f8fafc"] span {
+    color: #cbd5e1 !important;
+}
+
+body.dark-mode #modalPrompt #promptMessage div[style*="ffffff"] b,
+body.dark-mode #modalPrompt #promptMessage div[style*="ffffff"] strong,
+body.dark-mode #modalPrompt #promptMessage div[style*="f8fafc"] b,
+body.dark-mode #modalPrompt #promptMessage div[style*="f8fafc"] strong {
+    color: #f8fafc !important;
+}
+
+body.dark-mode #modalPrompt #promptMessage p {
+    color: #94a3b8 !important;
+}
+
+/* Aba 6: Histórico de Torneios (Acervo do Clube) */
+body.dark-mode #modal-config-ranking .accordion-item:nth-of-type(6) h2 {
+    color: #f8fafc !important;
+}
+
+body.dark-mode #modal-config-ranking .filter-bar {
+    background-color: #252525 !important;
+    border-color: #333333 !important;
+}
+
+body.dark-mode #modal-config-ranking .filter-label {
+    color: #94a3b8 !important;
+}
+
+body.dark-mode #modal-config-ranking .table-exec-striped th {
+    background-color: #252525 !important;
+    color: #94a3b8 !important;
+    border-bottom-color: #333333 !important;
+}
+
+body.dark-mode #modal-config-ranking .table-exec-striped td {
+    border-bottom-color: #333333 !important;
+    color: #cbd5e1 !important;
+}
+
+body.dark-mode #modal-config-ranking .table-exec-striped tr:nth-child(even) td {
+    background-color: #252525 !important;
+}
+
+body.dark-mode #modal-config-ranking .table-exec-striped tr:hover td {
+    background-color: rgba(139, 92, 246, 0.14) !important;
+}
+
+body.dark-mode #modal-config-ranking .table-exec-striped td.col-edicao strong {
+    color: #f8fafc !important;
+}
+
+body.dark-mode #modal-config-ranking .table-exec-striped td.col-periodo strong {
+    color: #94a3b8 !important;
+}
+
+body.dark-mode #modal-config-ranking .format-badge {
+    background-color: rgba(56, 189, 248, 0.16) !important;
+    border-color: rgba(125, 211, 252, 0.35) !important;
+    color: #7dd3fc !important;
+}
+
+body.dark-mode #modal-config-ranking .pdf-link-inline {
+    background-color: rgba(220, 38, 38, 0.18) !important;
+    border-color: rgba(248, 113, 113, 0.4) !important;
+    color: #f87171 !important;
+}
+
+body.dark-mode #modal-config-ranking .btn-col-action.green {
+    background-color: rgba(34, 197, 94, 0.18) !important;
+    border-color: rgba(74, 222, 128, 0.35) !important;
+    color: #4ade80 !important;
+}
+
+body.dark-mode #modal-config-ranking .btn-col-action.purple {
+    background-color: rgba(168, 85, 247, 0.18) !important;
+    border-color: rgba(192, 132, 252, 0.35) !important;
+    color: #c084fc !important;
+}
+
+@media (max-width: 768px) {
+    body.dark-mode #modal-config-ranking .table-exec-striped tr {
+        background-color: #252525 !important;
+        border-color: #333333 !important;
+    }
+
+    body.dark-mode #modal-config-ranking .table-exec-striped td.col-edicao {
+        border-bottom-color: #333333 !important;
+    }
+}
+
+/* Aba 7: Ranking Geral (Tabela, Busca, Pontuação e Zona de Perigo) */
+body.dark-mode #modal-config-ranking .accordion-item:nth-of-type(7) h2 {
+    color: #f8fafc !important;
+}
+
+body.dark-mode #modal-config-ranking #btn-toggle-config-geral {
+    background-color: #252525 !important;
+    border-color: #333333 !important;
+    color: #cbd5e1 !important;
+}
+
+body.dark-mode #modal-config-ranking #box-busca-ranking {
+    background-color: #252525 !important;
+    border-color: #333333 !important;
+}
+
+body.dark-mode #modal-config-ranking #box-busca-ranking input {
+    background-color: #1e1e1e !important;
+    border-color: #444444 !important;
+    color: #f8fafc !important;
+}
+
+body.dark-mode #modal-config-ranking #visao-config-ranking-geral .btn-mob-full-table {
+    background-color: rgba(234, 88, 12, 0.16) !important;
+    border-color: rgba(251, 146, 60, 0.35) !important;
+    color: #fb923c !important;
+}
+
+body.dark-mode #modal-config-ranking #visao-config-ranking-geral .btn-mob-full-table i {
+    color: #fb923c !important;
+}
+
+body.dark-mode #modal-config-ranking .config-box-full {
+    background-color: #252525 !important;
+    border-color: #333333 !important;
+}
+
+body.dark-mode #modal-config-ranking .config-box-full .config-section-title {
+    color: #f8fafc !important;
+}
+
+body.dark-mode #modal-config-ranking .config-box-full .config-section-title i {
+    color: #94a3b8 !important;
+}
+
+body.dark-mode #modal-config-ranking .config-box-full label,
+body.dark-mode #modal-config-ranking .config-box-full span {
+    color: #cbd5e1 !important;
+}
+
+body.dark-mode #modal-config-ranking .config-box-full input[id^="cfg-pts-"],
+body.dark-mode #modal-config-ranking .config-box-full input[id^="cfg-descarte-"],
+body.dark-mode #modal-config-ranking .config-box-full input[id^="cfg-validade-"] {
+    background-color: #1e1e1e !important;
+    border-color: #444444 !important;
+    color: #f8fafc !important;
+}
+
+body.dark-mode #modal-config-ranking .danger-card-box {
+    background-color: rgba(220, 38, 38, 0.14) !important;
+    border-color: rgba(248, 113, 113, 0.35) !important;
+}
+
+body.dark-mode #modal-config-ranking .danger-card-box h5,
+body.dark-mode #modal-config-ranking .danger-card-box p {
+    color: #fca5a5 !important;
+}
+
+
+/* ======================================================== */
+/* 23. DARK MODE: ELEMENTOS DINÂMICOS JS (DM-17)            */
+/* ======================================================== */
+
+/* 1. Faixa Sticky, Totalização, Popover de Filtro e Cartões de Súmulas / Acervo (ranking-ui-pdf.js) */
+body.dark-mode #sheet-leaderboard-ranking #body-leaderboard-scroll > div[style*="background: #ffffff"] {
+    background-color: #1e1e1e !important;
+}
+
+body.dark-mode #sheet-leaderboard-ranking #body-leaderboard-scroll div[style*="background: #f8fafc"],
+body.dark-mode #sheet-leaderboard-ranking #body-leaderboard-scroll > div div[style*="background: #ffffff"] {
+    background-color: #252525 !important;
+    border-color: #333333 !important;
+    color: #cbd5e1 !important;
+}
+
+body.dark-mode #sheet-leaderboard-ranking #popover-status-m2 {
+    background-color: #1e1e1e !important;
+    border-color: #444444 !important;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65) !important;
+}
+
+body.dark-mode #sheet-leaderboard-ranking #popover-status-m2 button[onclick*="TODOS"] {
+    color: #f8fafc !important;
+}
+
+body.dark-mode #sheet-leaderboard-ranking #popover-status-m2 button:hover {
+    background-color: #262626 !important;
+}
+
+body.dark-mode #sheet-leaderboard-ranking #body-leaderboard-scroll div[style*="border-bottom: 1px solid #f1f5f9"],
+body.dark-mode #sheet-leaderboard-ranking #body-leaderboard-scroll div[style*="border-bottom: 1px solid #fef3c7"],
+body.dark-mode #sheet-leaderboard-ranking #body-leaderboard-scroll div[style*="border-bottom: 1px solid #fef2f2"] {
+    border-bottom-color: #333333 !important;
+}
+
+body.dark-mode #sheet-leaderboard-ranking #body-leaderboard-scroll span[style*="background: #f1f5f9"] {
+    background-color: #1e1e1e !important;
+    border-color: #444444 !important;
+    color: #cbd5e1 !important;
+}
+
+body.dark-mode #sheet-leaderboard-ranking #body-leaderboard-scroll td[style*="color: #1e293b"] {
+    color: #f8fafc !important;
+}
+
+body.dark-mode #sheet-leaderboard-ranking #body-leaderboard-scroll div[style*="border-radius: 14px"] > div:first-child > div:first-child > span:first-child {
+    background-color: rgba(139, 92, 246, 0.22) !important;
+    border: 1px solid rgba(167, 139, 250, 0.35) !important;
+    color: #c4b5fd !important;
+}
+
+body.dark-mode #sheet-leaderboard-ranking #body-leaderboard-scroll button[style*="background: #f8fafc"],
+body.dark-mode #sheet-leaderboard-ranking #body-leaderboard-scroll button[style*="background: #f1f5f9"] {
+    background-color: #252525 !important;
+    border-color: #444444 !important;
+    color: #cbd5e1 !important;
+}
+
+/* 2. Hall de Campeões — Torneio Atual e Acervo Histórico (ranking-ui-pdf.js) */
+body.dark-mode #sheet-leaderboard-ranking #card-campeao,
+body.dark-mode #sheet-leaderboard-ranking #body-leaderboard-scroll div[style*="linear-gradient(135deg, #fffbeb"] {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.22) 0%, rgba(180, 83, 9, 0.14) 100%) !important;
+    border-color: #f59e0b !important;
+}
+
+body.dark-mode #sheet-leaderboard-ranking #card-campeao div[style*="color: #78350f"],
+body.dark-mode #sheet-leaderboard-ranking #body-leaderboard-scroll div[style*="color: #78350f"] {
+    color: #fde68a !important;
+}
+
+body.dark-mode #sheet-leaderboard-ranking #card-campeao div[style*="color: #92400e"],
+body.dark-mode #sheet-leaderboard-ranking #body-leaderboard-scroll div[style*="color: #92400e"] {
+    color: #fcd34d !important;
+}
+
+body.dark-mode #sheet-leaderboard-ranking #body-leaderboard-scroll div[style*="background: #f1f5f9"],
+body.dark-mode #sheet-leaderboard-ranking #body-leaderboard-scroll div[style*="background: #fff7ed"] {
+    background-color: #252525 !important;
+    border-color: #333333 !important;
+}
+
+body.dark-mode #sheet-leaderboard-ranking #body-leaderboard-scroll strong[style*="color: #1e293b"] {
+    color: #f8fafc !important;
+}
+
+body.dark-mode #sheet-leaderboard-ranking #btn-sanfona-hall,
+body.dark-mode #btn-sanfona-arbitro {
+    background-color: #252525 !important;
+    border-color: #444444 !important;
+    color: #38bdf8 !important;
+}
+
+/* 3. Árvore Mata-Mata Vetorial — Placar Set Vencedor, W.O. e Seta Inline (grupos.js) */
+body.dark-mode #sheet-leaderboard-ranking .match-player span[style*="color: #0f172a"] {
+    color: #f8fafc !important;
+}
+
+body.dark-mode #sheet-leaderboard-ranking .match-player[style*="border-bottom: 1px dashed"] {
+    border-bottom-color: #333333 !important;
+}
+
+/* 4. Pirâmide Lúdica & Barragem PNG — Overrides Inline (piramide.js / ranking-ui-pdf.js) */
+body.dark-mode #sheet-leaderboard-ranking #area-capture-piramide,
+body.dark-mode #sheet-leaderboard-ranking #area-capture-barragem {
+    background: linear-gradient(180deg, #252117 0%, #1a1a1a 100%) !important;
+}
+
+body.dark-mode #sheet-leaderboard-ranking .pyr-tile.alcance-desafio {
+    background-color: rgba(249, 115, 22, 0.18) !important;
+    border-color: #fb923c !important;
+}
+
+body.dark-mode #sheet-leaderboard-ranking .pyr-tile.alcance-desafio .p-ord {
+    color: #fb923c !important;
+}
+
+body.dark-mode #sheet-leaderboard-ranking .p2-shelf[style*="border-bottom"] {
+    border-bottom-color: #333333 !important;
+}
+
+body.dark-mode #sheet-leaderboard-ranking button[onclick*="exportarPiramidePNGSaaS"],
+body.dark-mode #sheet-leaderboard-ranking button[onclick*="exportarBarragemPNGSaaS"] {
+    background-color: #252525 !important;
+    border-color: #10b981 !important;
+}
+
+/* 5. Aba 7 Ranking Geral (Inserção Inicial) & Fila de Espera Inscritos (ranking-torneio.js) */
+body.dark-mode #tbody-ranking-geral-saas button[onclick*="ativarModoInsercaoInicialRankingSaaS"],
+body.dark-mode #tbody-ranking-geral-saas button[onclick*="adicionarLinhaRascunhoRankingSaaS"] {
+    background-color: #252525 !important;
+    border-color: #444444 !important;
+    color: #38bdf8 !important;
+}
+
+body.dark-mode #tbody-ranking-geral-saas .select-jogador-inicial,
+body.dark-mode #tbody-ranking-geral-saas .input-pts-inicial {
+    background-color: #1e1e1e !important;
+    border-color: #444444 !important;
+    color: #f8fafc !important;
+}
+
+body.dark-mode #tbody-ranking-geral-saas td[style*="color: #1e293b"] {
+    color: #f8fafc !important;
+}
+
+body.dark-mode #container-lista-inscritos-pix .item-atleta-pix[style*="background: #fffdf5"],
+body.dark-mode #container-lista-inscritos-pix .item-atleta-pix[style*="background: #fefce8"] {
+    background-color: #252525 !important;
 }

@@ -1004,6 +1004,10 @@ body.dark-mode .fab-right .material-icons {
     text-shadow: 0 0 8px rgba(245, 158, 11, 0.4) !important; 
 }
 
+body.dark-mode #btn-fechar-planilha .material-icons {
+    color: #cccccc !important;
+}
+
 /* ======================================================== */
 /* 11. TOQUES DE COR (VERDE SETPOINT)                       */
 /* ======================================================== */
@@ -3805,4 +3809,11 @@ body.com-anuncio-admob #tela-visao-quadras {
 
 body.com-anuncio-admob #fab-nova-reserva {
     bottom: 85px !important;
+}
+
+/* ======================================================== */
+/* 33. CONTRASTE DE CÉLULAS DE DUPLAS NO MODO ESCURO        */
+/* ======================================================== */
+body.dark-mode .celula-dupla {
+    color: #cbd5e1 !important;
 }

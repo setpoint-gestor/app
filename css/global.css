@@ -2025,3 +2025,109 @@ body.dark-mode .pilula-beta-saas {
     color: #fbbf24 !important;
     border-color: rgba(245, 158, 11, 0.4) !important;
 }
+
+/* ======================================================== */
+/* 19. DARK MODE: BOTÕES AUXILIARES & MODAL PADRÃO ARENA    */
+/* ======================================================== */
+body.dark-mode .btn-cinza {
+    background-color: #333333 !important;
+    color: #cbd5e1 !important;
+}
+
+body.dark-mode #modal-padrao-arena-convidados .modal-prompt-content > div:first-child {
+    border-bottom-color: #333333 !important;
+}
+
+/* ======================================================== */
+/* 20. DARK MODE: MENU PERFIL JOGADOR & MODAL ATUALIZAÇÃO   */
+/* ======================================================== */
+body.dark-mode #sheet-perfil-jogador .perfil-plano-basico {
+    background: linear-gradient(135deg, rgba(217, 119, 6, 0.16) 0%, rgba(180, 83, 9, 0.12) 100%) !important;
+    border-color: rgba(251, 191, 36, 0.35) !important;
+}
+
+body.dark-mode #sheet-perfil-jogador .perfil-plano-title {
+    color: #f8fafc !important;
+}
+
+body.dark-mode #sheet-perfil-jogador .perfil-plano-sub {
+    color: #94a3b8 !important;
+}
+
+body.dark-mode #sheet-perfil-jogador .perfil-rodape {
+    border-top-color: #333333 !important;
+}
+
+body.dark-mode #sheet-perfil-jogador .perfil-linha[onclick*="solicitarAutoExclusaoSocioSaaS"] .perfil-ic {
+    background: #ef4444 !important;
+    color: #ffffff !important;
+    border: none !important;
+}
+
+/* Modal Nova Versão Disponível (#modal-atualizacao-disponivel) */
+body.dark-mode #modal-atualizacao-disponivel .modal-content {
+    background-color: #1e1e1e !important;
+    border: 1px solid #333333 !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6) !important;
+}
+
+body.dark-mode #modal-atualizacao-disponivel h3 {
+    color: #f8fafc !important;
+}
+
+body.dark-mode #modal-atualizacao-disponivel #txt-versao-modal-sub {
+    color: #94a3b8 !important;
+}
+
+body.dark-mode #modal-atualizacao-disponivel div[style*="background: #f8fafc"] {
+    background-color: #252525 !important;
+    border-color: #333333 !important;
+}
+
+body.dark-mode #modal-atualizacao-disponivel #lbl-versao-atual-app {
+    color: #94a3b8 !important;
+}
+
+body.dark-mode #modal-atualizacao-disponivel #lbl-versao-nova-app {
+    color: #4ade80 !important;
+}
+
+body.dark-mode #modal-atualizacao-disponivel #container-progresso-download > div:first-child {
+    color: #cbd5e1 !important;
+}
+
+body.dark-mode #modal-atualizacao-disponivel #container-progresso-download > div:last-child {
+    background-color: #333333 !important;
+}
+
+/* ======================================================== */
+/* 21. DARK MODE: TELA ONBOARDING 1.º ACESSO (QUADRAS)      */
+/* ======================================================== */
+body.dark-mode #tela-onboarding-quadras {
+    background-color: #121212 !important;
+}
+
+body.dark-mode #tela-onboarding-quadras > div {
+    background-color: #1e1e1e !important;
+    border: 1px solid #333333 !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6) !important;
+}
+
+body.dark-mode #tela-onboarding-quadras h2 {
+    color: #f8fafc !important;
+}
+
+body.dark-mode #tela-onboarding-quadras p {
+    color: #94a3b8 !important;
+}
+
+body.dark-mode #onboarding-texto-preview {
+    background-color: #252525 !important;
+    border-color: #333333 !important;
+    color: #cbd5e1 !important;
+}
+
+body.dark-mode #tela-onboarding-quadras .btn-link {
+    color: #94a3b8 !important;
+    text-decoration: none !important;
+}
