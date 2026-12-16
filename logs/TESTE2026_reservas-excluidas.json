@@ -1343,5 +1343,38 @@
         "hora": 8
       }
     ]
+  },
+  {
+    "acao": "EXPIRAÇÃO_CONVITE",
+    "autor": "Rotina Automática de Sistema",
+    "clube": "TESTE2026",
+    "confirmacoes": {
+      "Carlos": true,
+      "Lucas": false
+    },
+    "data": "16-12-2026",
+    "dataLocal": "15/12/2026, 18:52:32",
+    "duracao": "2 Horas",
+    "horario": "07:00 - 09:00",
+    "jogadores": "Carlos, Lucas",
+    "jogadores_completo": "CARLOS TITULAR, LUCAS DEPENDENTE",
+    "motivo": "Convite expirado (Cancelada por falta de quórum: Exigido 2, Confirmado(s) 1)",
+    "organizadorDaReserva": "CARLOS TITULAR",
+    "origem": "sistema",
+    "quadra": "Quadra 1",
+    "slotsExcluidos": [
+      {
+        "dia": 3,
+        "hora": 7,
+        "quadra": "Quadra - 1"
+      },
+      {
+        "dia": 3,
+        "hora": 8,
+        "quadra": "Quadra - 1"
+      }
+    ],
+    "statusNoMomentoDaExclusao": "pendente",
+    "timestamp": "2026-12-15T21:52:32.509Z"
   }
 ]
