@@ -1634,5 +1634,27 @@
         "hora": 7
       }
     ]
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-16T18:12:11.628Z",
+    "dataLocal": "16/12/2026, 15:12:11",
+    "autor": "Administração (Gestor)",
+    "acao": "CONFIRMACAO_TAXA_CONVIDADO",
+    "motivo": "A taxa de convidado foi confirmada pela administração.",
+    "clube": "TESTE2026",
+    "quadra": "Quadra 1",
+    "horario": "07:00 - 09:00",
+    "duracao": "2 Horas",
+    "data": "17-12-2026",
+    "statusNoMomentoDaExclusao": "confirmada",
+    "organizadorDaReserva": "CARLOS TITULAR",
+    "confirmacoes": {
+      "Carlos": true,
+      "Convidado": true
+    },
+    "jogadores": "Carlos, Convidado",
+    "jogadores_completo": "CARLOS TITULAR, Carlos Silva (Convidado)",
+    "slotsExcluidos": []
   }
 ]
