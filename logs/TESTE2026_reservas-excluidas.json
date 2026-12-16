@@ -1376,5 +1376,9 @@
     ],
     "statusNoMomentoDaExclusao": "pendente",
     "timestamp": "2026-12-15T21:52:32.509Z"
+  },
+  {
+    "acao": "TESTE_REGRA_LOGS_PENDENTES",
+    "timestamp": "2026-12-16T17:07:36.187Z"
   }
 ]
