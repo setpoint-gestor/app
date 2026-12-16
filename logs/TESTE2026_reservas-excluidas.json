@@ -1656,5 +1656,36 @@
     "jogadores": "Carlos, Convidado",
     "jogadores_completo": "CARLOS TITULAR, Carlos Silva (Convidado)",
     "slotsExcluidos": []
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-16T18:20:58.955Z",
+    "dataLocal": "16/12/2026, 15:20:58",
+    "autor": "CARLOS TITULAR",
+    "acao": "EXCLUSÃO_AGENDAMENTO",
+    "motivo": "Excluído via Painel pelo Usuário",
+    "clube": "TESTE2026",
+    "quadra": "Quadra 1",
+    "horario": "07:00 - 09:00",
+    "duracao": "2 Horas",
+    "data": "17-12-2026",
+    "statusNoMomentoDaExclusao": "confirmada",
+    "organizadorDaReserva": "CARLOS TITULAR",
+    "confirmacoes": {
+      "Carlos": true,
+      "Convidado": true
+    },
+    "jogadores": "Carlos, Convidado",
+    "jogadores_completo": "CARLOS TITULAR, Carlos Silva (Convidado)",
+    "slotsExcluidos": [
+      {
+        "dia": 4,
+        "hora": 7
+      },
+      {
+        "dia": 4,
+        "hora": 8
+      }
+    ]
   }
 ]
