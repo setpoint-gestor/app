@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>SetPoint Gestor - SaaS</title>
+	<link rel="icon" type="image/png" href="img/favicon-192.png">
 	
 	<!-- PWA: Conexão com o Manifest e Configurações para iOS -->
     <link rel="manifest" href="manifest.json">
@@ -40,10 +41,10 @@
     <div id="tela-loading" class="tela-app ativa">
         <div class="container-central">
             <h2 style="color: var(--cor-primaria);">SetPoint</h2>
-            <p style="color: #888;">Identificando ambiente...</p>
+            <p id="txt-status-startup-saas" style="color: #888;">Identificando ambiente...</p>
         </div>
     </div>
-
+ 
     <div id="tela-boas-vindas" class="tela-app"> 
         <div class="container-central">
             <h1 style="display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;">
@@ -4278,11 +4279,11 @@
 		</div>
 	</div>
 	
-	<script src="js/core.js?v=6"></script> 
-    <script src="js/autenticacao.js?v=5"></script>   
+	<script src="js/core.js?v=7"></script> 
+    <script src="js/autenticacao.js?v=6"></script>   
     <script src="js/cadastro.js?v=5"></script>
     <script src="js/quadras.js?v=5"></script>
-	<script src="js/planilha-core.js?v=6"></script>
+	<script src="js/planilha-core.js?v=7"></script>
 	<script src="js/planilha-agendamento.js?v=4"></script>
 	<script src="js/planilha-acoes.js?v=5"></script>
     <script src="js/config.js?v=5"></script>
@@ -4297,11 +4298,30 @@
 	<script src="js/ia-jogador.js?v=5"></script>
 	<script src="js/ia-gestor.js?v=1"></script>
 	
-	<!-- PWA: Registro do Motor Offline e Atualizador Automático -->
+	<!-- PWA: Registro do Motor Offline (Apenas Web/PWA; Desativado em App Nativo Capacitor) -->
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('sw.js?v=12')
+                const isNativo = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+
+                if (isNativo) {
+                    navigator.serviceWorker.getRegistrations().then(regs => {
+                        regs.forEach(reg => reg.unregister());
+                    }).catch(() => {});
+
+                    if ('caches' in window) {
+                        caches.keys().then(names => {
+                            names.forEach(name => {
+                                if (name.startsWith('setpoint-gestor-')) {
+                                    caches.delete(name);
+                                }
+                            });
+                        }).catch(() => {});
+                    }
+                    return;
+                }
+
+                navigator.serviceWorker.register('sw.js?v=13')
                     .then(reg => {
                         console.log('✅ PWA: Service Worker ativado!', reg.scope); 
                         

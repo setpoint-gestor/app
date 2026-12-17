@@ -766,10 +766,10 @@ body.dark-mode .tabela-grade-interativa .celula-aula-atribuida {
     font-weight: normal !important;
 }
 body.dark-mode .tabela-grade-interativa .celula-torneios-atribuida {
-    background-color: #78350f !important; 
-    color: #fcd34d !important;
-    border-color: #b45309 !important;
-    font-weight: 700 !important;
+    background-color: #FFEB99 !important; 
+    color: rgba(0, 0, 0, 0.50) !important;
+    border-color: #333333 !important;
+    font-weight: normal !important;
 }
 
 
@@ -2023,3 +2023,32 @@ body.dark-mode .de-tabela-datas th { background: #252525; color: #94a3b8; border
 body.dark-mode .de-tabela-datas td { border-bottom-color: #333333; }
 body.dark-mode .de-tabela-datas tr.de-dia-fechado td { background: rgba(220, 38, 38, 0.16); color: #f87171; }
 body.dark-mode .de-estado-vazio { background: #252525; border-color: #444444; }
+
+
+/* ======================================================== */
+/* DARK MODE: GRADES INTERATIVAS (DUPLAS & MODAL PROFESSOR) */
+/* ======================================================== */
+body.dark-mode .celula-duplas-atribuida {
+    color: #cbd5e1 !important;
+    background-color: #262626 !important;
+}
+
+body.dark-mode #modalAtribuirProfessor .modal-prompt-content {
+    background-color: #1e1e1e !important;
+    border: 1px solid #333333 !important;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.65) !important;
+}
+
+body.dark-mode #modalAtribuirProfessor h3 {
+    color: #f8fafc !important;
+}
+
+body.dark-mode #modalAtribuirProfessor p {
+    color: #94a3b8 !important;
+}
+
+body.dark-mode #modalAtribuirProfessor #select-atribuir-professor {
+    background-color: #252525 !important;
+    color: #f8fafc !important;
+    border-color: #444444 !important;
+}

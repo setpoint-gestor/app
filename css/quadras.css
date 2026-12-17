@@ -12,7 +12,7 @@
     width: 100%;
     max-width: 500px;
     padding: 0 15px;
-    box-sizing: border-box; 
+    box-sizing: border-box;  
     margin: 0 auto;
 }
 
@@ -470,4 +470,41 @@ body.dark-mode #tela-gerenciador-quadras .header-painel button.material-icons {
 body.dark-mode #tela-gerenciador-quadras .header-painel button.material-icons:active {
     color: #ffffff !important;
     transform: scale(0.9) !important;
+}
+
+/* ======================================================== */
+/* 5. DARK MODE: MODAL CRIAR / EDITAR QUADRA                */
+/* ======================================================== */
+body.dark-mode #modal-form-quadra .modal-form-content {
+    background: #1e1e1e !important;
+    border: 1px solid #333333 !important;
+    box-shadow: 0 20px 35px rgba(0, 0, 0, 0.65) !important;
+}
+
+body.dark-mode #modal-form-quadra .input-group label {
+    color: #cbd5e1 !important;
+}
+
+body.dark-mode #modal-form-quadra .pilula-check-saas {
+    background: #252525 !important;
+    color: #cbd5e1 !important;
+    border-color: #444444 !important;
+}
+
+body.dark-mode #modal-form-quadra .pilula-check-saas:hover {
+    background: #333333 !important;
+}
+
+body.dark-mode #modal-form-quadra .pilula-check-saas.ativa {
+    background: rgba(2, 132, 199, 0.22) !important;
+    color: #38bdf8 !important;
+    border-color: #0284c7 !important;
+}
+
+body.dark-mode #modal-form-quadra .slider-premium {
+    background-color: #333333 !important;
+}
+
+body.dark-mode #modal-form-quadra .switch-premium input:checked + .slider-premium {
+    background-color: #28a745 !important;
 }

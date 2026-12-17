@@ -359,12 +359,13 @@ function renderizarVisaoPiramideSaaS(containerAlvo, listaIDs, idLogado, fnAltern
             let ordTxt = ehTop ? `👑 1º` : (ehVoce ? `${pos}º (Você)` : `${pos}º`);
             let fontSize = tier.length >= 7 ? '9px' : (tier.length >= 5 ? '9.8px' : '10.5px');
 
-            const nomeEscapadoToast = String(nomeCompletoCap).replace(/'/g, "\\'");
+            const escPyr = (typeof escapeHtmlSaaS === 'function') ? escapeHtmlSaaS : (s => String(s || ''));
+            const nomeEscapadoToast = escPyr(nomeCompletoCap).replace(/&#039;/g, "\\'");
 
             pyrHtml += `
                 <div class="${tileClass}" onclick="exibirTooltipNomePiramideSaaS(this, '${nomeEscapadoToast}')" style="cursor: pointer; position: relative; ${extraStyle}">
-                    <span class="p-ord" ${noAlcance ? 'style="color: #d97706 !important;"' : ''}>${ordTxt}</span>
-                    <span class="p-name" style="font-size: ${fontSize}; text-transform: none !important;" title="${nomeCompletoCap}">${nomeExibicao}</span>
+                    <span class="p-ord" ${noAlcance ? 'style="color: #d97706 !important;"' : ''}>${escPyr(ordTxt)}</span>
+                    <span class="p-name" style="font-size: ${fontSize}; text-transform: none !important;" title="${escPyr(nomeCompletoCap)}">${escPyr(nomeExibicao)}</span>
                 </div>
             `;
         });

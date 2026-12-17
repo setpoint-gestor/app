@@ -98,10 +98,11 @@ function atualizarCrachasCabecalhoSocioSaaS() {
     
     badgesHtml += `<span class="badge badge-SaaS-off" style="background-color: #dc3545; display: none;">OFF</span>`;
     
+    const escHdr = (typeof escapeHtmlSaaS === 'function') ? escapeHtmlSaaS : (s => String(s || ''));
     elNome.innerHTML = `
         <div class="header-user-wrapper">
             <span class="header-user-text">
-                Olá, <span class="nome-desktop">${nomePC}</span><span class="nome-mobile">${apelidoMobile}</span>
+                Olá, <span class="nome-desktop">${escHdr(nomePC)}</span><span class="nome-mobile">${escHdr(apelidoMobile)}</span>
             </span>
             <div class="header-user-badges">${badgesHtml}</div>
         </div>
@@ -221,7 +222,11 @@ function abrirVisaoQuadras() {
     const tabContainer = document.querySelector('.tab-container');
     if (!tabContainer) return;
 
-    database.ref(`${raizBanco}/config/Quadras`).once('value').then((snapshot) => {
+    const reqConfigQuadras = (typeof consultarFirebaseComTimeoutSaaS === 'function')
+        ? consultarFirebaseComTimeoutSaaS(database.ref(`${raizBanco}/config/Quadras`), 8000)
+        : database.ref(`${raizBanco}/config/Quadras`).once('value');
+
+    reqConfigQuadras.then((snapshot) => {
         const configQuadras = snapshot.val() || {};
         const qtdSalva = configQuadras.quantidade;
         const nomesSalvos = configQuadras.nomes || {};
@@ -297,6 +302,11 @@ function abrirVisaoQuadras() {
                 tabContainer.style.removeProperty('display');
             }
             if (btnTriggerMobile) btnTriggerMobile.style.setProperty('display', 'inline-flex', 'important');
+        }
+    }).catch((errQuadras) => {
+        console.warn('📡 [Planilha Offline/Timeout] Falha ao carregar quadras:', errQuadras);
+        if (typeof exibirTelaFalhaConexaoStartupSaaS === 'function') {
+            exibirTelaFalhaConexaoStartupSaaS('Não foi possível carregar a grade de quadras. Verifique sua conexão e tente novamente.');
         }
     });
 }
@@ -999,10 +1009,11 @@ function plotarReservasAtivas(reservas) {
                 classes.push("nome-pendente-grade");
             }
 
+            const nomeSeguro = (typeof escapeHtmlSaaS === 'function') ? escapeHtmlSaaS(nomeStr) : nomeStr;
             if (classes.length > 0) {
-                return `<span class="${classes.join(' ')}">${nomeStr}</span>`;
+                return `<span class="${classes.join(' ')}">${nomeSeguro}</span>`;
             }
-            return nomeStr;
+            return nomeSeguro;
         };
 
         if (r.jogadores && r.jogadores.toLowerCase() === 'dupla') {
@@ -1914,6 +1925,7 @@ function renderizarAgendaPessoalSaaS() {
 
     meusJogosFuturos.sort((a, b) => a.dataSort.localeCompare(b.dataSort));
 
+    const escAg = (typeof escapeHtmlSaaS === 'function') ? escapeHtmlSaaS : (s => String(s || ''));
     let htmlCards = `<div class="op4-list">`;
     meusJogosFuturos.forEach(j => {
         const bgStub = j.ehHoje ? `style="background: #f0fdf4;"` : '';
@@ -1922,15 +1934,15 @@ function renderizarAgendaPessoalSaaS() {
         htmlCards += `
             <div class="op4-ticket">
                 <div class="op4-stub" ${bgStub}>
-                    <span style="font-size: 10px; font-weight: 900; color: #64748b;" ${colorDay}>${j.rotuloStubDia}</span>
-                    <span style="font-size: 13px; font-weight: 900; color: #1e293b;">${j.horaFormatada}</span>
+                    <span style="font-size: 10px; font-weight: 900; color: #64748b;" ${colorDay}>${escAg(j.rotuloStubDia)}</span>
+                    <span style="font-size: 13px; font-weight: 900; color: #1e293b;">${escAg(j.horaFormatada)}</span>
                 </div>
                 <div class="op4-body">
                     <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <strong style="font-size: 12.5px; color: #1e293b;">${j.nomeQuadraAmigavel}</strong>
+                        <strong style="font-size: 12.5px; color: #1e293b;">${escAg(j.nomeQuadraAmigavel)}</strong>
                         ${j.badgeStatusHtml}
                     </div>
-                    <span style="font-size: 11px; color: #64748b; margin-top: 2px;">${j.textoParticipantes}</span>
+                    <span style="font-size: 11px; color: #64748b; margin-top: 2px;">${escAg(j.textoParticipantes)}</span>
                 </div>
             </div>
         `;
@@ -2120,6 +2132,9 @@ function deslogarJogadorSaaS() {
             
             localStorage.removeItem('jogadorLogadoId');
             localStorage.removeItem('jogadorLogadoNome');
+            localStorage.removeItem('jogadorLogadoSocio');
+            localStorage.removeItem('jogadorLogadoClasse');
+            localStorage.removeItem('jogadorLogadoPerfis');
             showToast('Sessão encerrada.', 'success');
             setTimeout(() => window.location.href = window.location.pathname, 600); 
         }
@@ -2781,10 +2796,15 @@ async function restaurarAssinaturaProNativaSaaS() {
     }
 }
 
+let refAnunciosClubeSaaS = null;
+let cbAnunciosClubeSaaS = null;
+
 // Sincronização automática do estado de anúncios, IDs de produção AdMob e plano do clube no arranque
-setInterval(() => {
+window.intervaloAnunciosClubeSaaS = setInterval(() => {
     if (typeof raizBanco !== 'undefined' && raizBanco && typeof clubeAtivoId !== 'undefined' && clubeAtivoId && !window.ouvinteAnunciosClubeAtivo) {
         window.ouvinteAnunciosClubeAtivo = true;
+        clearInterval(window.intervaloAnunciosClubeSaaS);
+        window.intervaloAnunciosClubeSaaS = null;
 
         // Lê as configurações centrais do AdMob (Banner, Intersticial, Vídeo Premiado e Intervalos)
         database.ref('Clubes/SaaS_Config/admob').on('value', (snapAdmob) => {
@@ -2808,10 +2828,12 @@ setInterval(() => {
         });
 
         // Monitora em tempo real se a arena ativa ou desativa anúncios no Console B2B
-        database.ref('Clubes/' + clubeAtivoId + '/info_clube/exibir_anuncios').on('value', (snap) => {
+        refAnunciosClubeSaaS = database.ref('Clubes/' + clubeAtivoId + '/info_clube/exibir_anuncios');
+        cbAnunciosClubeSaaS = (snap) => {
             window.clubeExibeAnunciosSaaS = snap.exists() ? (snap.val() === true) : true;
             sincronizarEstadoProEAnunciosSaaS();
-        });
+        };
+        refAnunciosClubeSaaS.on('value', cbAnunciosClubeSaaS);
 
         // Verifica se o atleta possui assinatura PRO ativa vinculada à conta Google Play
         restaurarAssinaturaProNativaSaaS();
@@ -4830,12 +4852,20 @@ document.addEventListener('click', e => {
     }
 });
 
+let refRadarBaixasSaaS = null;
+let cbRadarBaixasSaaS = null;
+
 // Auto-arranque do Radar de Baixas
-setInterval(() => {
+window.intervaloRadarBaixasSaaS = setInterval(() => {
     if (typeof raizBanco !== 'undefined' && raizBanco && !window.radarBaixasAtivo) {
         window.radarBaixasAtivo = true;
-        database.ref(`${raizBanco}/reservas`).on('value', snap => {
+        clearInterval(window.intervaloRadarBaixasSaaS);
+        window.intervaloRadarBaixasSaaS = null;
+
+        refRadarBaixasSaaS = database.ref(`${raizBanco}/reservas`);
+        cbRadarBaixasSaaS = snap => {
             atualizarBadgeBaixasSaaS(snap.val() || {});
-        });
+        };
+        refRadarBaixasSaaS.on('value', cbRadarBaixasSaaS);
     }
 }, 1000);

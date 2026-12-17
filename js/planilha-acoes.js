@@ -679,10 +679,11 @@ function abrirModalVerDetalhesSaaS(dia, hora, dadosReserva) {
                 ? dadosReserva.motivo 
                 : "Manutenção Geral e Reparos";
 
+            const escDet = (typeof escapeHtmlSaaS === 'function') ? escapeHtmlSaaS : (s => String(s || ''));
             if (tituloJogadores) tituloJogadores.textContent = "MOTIVO DO BLOQUEIO";
             containerJogadores.innerHTML = `
                 <div class="player-row-detalhes" style="flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px 0;">
-                    <span style="font-weight: 700; color: #1e293b;">💦 ${motivoTexto}</span>
+                    <span style="font-weight: 700; color: #1e293b;">💦 ${escDet(motivoTexto)}</span>
                     <span style="font-size: 12px; color: #64748b;">Quadra temporariamente indisponível para jogos</span>
                 </div>
             `;
@@ -925,7 +926,8 @@ function solicitarExclusaoReservaSaaS(dia, hora, dadosReserva) {
             }).join(' ');
         }
 
-        listHtml += `<li class="prompt-saas-item"><span class="prompt-saas-bullet">•</span> ${nomeFormatado}</li>`;
+        const escExcl = (typeof escapeHtmlSaaS === 'function') ? escapeHtmlSaaS : (s => String(s || ''));
+        listHtml += `<li class="prompt-saas-item"><span class="prompt-saas-bullet">•</span> ${escExcl(nomeFormatado)}</li>`;
     });
 
     const duracao = dadosReserva.duracao_calculada || parseInt(dadosReserva.duracao) || 1;
@@ -1128,18 +1130,34 @@ function executarFaxinaAutomaticaSaaS() {
         database.ref(`${raizBanco}/reservas`).once('value'),
         database.ref(`${raizBanco}/logs_pendentes`).once('value'),
         database.ref(`${raizBanco}/ranking/partidas`).once('value'),
-        database.ref(`${raizBanco}/config/Horarios/Especiais`).once('value')
-    ]).then(([snapReservas, snapPendentes, snapPartidasRanking, snapDatasEspeciais]) => {
+        database.ref(`${raizBanco}/config/Horarios/Especiais`).once('value'),
+        database.ref(`${raizBanco}/controle_push`).once('value')
+    ]).then(([snapReservas, snapPendentes, snapPartidasRanking, snapDatasEspeciais, snapControlePush]) => {
         const todasAsReservas = snapReservas.val() || {};
         const logsPendentesObj = snapPendentes.val() || {};
         const todasPartidasRanking = snapPartidasRanking.val() || {};
         const todasDatasEspeciais = snapDatasEspeciais ? (snapDatasEspeciais.val() || {}) : {};
+        const todoControlePush = snapControlePush ? (snapControlePush.val() || {}) : {};
         
         const updatePayload = {};
         const filaLogsPremium = []; 
         let totalPartidasLimpas = 0;
         let totalEspeciaisLimpas = 0;
+        let totalControlePushLimpas = 0;
 		const filaPushesFaxina = []; // 🔔 FILA DE ESPERA DO PUSH
+
+        // 🧹 AUTO-FAXINA CONTROLE PUSH: Remove travas atômicas vencidas há mais de 24h
+        const corteControlePushMs = agoraMs - (24 * 60 * 60 * 1000);
+        Object.keys(todoControlePush).forEach(chavePush => {
+            const itemPush = todoControlePush[chavePush];
+            if (!itemPush || !itemPush.timestamp || itemPush.timestamp < corteControlePushMs) {
+                updatePayload[`controle_push/${chavePush}`] = null;
+                totalControlePushLimpas++;
+            }
+        });
+        if (totalControlePushLimpas > 0) {
+            console.log(`🧹 [SaaS Faxina] ${totalControlePushLimpas} trava(s) vencida(s) removida(s) de controle_push.`);
+        }
 
         // 🧹 AUTO-FAXINA DATAS ESPECIAIS: Remove períodos vencidos além do prazo configurado (7, 30 ou 90 dias; padrão 7)
         const diasRetencaoRaw = (typeof diasLimpezaDatasEspeciaisGlobal !== 'undefined')
@@ -1598,7 +1616,7 @@ function executarFaxinaAutomaticaSaaS() {
             });
         });
 
-		if (totalPartidasLimpas > 0 || chavesPendentes.length > 0 || totalEspeciaisLimpas > 0) {
+		if (totalPartidasLimpas > 0 || chavesPendentes.length > 0 || totalEspeciaisLimpas > 0 || totalControlePushLimpas > 0) {
             console.log(`🤖 [SaaS Faxina] Captura finalizada. Despachando lote para o Firebase...`);
             
             database.ref(raizBanco).update(updatePayload)
@@ -1723,26 +1741,27 @@ function renderizarGavetaConvitesSaaS(convites) {
                 return pos.endsWith('º') ? `${pos} ` : `${pos}. `;
             };
 
+            const escConv = (typeof escapeHtmlSaaS === 'function') ? escapeHtmlSaaS : (s => String(s || ''));
             const jogadoresRankingTexto = `${fmtPosicaoRanking(posP1Raw)}${nomeP1}, ${fmtPosicaoRanking(posP2Raw)}${nomeP2}`;
 
             const htmlCardRanking = `
-                <fieldset class="convite-item prompt-saas-fieldset" data-ranking="true" id="convite-card-${item.quadra}-${item.slotKey}" style="margin: 0 0 12px 0; padding: 14px 16px; text-align: left;">
-                    <legend class="prompt-saas-legend">${nomeQuadraAmigavel.toUpperCase()}</legend>
+                <fieldset class="convite-item prompt-saas-fieldset" data-ranking="true" id="convite-card-${escConv(item.quadra)}-${escConv(item.slotKey)}" style="margin: 0 0 12px 0; padding: 14px 16px; text-align: left;">
+                    <legend class="prompt-saas-legend">${escConv(nomeQuadraAmigavel.toUpperCase())}</legend>
 
                     <div class="convite-header">
-                        <span class="convite-data">${dataFormatada} &bull; ${horarioFormatado}</span>
-                        <span class="badge-ranking-ouro">🏆 ${rotuloBadgeRanking}</span>
+                        <span class="convite-data">${escConv(dataFormatada)} &bull; ${escConv(horarioFormatado)}</span>
+                        <span class="badge-ranking-ouro">🏆 ${escConv(rotuloBadgeRanking)}</span>
                     </div>
 
                     <div class="convite-info">
                         <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
-                            <span>${rotuloCategoria}</span>
+                            <span>${escConv(rotuloCategoria)}</span>
                             <span class="txt-expira">
                                 <i class="material-icons">timer</i>
-                                <span class="timer-countdown" data-expira="${r.expiraEm}">Calculando...</span>
+                                <span class="timer-countdown" data-expira="${escConv(r.expiraEm)}">Calculando...</span>
                             </span>
                         </div>
-                        <strong>Jogadores:</strong> ${jogadoresRankingTexto}
+                        <strong>Jogadores:</strong> ${escConv(jogadoresRankingTexto)}
                     </div>
 
                     <div class="botoes-acao" id="grupo-botoes-${uidCard}">
@@ -1790,16 +1809,17 @@ function renderizarGavetaConvitesSaaS(convites) {
                 nomeOrg = nomeOrg.split(' ').map(p => p.charAt(0).toUpperCase() + p.slice(1).toLowerCase()).join(' ');
             }
 
+            const escConvComum = (typeof escapeHtmlSaaS === 'function') ? escapeHtmlSaaS : (s => String(s || ''));
             const htmlCard = `
-                <div class="convite-item" id="convite-card-${item.quadra}-${item.slotKey}">
+                <div class="convite-item" id="convite-card-${escConvComum(item.quadra)}-${escConvComum(item.slotKey)}">
                     <div class="convite-header">
-                        <span class="convite-data">${dataFormatada} &bull; ${horarioFormatado}</span>
-                        <span class="txt-expira"><i class="material-icons">timer</i> <span class="timer-countdown" data-expira="${r.expiraEm}">Calculando...</span></span>
+                        <span class="convite-data">${escConvComum(dataFormatada)} &bull; ${escConvComum(horarioFormatado)}</span>
+                        <span class="txt-expira"><i class="material-icons">timer</i> <span class="timer-countdown" data-expira="${escConvComum(r.expiraEm)}">Calculando...</span></span>
                     </div>
                     
                     <div class="convite-info">
-                        ${nomeQuadraAmigavel} &bull; Org: ${nomeOrg}<br>
-                        <strong>Jogadores:</strong> ${r.jogadores || 'N/A'}
+                        ${escConvComum(nomeQuadraAmigavel)} &bull; Org: ${escConvComum(nomeOrg)}<br>
+                        <strong>Jogadores:</strong> ${escConvComum(r.jogadores || 'N/A')}
                     </div>
                     
                     <div class="botoes-acao">

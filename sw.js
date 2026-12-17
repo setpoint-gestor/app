@@ -1,4 +1,4 @@
-const CACHE_NAME = 'setpoint-gestor-v12'; // 🔄 Sincronizado com Lote 1 da Auditoria Técnica
+const CACHE_NAME = 'setpoint-gestor-v13'; // 🔄 Sincronizado com Lote 1 da Auditoria Técnica
 const PUSH_BRIDGE_CACHE = 'setpoint-push-bridge';
 
 const urlsToCache = [
@@ -14,11 +14,11 @@ const urlsToCache = [
   './css/logs.css?v=4',
   './css/ranking.css?v=4',
   './css/ia-concierge.css?v=4',
-  './js/core.js?v=6',
-  './js/autenticacao.js?v=5',
+  './js/core.js?v=7',
+  './js/autenticacao.js?v=6',
   './js/cadastro.js?v=5',
   './js/quadras.js?v=5',
-  './js/planilha-core.js?v=6',
+  './js/planilha-core.js?v=7',
   './js/planilha-agendamento.js?v=4',
   './js/planilha-acoes.js?v=5',
   './js/config.js?v=5',
@@ -60,12 +60,14 @@ self.addEventListener('activate', event => {
   );
 });
 
-// 🔥 Estratégia Network-First (Rede Primeiro) para TUDO
+// 🔥 Estratégia Network-First (Rede Primeiro) apenas para ativos da própria origem
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
 
+  const requestUrl = new URL(event.request.url);
+
   // Ponte interna para leitura de push pendente no Cold Start do iOS
-  if (event.request.url.includes('__push_pendente__')) {
+  if (requestUrl.pathname.includes('__push_pendente__')) {
     event.respondWith(
       caches.open(PUSH_BRIDGE_CACHE)
         .then(cache => cache.match(event.request))
@@ -74,13 +76,18 @@ self.addEventListener('fetch', event => {
     return;
   }
 
+  // Ignora requisições externas (APIs, Firebase, Workers) para não cachear dados dinâmicos
+  if (requestUrl.origin !== self.location.origin) return;
+
   event.respondWith(
     fetch(event.request)
       .then(response => {
-        const responseClone = response.clone();
-        caches.open(CACHE_NAME).then(cache => {
-          cache.put(event.request, responseClone);
-        });
+        if (response && response.status === 200) {
+          const responseClone = response.clone();
+          caches.open(CACHE_NAME).then(cache => {
+            cache.put(event.request, responseClone);
+          });
+        }
         return response;
       })
       .catch(() => {

@@ -1180,9 +1180,11 @@ async function processarMensagemConcierge(texto) {
     const regrasCompeticao = extrairRegrasDoRanking();
 
     const modelosParaTestar = [
-        { nome: 'Gemini 2.5 Flash', id: 'gemini-2.5-flash' },
         { nome: 'Gemini 3.5 Flash Lite', id: 'gemini-3.5-flash-lite' },
-        { nome: 'Gemini 3.5 Flash', id: 'gemini-3.5-flash' }
+        { nome: 'Gemini 3.8 Flash', id: 'gemini-3.8-flash' },
+        { nome: 'Gemini 3.6 Flash', id: 'gemini-3.6-flash' },
+        { nome: 'Gemini 4 Hydrogen', id: 'gemini-4-hydrogen' },
+        { nome: 'Gemini 2.5 Flash Lite', id: 'gemini-2.5-flash-lite' }
     ];
 
     const corpoRequisicao = {
@@ -1223,7 +1225,10 @@ REGRA DE RESPOSTA E UX (MUITO IMPORTANTE):
         try {
             const resposta = await fetch(urlWorkerGemini, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-SetPoint-App': 'setpoint-gestor-v2'
+                },
                 body: JSON.stringify({
                     modelo: modelo.id,
                     corpoRequisicao: corpoRequisicao

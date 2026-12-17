@@ -19,7 +19,7 @@
 
 /* ======================================================== */
 /* 2. PAINEL DE FILTROS (OPÇÃO 6) E PÍLULAS                 */
-/* ======================================================== */
+/* ======================================================== */ 
 
 .tabs-header-logs {
     display: flex;
@@ -294,3 +294,140 @@ body.dark-mode #busca-logs-input {
 body.dark-mode #busca-logs-input::placeholder {
     color: transparent;
 }
+
+/* ======================================================== */
+/* 8. SKELETON LOADING (CARTÕES DINÂMICOS NA ABERTURA)      */
+/* ======================================================== */
+
+.skeleton-card-log {
+    cursor: default !important;
+    pointer-events: none;
+}
+
+.skeleton-card-log:hover {
+    transform: none !important;
+}
+
+.skeleton-dot-log {
+    border-color: #cbd5e1 !important;
+}
+
+.skeleton-row-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.skeleton-shimmer {
+    display: inline-block;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+    background-size: 200% 100%;
+    animation: skeletonShimmerLogs 1.3s ease-in-out infinite;
+}
+
+.skeleton-pill {
+    width: 135px;
+    height: 20px;
+    border-radius: 6px;
+}
+
+.skeleton-date {
+    width: 115px;
+    height: 14px;
+}
+
+.skeleton-title {
+    display: block;
+    width: 68%;
+    height: 18px;
+    margin: 6px auto 8px auto;
+}
+
+.skeleton-sub {
+    display: block;
+    width: 48%;
+    height: 14px;
+    margin: 0 auto;
+}
+
+@keyframes skeletonShimmerLogs {
+    0%   { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+body.dark-mode .skeleton-dot-log {
+    border-color: #475569 !important;
+}
+
+body.dark-mode .skeleton-shimmer {
+    background: linear-gradient(90deg, #262626 25%, #333333 50%, #262626 75%);
+    background-size: 200% 100%;
+}
+
+/* ======================================================== */
+/* 9. BLINDAGEM DARK MODE: BARRA DE BUSCA, BOTÕES & CARDS   */
+/* ======================================================== */
+
+/* 1. Barra de busca e lupa (elimina a faixa branca à esquerda) */
+body.dark-mode #modal-historico-logs div:has(> #busca-logs-input) {
+    background-color: #252525 !important;
+    border-color: #444444 !important;
+}
+
+body.dark-mode #modal-historico-logs div:has(> #busca-logs-input) > .material-icons {
+    color: #94a3b8 !important;
+}
+
+body.dark-mode #busca-logs-input {
+    background-color: transparent !important;
+    border: none !important;
+    color: #f8fafc !important;
+}
+
+body.dark-mode #contador-logs-input {
+    color: #4ade80 !important;
+}
+
+/* 2. Botões "Filtrar" e "Mais Recentes" */
+body.dark-mode #modal-historico-logs button[onclick="togglePainelFiltroLogs()"],
+body.dark-mode #modal-historico-logs button[onclick="alternarOrdenacaoLogsSaaS()"] {
+    background-color: #252525 !important;
+    color: #f8fafc !important;
+    border: 1px solid #444444 !important;
+}
+
+/* 3. Divisória do painel de filtros */
+body.dark-mode #painel-filtros-logs {
+    border-top-color: #333333 !important;
+}
+
+/* 4. Textos e títulos internos dos cards da Timeline e Gaveta de Detalhes */
+body.dark-mode .timeline-card-saas div,
+body.dark-mode .timeline-card-saas span,
+body.dark-mode .timeline-card-saas strong,
+body.dark-mode .timeline-card-saas p {
+    color: #cbd5e1 !important;
+}
+
+body.dark-mode .timeline-card-saas [style*="color: #1e293b"],
+body.dark-mode .timeline-card-saas [style*="color: #1e3a8a"],
+body.dark-mode .timeline-card-saas [style*="color: #0f172a"],
+body.dark-mode .timeline-card-saas [style*="color: #334155"] {
+    color: #f8fafc !important;
+}
+
+/* Preserva as cores vivas das badges de ação dentro do card */
+body.dark-mode .timeline-card-saas .tag-manual   { color: #f87171 !important; }
+body.dark-mode .timeline-card-saas .tag-recusa   { color: #fb923c !important; }
+body.dark-mode .timeline-card-saas .tag-expirado { color: #facc15 !important; }
+body.dark-mode .timeline-card-saas .tag-eviccao  { color: #38bdf8 !important; }
+
+body.dark-mode .details-drawer-saas,
+body.dark-mode .details-drawer-saas div,
+body.dark-mode .details-drawer-saas span,
+body.dark-mode .details-drawer-saas strong {
+    color: #cbd5e1 !important;
+}
+
