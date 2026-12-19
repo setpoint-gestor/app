@@ -76,5 +76,34 @@
         "hora": 7
       }
     ]
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-19T14:44:00.328Z",
+    "dataLocal": "19/12/2026, 11:44:00",
+    "autor": "LEONARDO CARRARA",
+    "acao": "EDICAO_AGENDAMENTO",
+    "motivo": "Reserva editada. Atletas alterados com sucesso.",
+    "clube": "ECO21",
+    "quadra": "Quadra 1 - Coberta 1",
+    "horario": "12:00 - 14:00",
+    "duracao": "2 Horas",
+    "data": "20-12-2026",
+    "statusNoMomentoDaExclusao": "pendente",
+    "organizadorDaReserva": "ADRIANO GOMES FEITOSA",
+    "confirmacoes": {
+      "Adriano Feitosa": true,
+      "Alessandro Xavier": false,
+      "Convidado": false
+    },
+    "jogadores": "Adriano Feitosa, Alessandro Xavier, Convidado",
+    "jogadores_completo": "ADRIANO GOMES FEITOSA, ALESSANDRO ROMERO XAVIER, Carlos Silva (Convidado)",
+    "slotsExcluidos": [
+      {
+        "quadra": "Quadra - 1",
+        "dia": 7,
+        "hora": 12
+      }
+    ]
   }
 ]
