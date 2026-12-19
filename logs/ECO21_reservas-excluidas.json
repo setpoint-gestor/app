@@ -169,5 +169,26 @@
         "hora": 13
       }
     ]
+  },
+  {
+    "origem": "sistema",
+    "timestamp": "2026-12-19T20:09:26.770Z",
+    "dataLocal": "19/12/2026, 17:09:26",
+    "autor": "Rotina Automática de Sistema",
+    "acao": "EVIÇÃO_PARCIAL_CONVITE",
+    "motivo": "Convite expirado. Reserva MANTIDA (1 confirmado(s)). Jogadores pendentes foram removidos.",
+    "clube": "ECO21",
+    "quadra": "Quadra 1 - Coberta 1",
+    "horario": "13:00 - 14:00",
+    "duracao": "1 Hora",
+    "data": "20-12-2026",
+    "statusNoMomentoDaExclusao": "confirmada",
+    "organizadorDaReserva": "Administração (Gestor)",
+    "confirmacoes": {
+      "Administração (Gestor)": true
+    },
+    "jogadores": "Administração (Gestor)",
+    "jogadores_completo": "Administração (Gestor)",
+    "slotsExcluidos": []
   }
 ]
