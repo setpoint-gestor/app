@@ -1019,5 +1019,26 @@
     "jogadores": "Simulado 3",
     "jogadores_completo": "Atleta Simulado 3 (titular)",
     "slotsExcluidos": []
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-20T15:09:19.146Z",
+    "dataLocal": "20/12/2026, 12:09:19",
+    "autor": "Administração (Gestor)",
+    "acao": "EXCLUSÃO_CONTA",
+    "motivo": "Cadastro do sócio JOAO DE TESTE excluído permanentemente pela administração da arena.",
+    "clube": "TESTE2026",
+    "quadra": "Cadastro de Atletas",
+    "horario": "Painel Administrativo",
+    "duracao": "Conta Encerrada",
+    "data": "20-12-2026",
+    "statusNoMomentoDaExclusao": "conta_excluida",
+    "organizadorDaReserva": "JOAO DE TESTE",
+    "confirmacoes": {
+      "Joao": true
+    },
+    "jogadores": "Joao",
+    "jogadores_completo": "JOAO DE TESTE (titular)",
+    "slotsExcluidos": []
   }
 ]
