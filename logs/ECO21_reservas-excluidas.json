@@ -190,5 +190,26 @@
     "jogadores": "Administração (Gestor)",
     "jogadores_completo": "Administração (Gestor)",
     "slotsExcluidos": []
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-20T13:42:15.191Z",
+    "dataLocal": "20/12/2026, 10:42:15",
+    "autor": "Administração (Gestor)",
+    "acao": "EXCLUSÃO_CONTA",
+    "motivo": "Cadastro do sócio RONALDO TESTE DA SILVA excluído permanentemente pela administração da arena.",
+    "clube": "ECO21",
+    "quadra": "Cadastro de Atletas",
+    "horario": "Painel Administrativo",
+    "duracao": "Conta Encerrada",
+    "data": "20-12-2026",
+    "statusNoMomentoDaExclusao": "conta_excluida",
+    "organizadorDaReserva": "RONALDO TESTE DA SILVA",
+    "confirmacoes": {
+      "Rone-Teste": true
+    },
+    "jogadores": "Rone-Teste",
+    "jogadores_completo": "RONALDO TESTE DA SILVA (titular)",
+    "slotsExcluidos": []
   }
 ]
