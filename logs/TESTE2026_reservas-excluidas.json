@@ -1055,5 +1055,26 @@
     "jogadores": "Joao",
     "jogadores_completo": "JOAO DE TESTE (titular)",
     "slotsExcluidos": []
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-20T17:10:51.269Z",
+    "dataLocal": "20/12/2026, 14:10:51",
+    "autor": "Administração (Gestor)",
+    "acao": "EXCLUSÃO_CONTA",
+    "motivo": "Cadastro do sócio JOALHERIA DE TESTE excluído permanentemente pela administração da arena.",
+    "clube": "TESTE2026",
+    "quadra": "Cadastro de Atletas",
+    "horario": "Painel Administrativo",
+    "duracao": "Conta Encerrada",
+    "data": "20-12-2026",
+    "statusNoMomentoDaExclusao": "conta_excluida",
+    "organizadorDaReserva": "JOALHERIA DE TESTE",
+    "confirmacoes": {
+      "Testeze": true
+    },
+    "jogadores": "Testeze",
+    "jogadores_completo": "JOALHERIA DE TESTE (titular)",
+    "slotsExcluidos": []
   }
 ]
