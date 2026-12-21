@@ -929,5 +929,26 @@
     "jogadores": "Testeze",
     "jogadores_completo": "JOALHERIA DE TESTE (titular)",
     "slotsExcluidos": []
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-21T16:58:43.432Z",
+    "dataLocal": "21/12/2026, 13:58:43",
+    "autor": "Administração (Gestor)",
+    "acao": "EXCLUSÃO_CONTA",
+    "motivo": "Cadastro do sócio AMANDA DE TESTE excluído permanentemente pela administração da arena.",
+    "clube": "TESTE2026",
+    "quadra": "Cadastro de Atletas",
+    "horario": "Painel Administrativo",
+    "duracao": "Conta Encerrada",
+    "data": "21-12-2026",
+    "statusNoMomentoDaExclusao": "conta_excluida",
+    "organizadorDaReserva": "AMANDA DE TESTE",
+    "confirmacoes": {
+      "Amanda": true
+    },
+    "jogadores": "Amanda",
+    "jogadores_completo": "AMANDA DE TESTE (titular)",
+    "slotsExcluidos": []
   }
 ]
