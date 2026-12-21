@@ -992,5 +992,26 @@
     "jogadores": "Rone-Teste-Silva-Souza",
     "jogadores_completo": "RONALDO TESTE SILVA SOUZA (titular)",
     "slotsExcluidos": []
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-21T16:59:07.946Z",
+    "dataLocal": "21/12/2026, 13:59:07",
+    "autor": "Administração (Gestor)",
+    "acao": "EXCLUSÃO_CONTA",
+    "motivo": "Cadastro do sócio RONALDO TESTE SALVAR excluído permanentemente pela administração da arena.",
+    "clube": "TESTE2026",
+    "quadra": "Cadastro de Atletas",
+    "horario": "Painel Administrativo",
+    "duracao": "Conta Encerrada",
+    "data": "21-12-2026",
+    "statusNoMomentoDaExclusao": "conta_excluida",
+    "organizadorDaReserva": "RONALDO TESTE SALVAR",
+    "confirmacoes": {
+      "Ronny": true
+    },
+    "jogadores": "Ronny",
+    "jogadores_completo": "RONALDO TESTE SALVAR (titular)",
+    "slotsExcluidos": []
   }
 ]
