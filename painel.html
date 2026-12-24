@@ -1067,8 +1067,19 @@
 
                     if (whatsGestor) {
                         const numeroLimpo = whatsGestor.replace(/\D/g, '');
-                        htmlWhatsappDesktop = '<a href="https://wa.me/55' + numeroLimpo + '" target="_blank" style="color: #25d366; text-decoration: none; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">' + svgWhatsappDesktop + ' ' + whatsGestor + '</a>';
-                        btnWhatsMobile = '<a href="https://wa.me/55' + numeroLimpo + '" target="_blank" class="mostrar-mobile" title="Chamar no WhatsApp" style="text-decoration: none; background: #25d366; width: 36px; height: 36px; border-radius: 50%; justify-content: center; align-items: center; box-shadow: 0 4px 12px rgba(37, 211, 102, 0.45); flex-shrink: 0; margin-left: 10px;">' + svgWhatsappMobile + '</a>';
+                        const numeroFinal = numeroLimpo.length > 11 ? numeroLimpo : '55' + numeroLimpo;
+                        let numeroExibicao = '+' + numeroLimpo;
+                        if (numeroLimpo.length === 11) {
+                            numeroExibicao = '(' + numeroLimpo.slice(0, 2) + ') ' + numeroLimpo.slice(2, 7) + '-' + numeroLimpo.slice(7);
+                        } else if (numeroLimpo.length === 10) {
+                            numeroExibicao = '(' + numeroLimpo.slice(0, 2) + ') ' + numeroLimpo.slice(2, 6) + '-' + numeroLimpo.slice(6);
+                        } else if (numeroLimpo.length === 13 && numeroLimpo.startsWith('55')) {
+                            numeroExibicao = '+55 (' + numeroLimpo.slice(2, 4) + ') ' + numeroLimpo.slice(4, 9) + '-' + numeroLimpo.slice(9);
+                        } else if (numeroLimpo.length === 12 && numeroLimpo.startsWith('55')) {
+                            numeroExibicao = '+55 (' + numeroLimpo.slice(2, 4) + ') ' + numeroLimpo.slice(4, 8) + '-' + numeroLimpo.slice(8);
+                        }
+                        htmlWhatsappDesktop = '<a href="https://wa.me/' + numeroFinal + '" target="_blank" style="color: #25d366; text-decoration: none; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">' + svgWhatsappDesktop + ' ' + numeroExibicao + '</a>';
+                        btnWhatsMobile = '<a href="https://wa.me/' + numeroFinal + '" target="_blank" class="mostrar-mobile" title="Chamar no WhatsApp" style="text-decoration: none; background: #25d366; width: 36px; height: 36px; border-radius: 50%; justify-content: center; align-items: center; box-shadow: 0 4px 12px rgba(37, 211, 102, 0.45); flex-shrink: 0; margin-left: 10px;">' + svgWhatsappMobile + '</a>';
                     }
 
                     const estiloBtnLogar = isDesativado

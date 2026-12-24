@@ -86,7 +86,7 @@
     <div id="tela-jogador-login" class="tela-app"> 
         <div class="container-central">
             <h2 id="nome-clube-encontrado">Carregando Clube...</h2>
-            <p id="subtitulo-jogador-login" style="color: #666; font-size: 14px; margin-bottom: 15px;">Selecione seu nome e digite a senha.</p>
+            <p id="subtitulo-jogador-login" style="color: #666; font-size: 14px; margin-bottom: 15px;">Digite seu e-mail e sua senha.</p>
 
             <!-- Abas do Login -->
             <div class="tabs-login" id="container-tabs-login">
@@ -95,25 +95,33 @@
             </div>
 
             <!-- Conteúdo Aba 1: Já tenho Login -->
-            <div id="subtab-jogador-login">
-                <select id="jogadorSelect" class="input-app">
-                    <option value="">Selecione seu nome...</option>
-                </select>
-                <input type="password" id="acesso_user" class="input-app" placeholder="Digite sua senha" style="text-align: center;" autocomplete="new-password">
-                <button type="button" class="btn-app btn-jogador" onclick="fazerLoginJogador()">Entrar</button>
-            </div>
+			<div id="subtab-jogador-login">
+				<input type="email" id="login-jogador-email" class="input-app" placeholder="Seu e-mail" style="text-align: center;" autocomplete="off">
+				<input type="password" id="acesso_user" class="input-app" placeholder="Digite sua senha" style="text-align: center;" autocomplete="off">
+				<button type="button" class="btn-app btn-jogador" onclick="fazerLoginJogador()">Entrar</button>
+				<button type="button" class="btn-app btn-link" style="color: #888; margin-top: 5px;" onclick="esqueciSenhaJogador()">Esqueci minha senha</button>
+			</div>
 
-            <!-- Conteúdo Aba 2: Solicitar Cadastro / WhatsApp -->
-            <div id="subtab-jogador-solicitar" style="display: none;">
-                <div class="card-ajuda-whats">
-                    <p id="txt-msg-solicitar-whats" style="margin: 0 0 10px 0; font-size: 13px; color: #166534; line-height: 1.6;">
-                        Fale diretamente com a secretaria para liberar seu primeiro acesso no app.
-                    </p>
-                    <button type="button" class="btn-app btn-whats" onclick="solicitarCadastroWhats()">
-                        <i class="material-icons">chat</i> Falar no WhatsApp
-                    </button>
-                </div>
-            </div>
+            <!-- Conteúdo Aba 2: Novo Cadastro (autocadastro com aprovação) -->
+			<div id="subtab-jogador-solicitar" style="display: none;">
+				<input type="text" id="auto-nome" class="input-app" placeholder="Nome completo" autocomplete="name">
+				<input type="text" id="auto-apelido" class="input-app" placeholder="Apelido" autocomplete="nickname">
+				<input type="email" id="auto-email" class="input-app" placeholder="Seu e-mail" autocomplete="email">
+				<input type="tel" id="auto-whatsapp" class="input-app" placeholder="WhatsApp com DDD" autocomplete="tel" oninput="mascaraTelefoneSaaS(this)">
+				<input type="date" id="auto-nascimento" class="input-app" title="Data de nascimento">
+				<select id="auto-classe" class="input-app">
+					<option value="" selected>Classe: nenhuma</option>
+					<option value="A">Classe A</option>
+					<option value="B">Classe B</option>
+					<option value="C">Classe C</option>
+				</select>
+				<input type="password" id="auto-senha" class="input-app" placeholder="Crie uma senha (mínimo 6 caracteres)" autocomplete="new-password">
+				<button type="button" class="btn-app btn-jogador" onclick="fazerAutocadastroJogador()">Enviar cadastro</button>
+				<p style="margin: 10px 0 0 0; font-size: 12px; color: #666; line-height: 1.5;">
+					Depois de enviar, confirme seu e-mail pelo link que vamos mandar.
+					A secretaria aprova seu cadastro e você passa a entrar normalmente.
+				</p>
+			</div>
 
             <button type="button" class="btn-app btn-link" style="color: #888; margin-top: 15px;" onclick="trocarDeClubeJogador()">Trocar de Clube</button>
         </div>
@@ -139,7 +147,7 @@
 			<input type="text" id="cad-nome-clube" class="input-app" placeholder="Nome do Clube (Ex: Arena Olímpica)">
 			<input type="text" id="cad-codigo-clube" class="input-app" placeholder="Crie um Código (Ex: OLIMPICO10)" style="text-transform: uppercase;">
 			<input type="email" id="cad-email" class="input-app" placeholder="Seu E-mail (Admin)">
-			<input type="tel" id="cad-whatsapp" class="input-app" placeholder="WhatsApp com DDD (00) 00000-0000" maxlength="15" oninput="mascaraTelefoneSaaS(this)">
+			<input type="tel" id="cad-whatsapp" class="input-app" placeholder="WhatsApp com DDD (00) 00000-0000" maxlength="20" oninput="mascaraTelefoneSaaS(this)">
 			<input type="password" id="cad-senha" class="input-app" placeholder="Crie uma Senha (mín. 6 caracteres)">
 			<button class="btn-app btn-gestor" onclick="cadastrarNovoClube()">Finalizar Cadastro</button>
 			<button class="btn-app btn-link" onclick="navegarApp('tela-gestor-login')">Já tenho conta</button>
@@ -199,29 +207,30 @@
         </div>
 
         <div class="grid-dashboard">
-            <div class="card-menu" onclick="abrirModuloJogadores()">
-                <i class="material-icons c-jogadores">people</i>
-                <span class="label-card">Cadastro</span>
-            </div>
-            <div class="card-menu" onclick="abrirGerenciadorQuadras()">
-                <i class="material-icons c-quadras">layers</i>
-                <span class="label-card">Gerenciador Quadras</span>
-            </div>
-            <div class="card-menu" onclick="abrirModalConfig('modal-horarios')">
-                <i class="material-icons c-horarios">schedule</i>
-                <span class="label-card">Horários & Grades</span>
-            </div>
-            <div class="card-menu" onclick="abrirModalConfig('modal-regras')">
-                <i class="material-icons c-regras">settings</i>
-                <span class="label-card">Regras de Reserva</span>
-            </div>
-            <div class="card-menu" onclick="abrirModalConfigRanking()">
-				<i class="material-icons" style="color: #f1c40f;">emoji_events</i>
-				<span class="label-card">Ranking</span>
+			<div class="card-menu" data-permissao="gestao_jogadores" onclick="abrirModuloJogadores()">
+				<i class="material-icons c-jogadores">people</i>
+				<span class="label-card">Cadastro</span>
+				<span id="badge-pendentes-cadastro" style="display:none; position:absolute; top:8px; right:8px; background:#dc3545; color:#fff; border-radius:50%; min-width:22px; height:22px; line-height:22px; text-align:center; font-size:12px; font-weight:bold;">0</span>
 			</div>
-            <div class="card-menu" onclick="abrirModuloLogs()">
-				<i class="material-icons" style="color: var(--cor-primaria);">history</i>
-				<span class="label-card">Histórico e Logs</span>
+			<div class="card-menu" data-permissao="controle_quadras" onclick="abrirGerenciadorQuadras()">
+				<i class="material-icons c-quadras">layers</i>
+				<span class="label-card">Gerenciador Quadras</span>
+			</div>
+			<div class="card-menu" data-permissao="gestor_aulas" onclick="abrirModalConfig('modal-horarios')">
+				<i class="material-icons c-horarios">schedule</i>
+				<span class="label-card">Horários & Grades</span>
+			</div>
+			<div class="card-menu" data-permissao="somente_gestor" onclick="abrirModalConfig('modal-regras')">
+				<i class="material-icons c-regras">settings</i>
+				<span class="label-card">Regras de Reserva</span>
+			</div>
+			<div class="card-menu" data-permissao="gestor_torneios" onclick="abrirModalConfigRanking()">
+						<i class="material-icons" style="color: #f1c40f;">emoji_events</i>
+						<span class="label-card">Ranking</span>
+					</div>
+			<div class="card-menu" data-permissao="somente_gestor" onclick="abrirModuloLogs()">
+						<i class="material-icons" style="color: var(--cor-primaria);">history</i>
+						<span class="label-card">Histórico e Logs</span>
 			</div>
             <div class="card-menu card-largo" onclick="abrirVisaoQuadras()" style="grid-column: span 2; background: linear-gradient(135deg, var(--cor-primaria) 0%, #216a3e 100%); color: white;">
                 <i class="material-icons" style="color: white !important;">sports_tennis</i>
@@ -246,6 +255,13 @@
         </div>
 
         <div id="conteudo-consulta" class="area-conteudo-jogadores ativa">
+		
+		    <!-- FAIXA DE CADASTROS AGUARDANDO APROVAÇÃO -->
+			<div id="faixa-pendentes-cadastro" style="display:none; margin: 0 0 14px 0; padding: 14px 16px; background: #fff3cd; border: 1px solid #ffe69c; border-radius: 12px; cursor: pointer;" onclick="abrirFilaPendentesSaaS()">
+				<strong id="txt-faixa-pendentes">Cadastros aguardando aprovação</strong>
+				<div style="font-size: 13px; color: #664d03;">Toque para ver e aprovar ou rejeitar.</div>
+			</div>
+			<div id="lista-pendentes-cadastro" style="display:none; margin: 0 0 14px 0;"></div>
             
             <!-- BARRA DE BUSCA + BOTÃO DE FILTRO -->
             <div class="search-bar-row">
@@ -266,10 +282,10 @@
                     <div>
                         <span class="filter-section-title">Status da Conta</span>
                         <select class="modern-select" id="filtro-status" onchange="filtrarCardsJogadores()">
-                            <option value="ativos" selected>Status: Ativos</option>
-                            <option value="inativos">Status: Inativos</option>
-                            <option value="todos">Status: Todos</option>
-                        </select>
+							<option value="todos" selected>Status: Todos</option>
+							<option value="ativos">Status: Ativos</option>
+							<option value="inativos">Status: Inativos</option>
+						</select>
                     </div>
 
                     <!-- 2. Vínculo -->
@@ -362,9 +378,13 @@
             
             <!-- 1. CABEÇALHO FIXO -->
             <div id="faixa-status-jog" class="faixa-status faixa-verde">
-                <span id="titulo-form-jog">Novo Cadastro</span>
-                <input type="checkbox" id="check-ativo-jog" class="checkbox-status" title="Desmarque para inativar o jogador" checked onchange="atualizarFaixaStatus()">
-            </div>
+				<div style="text-align:left;">
+					<span id="titulo-form-jog">Novo Cadastro</span>
+					<div id="subtitulo-form-jog" style="display:none; font-size:13px; font-weight:normal; opacity:0.9; margin-top:2px;"></div>
+				</div>
+				<span id="selo-pendente-jog" style="display:none; background:rgba(255,255,255,0.22); border-radius:999px; padding:5px 14px; font-size:13px; font-weight:bold;">PENDENTE</span>
+				<input type="checkbox" id="check-ativo-jog" class="checkbox-status" title="Desmarque para inativar o jogador" checked onchange="atualizarFaixaStatus()">
+			</div>
 
             <!-- 2. CORPO ROLÁVEL COM DENSIDADE COMPACTA -->
             <div class="modal-form-body">
@@ -389,10 +409,10 @@
                 <div style="display: flex; gap: 10px;">
                     <div class="input-group" style="flex: 1;">
                         <label>WhatsApp / Celular *</label>
-                        <input type="tel" id="inp-whats-jog" placeholder="(00) 00000-0000" maxlength="15" oninput="mascaraTelefoneSaaS(this)" required>
+                        <input type="tel" id="inp-whats-jog" placeholder="(00) 00000-0000" maxlength="20" oninput="mascaraTelefoneSaaS(this)" required>
                     </div>
                     <div class="input-group" style="flex: 1;">
-                        <label>E-mail (Opcional)</label>
+                        <label>E-mail *</label>
                         <input type="email" id="inp-email-jog" placeholder="Ex: jogador@email.com">
                     </div>
                 </div>
@@ -431,12 +451,13 @@
                     <div id="container-campos-ranking-jog" style="margin-top: 8px;">
                         <div class="input-group" style="margin-bottom: 0;">
                             <label style="color: #166534;">Classe / Categoria</label>
-                            <select id="inp-classe-jog">
-                                <option value="">Nenhuma</option>
-                                <option value="A">A</option>
-                                <option value="B">B</option>
-                                <option value="C">C</option>
-                            </select>
+                            <input type="hidden" id="inp-classe-jog" value="">
+							<div id="chips-classe-jog" style="display:flex; gap:8px; flex-wrap:wrap;">
+								<button type="button" class="chip-classe-jog" data-classe="" onclick="selecionarClasseJogadorSaaS('')">Nenhuma</button>
+								<button type="button" class="chip-classe-jog" data-classe="A" onclick="selecionarClasseJogadorSaaS('A')">A</button>
+								<button type="button" class="chip-classe-jog" data-classe="B" onclick="selecionarClasseJogadorSaaS('B')">B</button>
+								<button type="button" class="chip-classe-jog" data-classe="C" onclick="selecionarClasseJogadorSaaS('C')">C</button>
+							</div>
                         </div>
                     </div>
                 </div>
@@ -452,9 +473,15 @@
 
             <!-- 3. RODAPÉ FIXO DE BOTÕES -->
             <div class="modal-form-footer">
-                <button type="button" class="btn-app btn-cinza" style="margin: 0; padding: 12px; flex: 1;" onclick="fecharFormularioJogador()">Cancelar</button>
-                <button type="button" class="btn-app btn-jogador" style="margin: 0; padding: 12px; flex: 1; background-color: #28a745;" onclick="salvarJogador()">Salvar Jogador</button>
-            </div>
+				<button type="button" id="btn-cancelar-jogador" class="btn-app btn-cinza" style="margin: 0; padding: 12px; flex: 1;" onclick="fecharFormularioJogador()">Cancelar</button>
+				<button type="button" id="btn-salvar-jogador" class="btn-app btn-jogador" style="margin: 0; padding: 12px; flex: 1; background-color: #28a745;" onclick="salvarJogador()">Salvar Jogador</button>
+			</div>
+			<div id="decidir-depois-jogador" style="display:none; text-align:center; padding: 10px 0 16px;">
+				<a style="color:#666; font-size:15px; cursor:pointer;" onclick="fecharFormularioJogador()">Decidir Depois</a>
+			</div>
+			<div id="gerar-nova-senha-jogador" style="display:none; text-align:center; padding: 10px 0 16px;">
+				<a style="color:#166534; font-size:15px; font-weight:700; cursor:pointer;" onclick="gerarNovaSenhaTemporariaSaaS()">Gerar nova senha temporária</a>
+			</div>
 
         </div>
     </div>
@@ -814,6 +841,19 @@
                                         <option value="7">7 dias</option>
                                         <option value="15" selected>15 dias</option>
                                         <option value="30">1 mês</option>
+                                    </select>
+                                </div>
+                                <div class="ctrl-row">
+                                    <div class="ctrl-text">
+                                        <span class="ctrl-title">Limpeza de Cadastro</span>
+                                        <span class="ctrl-desc">Tempo para apagar cadastros aguardando aprovação.</span>
+                                    </div>
+                                    <select class="modern-select" id="regra-limpeza-cadastro">
+                                        <option value="0">Desativada</option>
+                                        <option value="7">7 dias</option>
+                                        <option value="15">15 dias</option>
+                                        <option value="30" selected>30 dias</option>
+                                        <option value="90">90 dias</option>
                                     </select>
                                 </div>
                             </div>
@@ -1835,7 +1875,7 @@
 									</div>
 									<div style="display: flex; flex-direction: column; gap: 4px;">
 										<label style="font-size: 12px; font-weight: bold; color: #64748b;">WhatsApp Comprovantes</label>
-										<input type="tel" id="txt-whatsapp-convidado" class="input-app" placeholder="(00) 00000-0000" maxlength="15" style="width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; outline: none;" oninput="mascaraTelefoneSaaS(this); agendarAutoSaveGradeSaaS('convidados');">
+										<input type="tel" id="txt-whatsapp-convidado" class="input-app" placeholder="(00) 00000-0000" maxlength="20" style="width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; outline: none;" oninput="mascaraTelefoneSaaS(this); agendarAutoSaveGradeSaaS('convidados');">
 									</div>
 								</div>
 							</div>
@@ -1931,9 +1971,21 @@
                         </div>
                     </div>
 
-                    <!-- CENTRAL DE AJUDA --> 
-                    <div class="perfil-grupo">
-                        <span class="perfil-grupo-titulo">Central de Ajuda</span>
+                    <!-- GESTÃO (só aparece para quem tem chave de painel) -->
+					<div class="perfil-grupo" id="perfil-grupo-gestao" style="display:none;">
+						<span class="perfil-grupo-titulo">Gestão</span>
+						<div class="perfil-caixa">
+							<div class="perfil-linha" onclick="abrirPainelParcialSaaS()">
+								<div class="perfil-ic perfil-ic-rules"><i class="material-icons">dashboard</i></div>
+								<span class="perfil-linha-txt">Painel de Controle</span>
+								<i class="material-icons perfil-seta">chevron_right</i>
+							</div>
+						</div>
+					</div>
+
+					<!-- CENTRAL DE AJUDA --> 
+					<div class="perfil-grupo">
+						<span class="perfil-grupo-titulo">Central de Ajuda</span>
                         <div class="perfil-caixa">
                             <div class="perfil-linha" onclick="perfilAbrirGuia()">
                                 <div class="perfil-ic perfil-ic-rules"><i class="material-icons">menu_book</i></div>
@@ -2142,7 +2194,7 @@
                 </div>
                 <div style="display: flex; flex-direction: column; gap: 4px;">
                     <label style="font-size: 12px; font-weight: bold; color: #64748b;">WhatsApp Padrão Comprovantes</label>
-                    <input type="tel" id="txt-whatsapp-convidado-global" class="input-app" placeholder="(00) 00000-0000" maxlength="15" style="margin: 0; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px;" oninput="mascaraTelefoneSaaS(this)">
+                    <input type="tel" id="txt-whatsapp-convidado-global" class="input-app" placeholder="(00) 00000-0000" maxlength="20" style="margin: 0; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px;" oninput="mascaraTelefoneSaaS(this)">
                 </div>
             </div> 
 
@@ -2312,7 +2364,7 @@
 
 				<div class="input-convidado-grupo">
 					<label for="inp-convidado-whats">WhatsApp (com DDD) *</label>
-					<input type="tel" id="inp-convidado-whats" placeholder="(00) 00000-0000" maxlength="15" oninput="mascaraTelefoneConvidadoSaaS(this)" autocomplete="off">
+					<input type="tel" id="inp-convidado-whats" placeholder="(00) 00000-0000" maxlength="20" oninput="mascaraTelefoneSaaS(this)" autocomplete="off">
 				</div>
 			</div>
 
@@ -2579,29 +2631,8 @@
                     </label>
                 </div>
 
-                <!-- Lista de Poderes Individuais -->
-                <div class="ios-list-permissoes">
-                    <div class="ios-item-perm">
-                        <div class="ios-item-text"><i class="material-icons">people</i> Gestão de Jogadores</div>
-                        <label class="switch"><input type="checkbox" id="chk-perm-jogadores" class="chk-perm-filho" onchange="gerenciarSwitchesPermissoesSaaS('CHILD')"><span class="slider"></span></label>
-                    </div>
-                    <div class="ios-item-perm">
-                        <div class="ios-item-text"><i class="material-icons">event_note</i> Gerir Reservas</div>
-                        <label class="switch"><input type="checkbox" id="chk-perm-reservas" class="chk-perm-filho" onchange="gerenciarSwitchesPermissoesSaaS('CHILD')"><span class="slider"></span></label>
-                    </div>
-                    <div class="ios-item-perm">
-                        <div class="ios-item-text"><i class="material-icons">sports_tennis</i> Gestor de Aulas</div>
-                        <label class="switch"><input type="checkbox" id="chk-perm-aulas" class="chk-perm-filho" onchange="gerenciarSwitchesPermissoesSaaS('CHILD')"><span class="slider"></span></label>
-                    </div>
-                    <div class="ios-item-perm">
-                        <div class="ios-item-text"><i class="material-icons">emoji_events</i> Gestor de Torneios</div>
-                        <label class="switch"><input type="checkbox" id="chk-perm-torneios" class="chk-perm-filho" onchange="gerenciarSwitchesPermissoesSaaS('CHILD')"><span class="slider"></span></label>
-                    </div>
-                    <div class="ios-item-perm">
-                        <div class="ios-item-text"><i class="material-icons">build</i> Controle de Quadras</div>
-                        <label class="switch"><input type="checkbox" id="chk-perm-quadras" class="chk-perm-filho" onchange="gerenciarSwitchesPermissoesSaaS('CHILD')"><span class="slider"></span></label>
-                    </div>
-                </div>
+                <!-- Lista de Poderes Individuais: montada pelo regras.js a partir do CATALOGO_PERMISSOES -->
+				<div class="ios-list-permissoes"></div>
 
                 <div style="margin-top: 20px;">
                     <button type="button" class="btn-app" style="margin: 0; padding: 14px; width: 100%; background-color: var(--cor-primaria, #28a745); color: white; font-weight: bold; border-radius: 8px; border: none; cursor: pointer;" onclick="salvarPermissoesSaaS()">Aplicar Permissões</button>
