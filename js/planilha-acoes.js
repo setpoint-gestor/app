@@ -34,10 +34,12 @@ function abrirMenuAcoesReservaSaaS(dia, hora, dadosReserva) {
         usuarioAtivoApelido = (jogadoresGlobal[idLogado].apelido || "").trim().toUpperCase();
     }
 
-    // Só pode alterar se for Gestor, Admin ou o próprio Organizador (batendo por nome ou apelido)
-    const podeAlterar = (isGestorLogado === true) || (ehAdmin === true) || 
-                        (organizadorReserva === usuarioAtivoNome) || 
-                        (organizadorReserva === usuarioAtivoApelido);
+    // Só pode alterar se for Gestor, Admin, tiver a chave Gerir Reservas
+	// ou for o próprio Organizador (batendo por nome ou apelido)
+	const podeAlterar = (isGestorLogado === true) || (ehAdmin === true) || 
+						temPermissaoSaaS('gerir_reservas') ||
+						(organizadorReserva === usuarioAtivoNome) || 
+						(organizadorReserva === usuarioAtivoApelido);
 
     // 🧠 MÓDULO INTELIGENTE: Detecta se é uma mesclagem de Aula/Manutenção para corrigir a duração
     const ehAula = (dadosReserva.tipo === 'aula' || (dadosReserva.jogadores && dadosReserva.jogadores.toLowerCase() === 'aula'));
@@ -103,8 +105,9 @@ function abrirMenuAcoesReservaSaaS(dia, hora, dadosReserva) {
     const permiteEdicaoOrg = (typeof configRegrasGlobal !== 'undefined' && configRegrasGlobal && configRegrasGlobal.OrganizadorEdicao !== false);
     const isOProprioOrganizador = (organizadorReserva === usuarioAtivoNome) || (organizadorReserva === usuarioAtivoApelido);
     
-    // Pode editar: Gestor, Admin, ou o próprio organizador (se a regra do clube permitir)
-    const temPermissaoDeEdicao = (isGestorLogado === true) || (ehAdmin === true) || (isOProprioOrganizador && permiteEdicaoOrg);
+    // Pode editar: Gestor, Admin, quem tem a chave Gerir Reservas,
+	// ou o próprio organizador (se a regra do clube permitir)
+	const temPermissaoDeEdicao = (isGestorLogado === true) || (ehAdmin === true) || temPermissaoSaaS('gerir_reservas') || (isOProprioOrganizador && permiteEdicaoOrg);
 
     if (btnEditar) {
 		if (ehRanking || ehAula || ehManutencao || isPassado || !temPermissaoDeEdicao) {
@@ -132,7 +135,7 @@ function abrirMenuAcoesReservaSaaS(dia, hora, dadosReserva) {
     const btnExcluir = document.getElementById('btn-saas-excluir-reserva');
     const temPlacarLancado = !!(dadosReserva.dadosPlacar || (dadosReserva.statusPlacar && dadosReserva.statusPlacar !== 'sem_placar'));
     const isGestorOuGodMode = (isGestorLogado === true) || !!localStorage.getItem('god_mode_clube');
-    const podeExcluir = isGestorOuGodMode || ((isOProprioOrganizador || ehAdmin === true) && !isPassado);
+    const podeExcluir = isGestorOuGodMode || ((isOProprioOrganizador || ehAdmin === true || temPermissaoSaaS('gerir_reservas')) && !isPassado);
 
     if (podeExcluir && !temPlacarLancado) {
         modal.classList.remove('saas-modo-leitura');
@@ -723,9 +726,10 @@ function abrirModalVerDetalhesSaaS(dia, hora, dadosReserva) {
         }
 
         const podeGerenciarTaxaConvidado = (typeof isGestorLogado !== 'undefined' && isGestorLogado) || 
-                                           ehAdminLogado || 
-                                           (orgReservaNorm === nomeUsuarioLogado) || 
-                                           (orgReservaNorm === apelidoUsuarioLogado);
+										   ehAdminLogado || 
+										   temPermissaoSaaS('gerir_reservas') ||
+										   (orgReservaNorm === nomeUsuarioLogado) || 
+										   (orgReservaNorm === apelidoUsuarioLogado);
 
         containerJogadores.innerHTML = '';
 
@@ -887,7 +891,7 @@ function solicitarExclusaoReservaSaaS(dia, hora, dadosReserva) {
 
     const isGestorOuGodMode = (isGestorLogado === true) || !!localStorage.getItem('god_mode_clube');
     const isOProprioOrganizador = (organizadorReserva === usuarioAtivoNome) || (organizadorReserva === apelidoLogado);
-    const podeExcluir = isGestorOuGodMode || ((isOProprioOrganizador || ehAdmin === true) && !isPassado);
+    const podeExcluir = isGestorOuGodMode || ((isOProprioOrganizador || ehAdmin === true || temPermissaoSaaS('gerir_reservas')) && !isPassado);
 
     const ehAula = (dadosReserva.tipo === 'aula' || (dadosReserva.jogadores && dadosReserva.jogadores.toLowerCase() === 'aula'));
     const ehManutencao = (dadosReserva.tipo === 'manutencao' || (dadosReserva.jogadores && dadosReserva.jogadores.includes('Manutenção')));

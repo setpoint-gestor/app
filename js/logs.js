@@ -67,6 +67,7 @@ function gerarSkeletonTimelineLogsHTML(qtd = 4) {
  * Ponto de Entrada: Abre o modal de logs com abertura instantânea via cache e sync silencioso
  */
 async function abrirModuloLogs() {
+    if (!exigirPermissaoPainelSaaS('somente_gestor')) return;
     if (navigator.vibrate) navigator.vibrate(30);
 
     // 1. Atualiza a Pílula com o estilo do Dashboard

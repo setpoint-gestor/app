@@ -11,6 +11,7 @@ const dicNomesRegras = {
     Abrir: "Status do Sistema",
     LimpezaMural: "Limpeza do Mural",
     DiasLimpezaLogs: "Limpeza de Logs",
+	DiasLimpezaCadastro: "Limpeza de Cadastro",
     DiasParaLimpar: "Antecedência Máxima", 
 	DiasParaExibir: "Dias para Exibir",
     DuracaoPermitida: "Duração Permitida",
@@ -23,7 +24,7 @@ const dicNomesRegras = {
     PartidasAbertas: "Partidas Abertas",
     PrivacidadeLGPD: "Privacidade (LGPD)",
     LimiteReservas: "Limite de Reservas Ativas",
-    RestricaoNobre: "Restrição de Horário Nobre",  
+    RestricaoNobre: "Restrição de Horário Nobre",   
     PrazoCancelamento: "Prazo de Cancelamento",
     ToleranciaAtraso: "Tolerância de Atraso"
 };
@@ -35,6 +36,118 @@ const dicSubNomesAgendar = {
 	Staff: "Agendamento: Staff / Manutenção", 
 	Convidado: "Agendamento: Convidados"
 }; 
+
+/**
+ * ========================================================
+ * CATÁLOGO OFICIAL DE PERMISSÕES
+ * Fonte única das chaves. A tela de perfis e as conferências
+ * do sistema leem daqui. Chave nova entra só neste catálogo.
+ * ========================================================
+ */
+const CATALOGO_PERMISSOES = [
+    { chave: "gestao_jogadores", rotulo: "Gestão de Jogadores", icone: "people", descricao: "Cadastrar, editar e excluir jogadores" },
+    { chave: "aprovar_cadastros", rotulo: "Aprovar Cadastros", icone: "how_to_reg", descricao: "Aprovar ou rejeitar autocadastro de jogador" },
+    { chave: "gerir_reservas", rotulo: "Gerir Reservas", icone: "event_note", descricao: "Reservar e cancelar em nome de outros" },
+    { chave: "gestor_aulas", rotulo: "Gestor de Aulas", icone: "sports_tennis", descricao: "Grade de aulas e professores" },
+    { chave: "gestor_torneios", rotulo: "Gestor de Torneios", icone: "emoji_events", descricao: "Torneios, ranking e placares" },
+    { chave: "controle_quadras", rotulo: "Controle de Quadras", icone: "build", descricao: "Bloquear e interditar quadras" }
+];
+
+// Monta os interruptores da tela de perfis a partir do catálogo.
+// Os ids antigos são mantidos para não quebrar a gravação atual.
+const IDS_PERMISSOES_LEGADO = {
+    gestao_jogadores: "chk-perm-jogadores",
+    aprovar_cadastros: "chk-perm-aprovar",
+    gerir_reservas: "chk-perm-reservas",
+    gestor_aulas: "chk-perm-aulas",
+    gestor_torneios: "chk-perm-torneios",
+    controle_quadras: "chk-perm-quadras"
+};
+
+function montarInterruptoresPermissoesSaaS() {
+    const lista = document.querySelector('.ios-list-permissoes');
+    if (!lista) return;
+    lista.innerHTML = CATALOGO_PERMISSOES.map(p => `
+        <div class="ios-item-perm">
+            <div class="ios-item-text"><i class="material-icons">${p.icone}</i> ${p.rotulo}</div>
+            <label class="switch"><input type="checkbox" id="${IDS_PERMISSOES_LEGADO[p.chave]}" class="chk-perm-filho" onchange="gerenciarSwitchesPermissoesSaaS('CHILD')"><span class="slider"></span></label>
+        </div>`).join('');
+}
+
+// Conferência única de permissão, seguindo a hierarquia:
+// desenvolvedor > gestor > Admin > perfis com chaves > jogador.
+function temPermissaoSaaS(chave) {
+    // Desenvolvedor (god mode) e gestor do clube podem tudo no clube
+    if (localStorage.getItem('god_mode_clube')) return true;
+    if (typeof isGestorLogado !== 'undefined' && isGestorLogado) return true;
+
+    // Perfis do jogador logado
+    let perfisJogador = {};
+    try { perfisJogador = JSON.parse(localStorage.getItem('jogadorLogadoPerfis') || '{}'); } catch (e) {}
+
+    // Admin é nível próprio, acima de qualquer combinação de chaves
+    if (perfisJogador['Admin'] === true) return true;
+
+    // Demais perfis: vale a chave ligada em qualquer um deles
+    const perfisClube = (typeof configRegrasGlobal !== 'undefined' && configRegrasGlobal && configRegrasGlobal.Perfis)
+        ? configRegrasGlobal.Perfis : {};
+    return Object.keys(perfisJogador).some(nome => {
+        if (perfisJogador[nome] !== true) return false;
+        const perfil = perfisClube[nome];
+        return !!(perfil && perfil.permissoes && (perfil.permissoes.super_admin === true || perfil.permissoes[chave] === true));
+    });
+}
+
+// Painel parcial: todos os cartões aparecem; os que a chave de quem
+// entrou não abre ficam apagados e desabilitados.
+// Gestor e desenvolvedor veem tudo liberado. Regras e Logs são só deles.
+function filtrarCartoesPainelSaaS() {
+    if (typeof atualizarBadgePendentesSaaS === 'function') atualizarBadgePendentesSaaS();
+    const ehGestorOuDev = !!localStorage.getItem('god_mode_clube')
+        || (typeof isGestorLogado !== 'undefined' && isGestorLogado);
+    document.querySelectorAll('.grid-dashboard .card-menu[data-permissao]').forEach(cartao => {
+        const chave = cartao.getAttribute('data-permissao');
+        const liberado = ehGestorOuDev
+            || (chave !== 'somente_gestor' && temPermissaoSaaS(chave));
+        cartao.style.opacity = liberado ? '' : '0.35';
+        cartao.style.filter = liberado ? '' : 'grayscale(1)';
+        cartao.style.pointerEvents = liberado ? '' : 'none';
+    });
+}
+
+// Chaves que abrem cartão no Painel de Controle
+const CHAVES_PAINEL = ['gestao_jogadores', 'controle_quadras', 'gestor_aulas', 'gestor_torneios', 'aprovar_cadastros'];
+
+// Jogador com alguma chave de painel entra no Painel de Controle parcial
+function abrirPainelParcialSaaS() {
+    if (!CHAVES_PAINEL.some(chave => temPermissaoSaaS(chave))) {
+        return showToast('Você não tem permissão para acessar o Painel de Controle.', 'warning');
+    }
+    if (typeof fecharSheetPerfil === 'function') fecharSheetPerfil();
+	const txtNomeClube = document.getElementById('txt-nome-clube');
+	if (txtNomeClube) {
+		txtNomeClube.textContent = localStorage.getItem('setpoint_jogador_clube_nome') || 'Painel de Controle';
+	}
+	navegarApp('tela-gestor-dashboard');
+}
+
+// Mostra o grupo Gestão na Central do Atleta só para quem tem chave de painel
+function atualizarBotaoPainelSaaS() {
+    const grupo = document.getElementById('perfil-grupo-gestao');
+    if (!grupo) return;
+    grupo.style.display = CHAVES_PAINEL.some(chave => temPermissaoSaaS(chave)) ? '' : 'none';
+}
+
+// Trava de porta do painel: confere a chave antes de abrir a função.
+// 'somente_gestor' é só gestor e desenvolvedor, nenhuma chave abre.
+function exigirPermissaoPainelSaaS(chave) {
+    const ehGestorOuDev = !!localStorage.getItem('god_mode_clube')
+        || (typeof isGestorLogado !== 'undefined' && isGestorLogado);
+    if (ehGestorOuDev) return true;
+    if (chave !== 'somente_gestor' && temPermissaoSaaS(chave)) return true;
+    showToast('Você não tem permissão para acessar esta função.', 'warning');
+    return false;
+}
 
 /**
  * ========================================================
@@ -363,6 +476,7 @@ function capturarCarrinhoRegrasDOM() {
         Abrir: document.getElementById('regra-sistema-onoff').checked,
         LimpezaMural: parseInt(document.getElementById('regra-limpeza-mural').value),
         DiasLimpezaLogs: parseInt(document.getElementById('regra-limpeza-logs').value),
+        DiasLimpezaCadastro: parseInt(document.getElementById('regra-limpeza-cadastro').value),
         DiasParaLimpar: parseInt(document.getElementById('regra-antecedencia').value),
         DiasParaExibir: parseInt(document.getElementById('regra-exibicao').value), // 🌟 Linha Injetada
         DuracaoPermitida: document.getElementById('regra-duracao').value,
@@ -403,7 +517,9 @@ function renderizarInputsModalRegras() {
 
     document.getElementById('regra-sistema-onoff').checked = data.Abrir !== false;
     document.getElementById('regra-limpeza-mural').value = data.LimpezaMural !== undefined ? data.LimpezaMural : 7;
+
     document.getElementById('regra-limpeza-logs').value = data.DiasLimpezaLogs !== undefined ? data.DiasLimpezaLogs : 15;
+    document.getElementById('regra-limpeza-cadastro').value = data.DiasLimpezaCadastro !== undefined ? data.DiasLimpezaCadastro : 30;
     
     const valAntecedencia = data.DiasParaLimpar !== undefined ? data.DiasParaLimpar : 3;
     const valExibicao = data.DiasParaExibir !== undefined ? data.DiasParaExibir : 1;
@@ -529,6 +645,7 @@ function fecharModalRegrasSaaS() {
     const mapaIdsDOM = {
         LimpezaMural: 'regra-limpeza-mural', 
         DiasLimpezaLogs: 'regra-limpeza-logs',
+        DiasLimpezaCadastro: 'regra-limpeza-cadastro',
         DiasParaLimpar: 'regra-antecedencia', 
         DiasParaExibir: 'regra-exibicao', // 🌟 Linha Injetada para o Tradutor do Descarte
         DuracaoPermitida: 'regra-duracao', 
@@ -630,6 +747,7 @@ function salvarRegrasDeReserva() {
 
     const mapaIdsDOM = {
         LimpezaMural: 'regra-limpeza-mural', DiasLimpezaLogs: 'regra-limpeza-logs',
+        DiasLimpezaCadastro: 'regra-limpeza-cadastro',
         DiasParaLimpar: 'regra-antecedencia', DuracaoPermitida: 'regra-duracao',
         horasParaExpirar: 'regra-tempo-expirar', LimiteReservas: 'regra-limite-reservas',
         PrazoCancelamento: 'regra-prazo-cancelamento', ToleranciaAtraso: 'regra-tolerancia-atraso'
@@ -858,6 +976,7 @@ function abrirModalEditarPermissoesSaaS() {
     
     perfilSaaSEdicao = selectP.value;
     document.getElementById('txt-nome-perfil-edicao').textContent = `Permissões: ${perfilSaaSEdicao}`;
+	montarInterruptoresPermissoesSaaS();
     
     // 🛡️ BLINDAGEM DO ADMIN: Regra Ouro do Documento Mestre
     const ehAdmin = (perfilSaaSEdicao === "Admin");
@@ -880,12 +999,11 @@ function abrirModalEditarPermissoesSaaS() {
     const isMaster = poderes.super_admin === true;
     chaveMaster.checked = isMaster;
     
-    // 3. Sincroniza os Filhos Individuais com os dados reais do banco
-    document.getElementById('chk-perm-jogadores').checked = poderes.gestao_jogadores === true;
-    document.getElementById('chk-perm-reservas').checked  = poderes.gerir_reservas === true;
-    document.getElementById('chk-perm-aulas').checked     = poderes.gestor_aulas === true;
-    document.getElementById('chk-perm-torneios').checked  = poderes.gestor_torneios === true;
-    document.getElementById('chk-perm-quadras').checked   = poderes.controle_quadras === true;
+    // 3. Sincroniza os Filhos Individuais com os dados reais do banco (via catálogo)
+	CATALOGO_PERMISSOES.forEach(p => {
+		const chk = document.getElementById(IDS_PERMISSOES_LEGADO[p.chave]);
+		if (chk) chk.checked = poderes[p.chave] === true;
+	});
     
     // 4. Trava/Destrava visualmente os botões sem apagar as seleções carregadas
     const chavesFilhas = document.querySelectorAll('.chk-perm-filho');
@@ -1011,14 +1129,11 @@ async function salvarPermissoesSaaS() {
     // 2. Coleta o estado exato das chaves estilo iOS
     const isMaster = document.getElementById('chk-perm-master').checked;
     
-    const objetoPermissoes = {
-        super_admin: isMaster,
-        gestao_jogadores: isMaster ? false : document.getElementById('chk-perm-jogadores').checked,
-        gerir_reservas: isMaster ? false : document.getElementById('chk-perm-reservas').checked,
-        gestor_aulas: isMaster ? false : document.getElementById('chk-perm-aulas').checked,
-        gestor_torneios: isMaster ? false : document.getElementById('chk-perm-torneios').checked,
-        controle_quadras: isMaster ? false : document.getElementById('chk-perm-quadras').checked
-    };
+    const objetoPermissoes = { super_admin: isMaster };
+	CATALOGO_PERMISSOES.forEach(p => {
+		const chk = document.getElementById(IDS_PERMISSOES_LEGADO[p.chave]);
+		objetoPermissoes[p.chave] = isMaster ? false : (chk ? chk.checked : false);
+	});
 
     // 3. Monta o Payload oficial para a rota do banco
     const payloadPerfil = {
@@ -1146,14 +1261,8 @@ function atualizarAcordeaoPermissoesSaaS() {
         return;
     }
 
-    // 2. Mapeamento de Permissões
-    const mapaPermissoes = [
-        { chave: 'gestao_jogadores', texto: 'Gestão de Jogadores' },
-        { chave: 'gerir_reservas', texto: 'Gerir Reservas' },
-        { chave: 'gestor_aulas', texto: 'Gestor de Aulas' },
-        { chave: 'gestor_torneios', texto: 'Gestor de Torneios' },
-        { chave: 'controle_quadras', texto: 'Controle de Quadras' }
-    ];
+    // 2. Mapeamento de Permissões (via catálogo)
+	const mapaPermissoes = CATALOGO_PERMISSOES.map(p => ({ chave: p.chave, texto: p.rotulo }));
 
     const ativas = mapaPermissoes.filter(p => permissoes[p.chave] === true);
 
@@ -1193,14 +1302,12 @@ function excluirPerfilSaaS() {
         const p = configRegrasGlobal.Perfis[perfilParaExcluir].permissoes || {};
         
         if (p.super_admin) {
-            permissoesAtivas.push("Acesso Total");
-        } else {
-            if (p.gestao_jogadores) permissoesAtivas.push("Gestão de Jogadores");
-            if (p.gerir_reservas) permissoesAtivas.push("Gerir Reservas");
-            if (p.gestor_aulas) permissoesAtivas.push("Gestor de Aulas");
-            if (p.gestor_torneios) permissoesAtivas.push("Gestor de Torneios");
-            if (p.controle_quadras) permissoesAtivas.push("Controle de Quadras");
-        }
+			permissoesAtivas.push("Acesso Total");
+		} else {
+			CATALOGO_PERMISSOES.forEach(item => {
+				if (p[item.chave]) permissoesAtivas.push(item.rotulo);
+			});
+		}
     }
 
     // 2. Monta as <li> alinhadas à esquerda no padrão prompt-saas-item
@@ -1417,6 +1524,7 @@ function togglePrazoConfirmacaoRankingSaaS(isChecked) {
  * Abertura e Preenchimento dos Parâmetros do Ranking
  */
 function abrirModalConfigRanking() {
+    if (!exigirPermissaoPainelSaaS('gestor_torneios')) return;
     if (navigator.vibrate) navigator.vibrate(30);
     console.log("⚡ [Ranking] Acessando painel de configurações do Gestor...");
 

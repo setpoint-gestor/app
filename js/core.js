@@ -22,7 +22,23 @@ if (!firebase.apps.length) {
 const database = firebase.database();       
 const auth = firebase.auth();   
 
+// Impressão digital da senha temporária do jogador: o banco guarda
+// só isto, nunca a senha aberta. Cadastro e login usam a mesma função.
+async function impressaoDigitalSenhaSaaS(senha) {
+    const dados = new TextEncoder().encode('setpoint:' + senha);
+    const resumo = await crypto.subtle.digest('SHA-256', dados);
+    return Array.from(new Uint8Array(resumo))
+        .map(b => b.toString(16).padStart(2, '0')).join('');
+}
 
+// Gera uma senha temporária nova (4 letras + 4 números) e a
+// impressão digital dela, para guardar no cadastro do jogador.
+async function gerarSenhaTemporariaJogadorSaaS() {
+    const senhaTemporaria = Math.random().toString(36).slice(2, 6).toUpperCase() +
+        Math.floor(1000 + Math.random() * 9000);
+    const senhaTemporariaHash = await impressaoDigitalSenhaSaaS(senhaTemporaria);
+    return { senhaTemporaria, senhaTemporariaHash };
+}
 
 // ==========================================
 // 1. ESTADO GLOBAL DA APLICAÇÃO (Memória RAM do Sistema)
@@ -55,6 +71,7 @@ let DiasLimpezaLogs = 15;       // Parâmetro mestre de retenção de logs no Gi
 let diasLimpezaDatasEspeciaisGlobal = 7; // Prazo de retenção de Datas Especiais vencidas (Padrão: 7 dias)
 
 let jogadoresGlobal = {};       // 🔥 DECLARAÇÃO GARANTIDA: Banco de dados de atletas na memória RAM
+let cadastrosPendentesGlobal = {}; // Espelho local da fila de autocadastros aguardando aprovação
 let jogadoresGlobalAlterado = false; // 🔥 INTERRUPTOR INTELIGENTE: Controla se houve mudanças online no Firebase
 
 let rankingTabelasGlobal = {}; // Espelho local das tabelas do ranking na memória RAM
@@ -636,9 +653,14 @@ function navegarApp(idDestino) {
     });
     
     const telaDestino = document.getElementById(idDestino);  
-    if (telaDestino) {
-        telaDestino.classList.add('ativa');
-    }
+	if (telaDestino) {
+		telaDestino.classList.add('ativa');
+	}
+
+	// Painel parcial: filtra os cartões pela chave de quem entrou
+	if (idDestino === 'tela-gestor-dashboard' && typeof filtrarCartoesPainelSaaS === 'function') {
+		filtrarCartoesPainelSaaS();
+	}
     
     const btnBack = document.getElementById('btn-floating-back-qg');
     if (btnBack) {
@@ -809,6 +831,10 @@ function abrirManualGestorSaaS() {
 }
 
 function abrirModalConfig(idModal) { 
+    // Trava do painel parcial: Horários & Grades é da chave Gestor de Aulas;
+    // Regras de Reserva é só do gestor e do desenvolvedor.
+    if (idModal === 'modal-horarios' && !exigirPermissaoPainelSaaS('gestor_aulas')) return;
+    if (idModal === 'modal-regras' && !exigirPermissaoPainelSaaS('somente_gestor')) return;
     const modal = document.getElementById(idModal);
     if (modal) {
         // 1. Mostra a janela primeiro (necessário para o navegador calcular o tamanho do conteúdo)
@@ -1191,6 +1217,13 @@ function iniciarOuvinteMestreSaaS() {
         console.log(`✓ [Core] ${Object.keys(jogadoresGlobal).length} jogadores sincronizados na memória RAM.`);
     });
 	
+	// --- 4.4. OUVINTE DA FILA DE AUTOCADASTROS PENDENTES ---
+    database.ref(`${raizBanco}/cadastros_pendentes`).on('value', (snapshot) => {
+        cadastrosPendentesGlobal = snapshot.val() || {};
+		if (typeof atualizarBadgePendentesSaaS === 'function') atualizarBadgePendentesSaaS();
+		if (typeof atualizarFaixaPendentesSaaS === 'function') atualizarFaixaPendentesSaaS();
+    });
+	
 	// --- 4.5. OUVINTE MESTRE DAS TABELAS DE RANKING ---
     console.log("🏆 [Core] Sincronizando tabelas do ranking em tempo real...");
     database.ref(`${raizBanco}/ranking/tabelas`).on('value', (snapshot) => {
@@ -1325,6 +1358,8 @@ function iniciarOuvinteMestreSaaS() {
     database.ref(`${raizBanco}/config`).on('value', (snapshot) => {
         if (snapshot.exists()) {
             configRegrasGlobal = snapshot.val();
+			
+            if (typeof atualizarCrachasCabecalhoSocioSaaS === 'function') atualizarCrachasCabecalhoSocioSaaS();
             
             // 🧠 INTEGRAÇÃO GAVETA 2: Atualiza os Dias de Antecedência na Memória RAM
             DiasParaLimpar = parseInt(configRegrasGlobal.DiasParaLimpar) || 3;
@@ -1927,7 +1962,7 @@ function obterChaveStorageSessaoAcessoSaaS(idJogador) {
 }
 
 function executarAutoFaxinaLogsAcessoSaaS() {
-    if (!raizBanco || !clubeAtivoId) return;
+    if (!raizBanco || !clubeAtivoId || !isGestorLogado) return;
 
     const hojeStr = obterDataLocalYMDSaaS();
     const chaveControle = `setpoint_faxina_logs_acesso_${clubeAtivoId}`;
@@ -2871,11 +2906,30 @@ function processarCliqueNotificacaoPushSaaS(dados = {}) {
     if (!dados || typeof dados !== 'object') return;
 	
 	// Convites de partida, validação de súmula e julgamento de contestação possuem radares próprios que abrem suas gavetas
-    if (dados.tipo === 'NOVO_CONVITE' || dados.tipo === 'RESULTADO_INFORMADO' || dados.tipo === 'SUMULA_CONTESTADA') {
+    if (dados.tipo === 'NOVO_CADASTRO') {
+        let tentativas = 0;
+        const abrirAprovacao = () => {
+            tentativas++;
+            const podeAbrir = typeof temPermissaoSaaS !== 'function' || temPermissaoSaaS('gestao_jogadores');
+            const entrada = Object.entries(cadastrosPendentesGlobal || {})
+                .find(([uid, pedido]) => pedido && String(pedido.email || '').toLowerCase() === String(dados.email || '').toLowerCase());
+            if ((!podeAbrir || (dados.email && !entrada)) && tentativas < 20) {
+                setTimeout(abrirAprovacao, 500);
+                return;
+            }
+            if (typeof abrirModuloJogadores === 'function') abrirModuloJogadores();
+            if (entrada && typeof abrirCadastroPendenteSaaS === 'function') {
+                abrirCadastroPendenteSaaS(entrada[0]);
+            } else if (typeof renderizarListaPendentesSaaS === 'function') {
+                renderizarListaPendentesSaaS();
+                const lista = document.getElementById('lista-pendentes-cadastro');
+                if (lista) lista.style.display = '';
+            }
+        };
+        abrirAprovacao();
         return;
     }
-
-   
+    
     // 🛡️ COBERTURA IMEDIATA (0MS): Pré-carrega os dados do push na RAM e abre o card pronto
     window.aberturaViaPushPendente = true;
     setTimeout(() => {
@@ -3115,6 +3169,37 @@ async function inicializarWebPushPwaSaaS() {
         console.error("[Push Web] Erro na inicialização de Web Push:", err);
     }
 }
+
+// entra
+async function obterEnderecoPushAutocadastroSaaS() {
+    if (localStorage.getItem('jogadorLogadoId')) return null;
+    localStorage.removeItem('setpoint_aparelho_fcm_token');
+    if (typeof inicializarPushNotificationsSaaS !== 'function') return null;
+
+    inicializarPushNotificationsSaaS().catch(() => {});
+
+    const limite = Date.now() + 30000;
+    while (Date.now() < limite) {
+        const token = localStorage.getItem('setpoint_aparelho_fcm_token');
+        if (token) return token;
+
+        const nativo = window.Capacitor && window.Capacitor.isNativePlatform();
+        if (nativo) {
+            const PushNotifications = window.Capacitor.Plugins && window.Capacitor.Plugins.PushNotifications;
+            if (!PushNotifications) return null;
+            const permissao = await PushNotifications.checkPermissions().catch(() => null);
+            if (permissao && permissao.receive === 'denied') return null;
+        } else {
+            if (!('Notification' in window) || !('serviceWorker' in navigator)) return null;
+            if (Notification.permission === 'denied') return null;
+        }
+
+        await new Promise(resolve => setTimeout(resolve, 500));
+    }
+
+    return localStorage.getItem('setpoint_aparelho_fcm_token') || null;
+}
+
 
 async function inicializarPushNotificationsSaaS() {
     // 1. Rota Web / PWA (Safari iOS 16.4+ e navegadores desktop)

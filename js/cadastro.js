@@ -32,8 +32,11 @@ function desligarListenersCadastroSaaS() {
 // 2. INICIALIZAÇÃO DO MÓDULO AND ABAS
 // ==========================================
 function abrirModuloJogadores() {
-    navegarApp('tela-sub-jogadores');     
+    if (!exigirPermissaoPainelSaaS('gestao_jogadores')) return;
+    navegarApp('tela-sub-jogadores');          
     mudarAbaJogadores('consulta'); 
+	atualizarBadgePendentesSaaS();
+	atualizarFaixaPendentesSaaS();
     ajustarTextosBotoesResponsivos(); // Ajusta os rótulos de acordo com o tamanho da tela
 
     if (!listenersJogadoresAtivos && raizBanco) {
@@ -59,6 +62,223 @@ function abrirModuloJogadores() {
         };
         refJogadoresCadastroSaaS.on('value', cbJogadoresCadastroSaaS);
     }
+}
+
+// Número de cadastros aguardando aprovação, no cartão Cadastro do painel.
+// Lê da memória do core.js. Só quem tem a chave Aprovar Cadastros vê.
+function atualizarBadgePendentesSaaS() {
+    const badge = document.getElementById('badge-pendentes-cadastro');
+    if (!badge) return;
+    if (!temPermissaoSaaS('aprovar_cadastros')) {
+        badge.style.display = 'none';
+        return;
+    }
+    const total = Object.values(cadastrosPendentesGlobal || {})
+        .filter(p => p.emailConfirmado !== false).length;
+    badge.textContent = total;
+    badge.style.display = total > 0 ? '' : 'none';
+}
+
+// Limpeza de Cadastro: apaga pedidos da fila mais velhos que o prazo
+// das Regras de Reserva. Prazo 0 = desativada, não apaga nada.
+function limparCadastrosPendentesAntigosSaaS() {
+    if (!temPermissaoSaaS('aprovar_cadastros')) return;
+    const prazoDias = (typeof configRegrasGlobal !== 'undefined' && configRegrasGlobal &&
+        configRegrasGlobal.DiasLimpezaCadastro !== undefined)
+        ? parseInt(configRegrasGlobal.DiasLimpezaCadastro) : 30;
+    if (!prazoDias || prazoDias <= 0) return;
+
+    const limite = Date.now() - prazoDias * 24 * 60 * 60 * 1000;
+    Object.entries(cadastrosPendentesGlobal || {}).forEach(([uid, pedido]) => {
+        if (pedido.solicitadoEm && pedido.solicitadoEm < limite) {
+            database.ref(`${raizBanco}/cadastros_pendentes/${uid}`).remove();
+        }
+    });
+}
+
+
+// Faixa e lista da fila de aprovação, dentro do Cadastro.
+// Lê da memória do core.js. Só quem tem Aprovar Cadastros vê.
+function atualizarFaixaPendentesSaaS() {
+	limparCadastrosPendentesAntigosSaaS();
+    const faixa = document.getElementById('faixa-pendentes-cadastro');
+    if (!faixa) return;
+    const total = Object.values(cadastrosPendentesGlobal || {})
+        .filter(p => p.emailConfirmado !== false).length;
+    const podeVer = temPermissaoSaaS('aprovar_cadastros') && total > 0;
+    faixa.style.display = podeVer ? '' : 'none';
+    if (podeVer) {
+        document.getElementById('txt-faixa-pendentes').textContent =
+            total === 1 ? '1 cadastro aguardando aprovação' : `${total} cadastros aguardando aprovação`;
+    }
+    const lista = document.getElementById('lista-pendentes-cadastro');
+	if (!podeVer) lista.style.display = 'none';
+	else if (lista.style.display !== 'none') renderizarListaPendentesSaaS();
+}
+
+function renderizarListaPendentesSaaS() {
+    const lista = document.getElementById('lista-pendentes-cadastro');
+    if (!lista) return;
+    lista.innerHTML = Object.entries(cadastrosPendentesGlobal || {})
+        .filter(([uid, p]) => p.emailConfirmado !== false).map(([uid, p]) => `
+        <div style="background:${document.body.classList.contains('dark-mode') ? '#1f2937' : '#fff'}; border:1px solid #e5e5e5; border-radius:12px; padding:14px 16px; margin-bottom:10px; cursor:pointer;" onclick="abrirCadastroPendenteSaaS('${uid}')">
+            <strong style="color:${document.body.classList.contains('dark-mode') ? '#f9fafb' : '#111'};">${p.nomeCompleto || ''}</strong> <span style="color:${document.body.classList.contains('dark-mode') ? '#d1d5db' : '#111'};">(${p.apelido || ''})</span><br>
+            <span style="font-size:13px; color:${document.body.classList.contains('dark-mode') ? '#d1d5db' : '#555'};">${p.email || ''} • ${formatarWhatsAppSaaS(p.whatsapp)}<br>
+            Solicitado em ${p.solicitadoEm ? new Date(p.solicitadoEm).toLocaleDateString('pt-BR') + ' às ' + new Date(p.solicitadoEm).toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'}) : ''}</span>
+        </div>`).join('');
+}
+
+function abrirFilaPendentesSaaS() {
+    const lista = document.getElementById('lista-pendentes-cadastro');
+    if (!lista) return;
+    const aberta = lista.style.display !== 'none';
+    if (aberta) { lista.style.display = 'none'; return; }
+    renderizarListaPendentesSaaS();
+    lista.style.display = '';
+}
+
+// Classe do jogador em botõezinhos: guarda no campo escondido
+// e acende o botão escolhido.
+function selecionarClasseJogadorSaaS(classe) {
+    const campo = document.getElementById('inp-classe-jog');
+    if (campo) campo.value = classe;
+    document.querySelectorAll('.chip-classe-jog').forEach(chip => {
+        chip.classList.toggle('ativo', chip.getAttribute('data-classe') === classe);
+    });
+}
+
+
+// Monta a parte comum da tela de cadastro conforme o modo:
+// 'novo', 'editar' ou 'pendente'. Define tudo, ligado e desligado,
+// sempre do zero, para um modo não vazar para o outro.
+function montarTelaCadastroSaaS(modo, pedido) {
+    const ehPendente = modo === 'pendente';
+    const ehEditar = modo === 'editar';
+
+    document.getElementById('titulo-form-jog').textContent =
+        ehPendente ? 'Cadastro Aguardando Aprovação' :
+        ehEditar ? 'Editar Jogador' : 'Novo Cadastro';
+
+    const subtitulo = document.getElementById('subtitulo-form-jog');
+    const quando = ehPendente && pedido && pedido.solicitadoEm ? new Date(pedido.solicitadoEm) : null;
+    subtitulo.textContent = quando ? 'Solicitado em ' + quando.toLocaleDateString('pt-BR') + ' às ' + quando.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'}) : '';
+    subtitulo.style.display = quando ? '' : 'none';
+
+    document.getElementById('selo-pendente-jog').style.display = ehPendente ? '' : 'none';
+    document.getElementById('decidir-depois-jogador').style.display = ehPendente ? '' : 'none';
+	// Gerar nova senha temporária: só na edição de quem ainda não entrou
+	const idEdicaoAtual = document.getElementById('chave-edicao-jog').value;
+	const jogadorEdicao = idEdicaoAtual ? (jogadoresGlobal || {})[idEdicaoAtual] : null;
+	document.getElementById('gerar-nova-senha-jogador').style.display =
+		(ehEditar && jogadorEdicao && !jogadorEdicao.authUid) ? '' : 'none';
+    document.getElementById('check-ativo-jog').style.display = ehEditar ? 'block' : 'none';
+    document.getElementById('inp-email-jog').readOnly = ehPendente;
+
+    const btnCancelar = document.getElementById('btn-cancelar-jogador');
+    btnCancelar.textContent = ehPendente ? 'Recusar' : 'Cancelar';
+    btnCancelar.style.backgroundColor = ehPendente ? '#dc3545' : '';
+    btnCancelar.style.color = ehPendente ? '#fff' : '';
+    btnCancelar.onclick = ehPendente ? recusarCadastroPendenteSaaS : fecharFormularioJogador;
+
+    const btnSalvar = document.getElementById('btn-salvar-jogador');
+    btnSalvar.textContent = ehPendente ? 'Aceitar' : 'Salvar Jogador';
+    btnSalvar.onclick = ehPendente ? aceitarCadastroPendenteSaaS : salvarJogador;
+}
+
+
+// Abre o pedido pendente na tela de cadastro, para aprovar ou recusar.
+// Lê da memória do core.js.
+let uidPendenteAberto = null;
+
+function abrirCadastroPendenteSaaS(uid) {
+    const pedido = (cadastrosPendentesGlobal || {})[uid];
+    if (!pedido) return;
+    uidPendenteAberto = uid;
+
+    document.getElementById('chave-edicao-jog').value = "";
+    document.getElementById('inp-nome-jog').value = pedido.nomeCompleto || "";
+    document.getElementById('inp-apelido-jog').value = pedido.apelido || "";
+    document.getElementById('inp-niver-jog').value = pedido.niver || "";
+    document.getElementById('inp-whats-jog').value = formatarWhatsAppSaaS(pedido.whatsapp);
+    document.getElementById('inp-email-jog').value = pedido.email || "";
+    document.getElementById('inp-socio-jog').value = "titular";
+    document.getElementById('inp-genero-jog').value = "NAO_INFORMAR";
+    document.getElementById('check-participa-ranking-jog').checked = true;
+    selecionarClasseJogadorSaaS(pedido.classe || "");
+    toggleCamposRankingSaaS(true);
+    document.querySelectorAll('input[name="perfisDinamicos"]').forEach(c => c.checked = false);
+    document.getElementById('check-ativo-jog').checked = true;
+    montarTelaCadastroSaaS('pendente', pedido);
+    document.getElementById('modal-form-jogador').style.display = 'flex';
+}
+
+// Aceitar o cadastro pendente: cria o jogador com os dados da tela,
+// ligado à conta de login dele, e tira o pedido da fila, tudo de uma vez.
+async function aceitarCadastroPendenteSaaS() {
+    const pedido = (cadastrosPendentesGlobal || {})[uidPendenteAberto];
+    if (!pedido) return showToast('Pedido não encontrado na fila.', 'warning');
+
+    const dados = lerDadosFormularioJogadorSaaS();
+    if (!dados) return;
+
+    const whatsLimpo = dados.whatsapp.replace(/\D/g, '');
+	const duplicado = Object.entries(jogadoresGlobal || {}).find(([id, j]) =>
+		(j.email || '').trim().toLowerCase() === dados.email ||
+		(j.whatsapp || '').replace(/\D/g, '') === whatsLimpo);
+	if (duplicado) {
+		const [idExistente, jogadorExistente] = duplicado;
+		showPrompt('Cadastro Duplicado',
+			`Já existe o jogador <b>${jogadorExistente.nomeCompleto || jogadorExistente.apelido}</b> com este e-mail ou WhatsApp neste clube.<br><br>Deseja vincular este login ao cadastro dele? O cadastro atual fica como está.`,
+			async () => {
+				try {
+					const atualizacoes = {};
+					atualizacoes[`${raizBanco}/jogadores/${idExistente}/authUid`] = pedido.authUid || uidPendenteAberto;
+					atualizacoes[`${raizBanco}/jogadores/${idExistente}/email`] = dados.email;
+					atualizacoes[`${raizBanco}/cadastros_pendentes/${uidPendenteAberto}`] = null;
+					await database.ref().update(atualizacoes);
+					uidPendenteAberto = null;
+					showToast('Login vinculado ao cadastro existente!', 'success');
+					fecharFormularioJogador();
+				} catch (e) {
+					showToast('Erro ao vincular o login.', 'error');
+				}
+			});
+		return;
+	}
+
+    dados.ativo = true;
+    dados.authUid = pedido.authUid || uidPendenteAberto;
+
+    try {
+        const novoId = database.ref(`${raizBanco}/jogadores`).push().key;
+        const atualizacoes = {};
+        atualizacoes[`${raizBanco}/jogadores/${novoId}`] = dados;
+        atualizacoes[`${raizBanco}/cadastros_pendentes/${uidPendenteAberto}`] = null;
+        await database.ref().update(atualizacoes);
+        await sincronizarJogadorRankingSaaS(novoId, dados);
+        uidPendenteAberto = null;
+        showToast('Cadastro aprovado!', 'success');
+        fecharFormularioJogador();
+    } catch (e) {
+        showToast('Erro ao aprovar o cadastro.', 'error');
+    }
+}
+
+// Recusar o cadastro pendente: confirma antes e apaga o pedido da fila.
+function recusarCadastroPendenteSaaS() {
+    const pedido = (cadastrosPendentesGlobal || {})[uidPendenteAberto];
+    if (!pedido) return showToast('Pedido não encontrado na fila.', 'warning');
+
+    showPrompt('Recusar Cadastro', `Deseja recusar o cadastro de <b>${pedido.nomeCompleto || pedido.email}</b>? O pedido será apagado.`, async () => {
+        try {
+            await database.ref(`${raizBanco}/cadastros_pendentes/${uidPendenteAberto}`).remove();
+            uidPendenteAberto = null;
+            showToast('Cadastro recusado.', 'success');
+            fecharFormularioJogador();
+        } catch (e) {
+            showToast('Erro ao recusar o cadastro.', 'error');
+        }
+    });
 }
 
 function mudarAbaJogadores(abaId) {
@@ -269,7 +489,7 @@ function limparTodosFiltrosPesquisaSaaS() {
     const elRankClasse = document.getElementById('filtro-ranking-classe');
 
     if (elBusca) elBusca.value = '';
-    if (elStatus) elStatus.value = 'ativos';
+    if (elStatus) elStatus.value = 'todos';
     if (elVinculo) elVinculo.value = 'todos';
     if (elGenero) elGenero.value = 'todos';
     if (elRankAtivo) elRankAtivo.value = 'todos';
@@ -297,7 +517,12 @@ function popularDropdownPerfisFiltroSaaS() {
     if (!containerFiltro || !perfisConfigGlobal) return;
     
     const chavesPerfis = Object.keys(perfisConfigGlobal);
-    if (chavesPerfis.length === 0) return;
+	if (chavesPerfis.length === 0) return;
+
+	// Se a lista de perfis não mudou, não reconstrói (evita travamento)
+	const assinaturaPerfis = chavesPerfis.join('|');
+	if (containerFiltro.dataset.assinaturaPerfis === assinaturaPerfis) return;
+	containerFiltro.dataset.assinaturaPerfis = assinaturaPerfis;
     
     const marcadosAntes = Array.from(containerFiltro.querySelectorAll('input:checked')).map(c => c.value);
     containerFiltro.innerHTML = '';
@@ -390,7 +615,7 @@ function acaoBloquearKebab(id) {
     if (jogadoresGlobal[id]) bloquearJogadorRapido(id, jogadoresGlobal[id].ativo !== false); 
 }
 
-function acaoWhatsAppKebab(id) { 
+function acaoWhatsAppKebab(id) {  
     if (jogadoresGlobal[id]) chamarWhatsAppJogador(jogadoresGlobal[id].whatsapp || ''); 
 }
 
@@ -401,7 +626,7 @@ function acaoExcluirKebab(id, nomeReal) {
 function renderizarCheckboxesPerfis() {
     const container = document.getElementById('roles-grid-container');
     if (!container) return;
-    
+
     container.innerHTML = '';
     Object.keys(perfisConfigGlobal).forEach(nomePerfil => {
         const label = document.createElement('label');
@@ -431,17 +656,17 @@ function abrirFormularioNovoJogador() {
     document.getElementById('inp-socio-jog').value = "titular"; 
     document.getElementById('inp-genero-jog').value = "NAO_INFORMAR";
     document.getElementById('check-participa-ranking-jog').checked = true;
-    document.getElementById('inp-classe-jog').value = "";
+    selecionarClasseJogadorSaaS("");
     
     toggleCamposRankingSaaS(true);
 
     document.querySelectorAll('input[name="perfisDinamicos"]').forEach(c => c.checked = false);
     
     document.getElementById('check-ativo-jog').checked = true; 
-    document.getElementById('check-ativo-jog').style.display = 'none'; 
-    
-    atualizarFaixaStatus();
-    document.getElementById('modal-form-jogador').style.display = 'flex';
+
+	montarTelaCadastroSaaS('novo');
+	atualizarFaixaStatus();
+	document.getElementById('modal-form-jogador').style.display = 'flex';
 }
 
 function abrirFormularioEdicao(idFirebase, dados) {
@@ -450,14 +675,14 @@ function abrirFormularioEdicao(idFirebase, dados) {
     document.getElementById('inp-nome-jog').value = dados.nomeCompleto || "";
     document.getElementById('inp-apelido-jog').value = dados.apelido || "";
     document.getElementById('inp-niver-jog').value = dados.niver || "";
-    document.getElementById('inp-whats-jog').value = dados.whatsapp || "";
+    document.getElementById('inp-whats-jog').value = formatarWhatsAppSaaS(dados.whatsapp);
     document.getElementById('inp-email-jog').value = dados.email || "";
     document.getElementById('inp-socio-jog').value = dados.socio || "titular";
     document.getElementById('inp-genero-jog').value = dados.genero || "NAO_INFORMAR";
     
     const participaRanking = (dados.participaRanking !== false);
     document.getElementById('check-participa-ranking-jog').checked = participaRanking;
-    document.getElementById('inp-classe-jog').value = dados.classe || "";
+    selecionarClasseJogadorSaaS(dados.classe || "");
     
     toggleCamposRankingSaaS(participaRanking);
 
@@ -465,11 +690,11 @@ function abrirFormularioEdicao(idFirebase, dados) {
         c.checked = !!(dados.perfis && dados.perfis[c.value]);
     });
     
-    document.getElementById('check-ativo-jog').style.display = 'block'; 
     document.getElementById('check-ativo-jog').checked = dados.ativo !== false;
-    
-    atualizarFaixaStatus();
-    document.getElementById('modal-form-jogador').style.display = 'flex';
+
+	montarTelaCadastroSaaS('editar');
+	atualizarFaixaStatus();
+	document.getElementById('modal-form-jogador').style.display = 'flex';
 }
 
 
@@ -523,74 +748,214 @@ async function sincronizarJogadorRankingSaaS(idJogador, dados) {
 }
 
 
-async function salvarJogador() {
-    const nomeRaw = document.getElementById('inp-nome-jog').value.trim().toUpperCase(); 
+// Leitura única dos campos da tela de cadastro, com validação.
+// Usada pelo Salvar e pelo Aceitar pendente. Retorna null se inválido.
+function lerDadosFormularioJogadorSaaS() {
+    const nomeRaw = document.getElementById('inp-nome-jog').value.trim().toUpperCase();
     let apelidoRaw = document.getElementById('inp-apelido-jog').value.trim();
-    const niver = document.getElementById('inp-niver-jog').value.trim(); 
+    const niver = document.getElementById('inp-niver-jog').value.trim();
     const whatsapp = document.getElementById('inp-whats-jog').value.trim();
-    const email = document.getElementById('inp-email-jog').value.trim().toLowerCase(); 
+    const email = document.getElementById('inp-email-jog').value.trim().toLowerCase();
     const socio = document.getElementById('inp-socio-jog').value;
     const genero = document.getElementById('inp-genero-jog').value;
     const participaRanking = document.getElementById('check-participa-ranking-jog').checked;
-    const classe = document.getElementById('inp-classe-jog').value; 
+    const classe = document.getElementById('inp-classe-jog').value;
     const isAtivo = document.getElementById('check-ativo-jog').checked;
 
-    const whatsLimpo = whatsapp.replace(/\D/g, '');
+    const whatsLimpo = normalizarWhatsAppSaaS(whatsapp);
+	const whatsValido = whatsLimpo.length === 11 ||
+		(whatsapp.trim().startsWith('+') && whatsLimpo.length >= 12 && whatsLimpo.length <= 15);
 
-    if (!nomeRaw || !apelidoRaw || !whatsapp) {
-        return showToast("Nome, Apelido e WhatsApp são obrigatórios.", 'warning');
-    }
+	if (!nomeRaw || !apelidoRaw || !whatsapp || !email) {
+			showToast("Nome, Apelido, WhatsApp e E-mail são obrigatórios.", 'warning');
+			return null;
+		}
 
-    if (whatsLimpo.length !== 11) {
-        return showToast("Digite um WhatsApp do jogador válido com DDD (ex: 41999998888).", "warning");
-    }
-    
+	if (!whatsValido) {
+		showToast("Digite um WhatsApp do jogador válido com DDD (ex: 41999998888).", "warning");
+		return null;
+	}
+
     apelidoRaw = apelidoRaw.toLowerCase().replace(/\b\w/g, l => l.toUpperCase());
 
     const perfisObj = {};
     document.querySelectorAll('input[name="perfisDinamicos"]:checked').forEach(c => perfisObj[c.value] = true);
-    
-    const dadosSalvar = { 
-        nomeCompleto: nomeRaw, 
-        apelido: apelidoRaw, 
-        socio, 
+
+    return {
+        nomeCompleto: nomeRaw,
+        apelido: apelidoRaw,
+        socio,
         genero,
         participaRanking,
-        classe, 
-        niver, 
-        whatsapp, 
-        email, 
-        ativo: isAtivo, 
-        perfis: perfisObj 
+        classe,
+        niver,
+        whatsapp: whatsLimpo,
+        email,
+        ativo: isAtivo,
+        perfis: perfisObj
     };
-    
-    const refJogadores = `${raizBanco}/jogadores`;
+}
 
-    if (modoEdicao) {
-        const idEdicao = document.getElementById('chave-edicao-jog').value;
-        if (jogadoresGlobal[idEdicao] && jogadoresGlobal[idEdicao].senha) {
-            dadosSalvar.senha = jogadoresGlobal[idEdicao].senha;
-        }
-        
-        try { 
-            await database.ref(`${refJogadores}/${idEdicao}`).update(dadosSalvar); 
-            await sincronizarJogadorRankingSaaS(idEdicao, dadosSalvar);
-            showToast("Cadastro atualizado!", "success"); 
-            fecharFormularioJogador(); 
-        } catch(e) { 
-            showToast("Erro ao atualizar.", "error"); 
-        }
+// Janela da senha temporária: gestor marca WhatsApp, e-mail ou os dois
+// e clica em Enviar. As caixinhas começam vazias e o botão Enviar
+// só acende com pelo menos uma marcada. Quem envia é o gestor.
+let senhaTemporariaPendenteSaaS = null;
+
+function mostrarSenhaTemporariaSaaS(dados, senhaTemporaria) {
+    senhaTemporariaPendenteSaaS = { dados, senhaTemporaria };
+    fecharJanelaSenhaTemporariaSaaS();
+
+    const janela = document.createElement('div');
+    janela.id = 'janela-senha-temporaria';
+    janela.style.cssText = 'position:fixed; inset:0; background:rgba(0,0,0,.55); display:flex; align-items:center; justify-content:center; z-index:999999; padding:16px;';
+    janela.innerHTML = `
+        <div style="background:${document.body.classList.contains('dark-mode') ? '#1f2937' : '#fff'}; border-radius:20px; overflow:hidden; width:100%; max-width:420px; text-align:center; box-shadow:0 20px 50px rgba(0,0,0,.3);">
+            <div style="background:linear-gradient(135deg,#166534 0%,#22c55e 100%); color:#fff; padding:22px; font-size:22px; font-weight:800;">Senha Temporária</div>
+            <div style="padding:24px;">
+                <div style="color:${document.body.classList.contains('dark-mode') ? '#d1d5db' : '#555'}; font-weight:700;">${dados.nomeCompleto}</div>
+                <div style="font-size:30px; font-weight:800; letter-spacing:3px; margin:14px 0 20px; color:#166534;">${senhaTemporaria}</div>
+                <div style="text-align:left; font-weight:700; margin-bottom:10px; color:${document.body.classList.contains('dark-mode') ? '#d1d5db' : '#111'};">Enviar para o jogador por:</div>
+                <label style="display:flex; gap:10px; align-items:center; text-align:left; padding:13px 14px; border:1.5px solid #25d366; background:rgba(37,211,102,.08); border-radius:12px; margin-bottom:10px; cursor:pointer;">
+                    <input id="chk-enviar-senha-whats" type="checkbox" onchange="atualizarBotaoEnviarSenhaSaaS()" style="width:20px; height:20px; accent-color:#25d366;">
+                    <span><b style="color:${document.body.classList.contains('dark-mode') ? '#d1d5db' : '#111'};">WhatsApp</b><br><span style="color:#666; font-size:14px;">${formatarWhatsAppSaaS(dados.whatsapp)}</span></span>
+                </label>
+                <label style="display:flex; gap:10px; align-items:center; text-align:left; padding:13px 14px; border:1.5px solid #0d6efd; background:rgba(13,110,253,.07); border-radius:12px; margin-bottom:18px; cursor:pointer;">
+                    <input id="chk-enviar-senha-email" type="checkbox" onchange="atualizarBotaoEnviarSenhaSaaS()" style="width:20px; height:20px; accent-color:#0d6efd;">
+                    <span><b style="color:${document.body.classList.contains('dark-mode') ? '#d1d5db' : '#111'};">E-mail</b><br><span style="color:#666; font-size:14px;">${dados.email}</span></span>
+                </label>
+                <button id="btn-enviar-senha" type="button" disabled onclick="enviarSenhaTemporariaSelecionadosSaaS()" style="width:100%; padding:15px; border:none; border-radius:12px; background:#9ca3af; color:#fff; font-size:17px; font-weight:800; cursor:not-allowed;">Enviar</button>
+                <div onclick="fecharJanelaSenhaTemporariaSaaS()" style="margin-top:16px; color:#888; font-size:15px; cursor:pointer;">Fechar sem enviar</div>
+            </div>
+        </div>`;
+    document.body.appendChild(janela);
+}
+
+function atualizarBotaoEnviarSenhaSaaS() {
+    const ativo = document.getElementById('chk-enviar-senha-whats').checked ||
+        document.getElementById('chk-enviar-senha-email').checked;
+    const btn = document.getElementById('btn-enviar-senha');
+    btn.disabled = !ativo;
+    btn.style.background = ativo ? 'linear-gradient(135deg,#166534 0%,#22c55e 100%)' : '#9ca3af';
+    btn.style.cursor = ativo ? 'pointer' : 'not-allowed';
+}
+
+function fecharJanelaSenhaTemporariaSaaS() {
+    const janela = document.getElementById('janela-senha-temporaria');
+    if (janela) janela.remove();
+}
+
+function mensagemSenhaTemporariaSaaS() {
+    const { dados, senhaTemporaria } = senhaTemporariaPendenteSaaS;
+
+    let nomeClube = '';
+    const elNomeClube = document.getElementById('txt-nome-clube');
+    if (elNomeClube && elNomeClube.textContent && elNomeClube.textContent.trim() !== 'Carregando...') {
+        nomeClube = elNomeClube.textContent.trim().toUpperCase();
     } else {
-        try { 
+        const salvo = localStorage.getItem('setpoint_jogador_clube_nome');
+        if (salvo && salvo.trim()) nomeClube = salvo.trim().toUpperCase();
+    }
+
+    return `🎾 *${nomeClube}*\n` +
+        `*Seu acesso foi criado!*\n\n` +
+        `Olá, ${dados.apelido}! 👋\n` +
+        `Seu cadastro já está pronto.\n` +
+        `Acesse o app SetPoint Gestor:\n\n` +
+        `📧 E-mail: ${dados.email}\n` +
+        `🔑 Senha temporária: ${senhaTemporaria}\n\n` +
+        `Na primeira entrada, o sistema pede para você criar a sua senha definitiva.\n\n` +
+        `_Bem-vindo e bom jogo!_ 🎾`;
+}
+
+function enviarSenhaTemporariaSelecionadosSaaS() {
+    const { dados } = senhaTemporariaPendenteSaaS;
+    const chkWhats = document.getElementById('chk-enviar-senha-whats');
+    const chkEmail = document.getElementById('chk-enviar-senha-email');
+    const mensagem = mensagemSenhaTemporariaSaaS();
+
+    if (chkWhats.checked && chkEmail.checked) {
+        // Os dois marcados: abre o WhatsApp primeiro e deixa a janela
+        // aberta para enviar o e-mail ao voltar, um de cada vez.
+        const digitos = dados.whatsapp.replace(/\D/g, '');
+        const numero = digitos.length > 11 ? digitos : '55' + digitos;
+        chkWhats.checked = false;
+        chkWhats.disabled = true;
+        document.getElementById('btn-enviar-senha').textContent = 'Enviar e-mail';
+        window.location.href = `whatsapp://send?phone=${numero}&text=${encodeURIComponent(mensagem)}`;
+        return;
+    }
+
+    if (chkWhats.checked) {
+        const digitos = dados.whatsapp.replace(/\D/g, '');
+        const numero = digitos.length > 11 ? digitos : '55' + digitos;
+        window.location.href = `whatsapp://send?phone=${numero}&text=${encodeURIComponent(mensagem)}`;
+    }
+    if (chkEmail.checked) {
+        const assunto = encodeURIComponent('Seu acesso ao SetPoint Gestor');
+        const mensagemEmail = mensagem.replace(/[*_]/g, '');
+        window.open(`mailto:${dados.email}?subject=${assunto}&body=${encodeURIComponent(mensagemEmail)}`, '_self');
+    }
+    fecharJanelaSenhaTemporariaSaaS();
+}
+
+async function salvarJogador() {
+    const dadosSalvar = lerDadosFormularioJogadorSaaS();
+    if (!dadosSalvar) return;
+
+    const idEdicao = modoEdicao ? document.getElementById('chave-edicao-jog').value : null;
+    const existente = idEdicao ? (jogadoresGlobal || {})[idEdicao] : null;
+
+    const emailDuplicado = Object.entries(jogadoresGlobal || {}).some(([id, j]) =>
+        id !== idEdicao && (j.email || '').trim().toLowerCase() === dadosSalvar.email);
+    if (emailDuplicado) {
+        return showToast('Já existe jogador com este e-mail neste clube.', 'warning');
+    }
+
+    // Jogador ainda sem conta: gera senha temporária e guarda só a
+	// impressão digital. A conta nasce na primeira entrada dele,
+	// já com a senha definitiva que ele criar.
+	let senhaTemporaria = null;
+	if (!existente || !existente.authUid) {
+		const gerada = await gerarSenhaTemporariaJogadorSaaS();
+		dadosSalvar.senhaTemporariaHash = gerada.senhaTemporariaHash;
+		senhaTemporaria = gerada.senhaTemporaria;
+	}
+
+    const refJogadores = `${raizBanco}/jogadores`;
+    try {
+        let idJogador = idEdicao;
+        if (modoEdicao) {
+            await database.ref(`${refJogadores}/${idEdicao}`).update(dadosSalvar);
+        } else {
             const novaRef = database.ref(refJogadores).push();
-            await novaRef.set(dadosSalvar); 
-            await sincronizarJogadorRankingSaaS(novaRef.key, dadosSalvar);
-            showToast("Jogador cadastrado!", "success"); 
-            fecharFormularioJogador(); 
-            document.getElementById('busca-jogador').value = ""; 
-        } catch(e) { 
-            showToast("Erro ao cadastrar.", "error"); 
+            await novaRef.set(dadosSalvar);
+            idJogador = novaRef.key;
+            document.getElementById('busca-jogador').value = "";
         }
+        await sincronizarJogadorRankingSaaS(idJogador, dadosSalvar);
+        showToast(modoEdicao ? "Cadastro atualizado!" : "Jogador cadastrado!", "success");
+        fecharFormularioJogador();
+        if (senhaTemporaria) mostrarSenhaTemporariaSaaS(dadosSalvar, senhaTemporaria);
+    } catch (e) {
+        showToast("Erro ao salvar o cadastro.", "error");
+    }
+}
+
+// Gera uma senha temporária nova para jogador que ainda não entrou.
+// A antiga deixa de valer na hora. Abre a mesma janela de envio.
+async function gerarNovaSenhaTemporariaSaaS() {
+    const idJogador = document.getElementById('chave-edicao-jog').value;
+    const jogador = idJogador ? (jogadoresGlobal || {})[idJogador] : null;
+    if (!jogador || jogador.authUid) return;
+
+    const gerada = await gerarSenhaTemporariaJogadorSaaS();
+    try {
+        await database.ref(`${raizBanco}/jogadores/${idJogador}/senhaTemporariaHash`)
+            .set(gerada.senhaTemporariaHash);
+        fecharFormularioJogador();
+        mostrarSenhaTemporariaSaaS(jogador, gerada.senhaTemporaria);
+    } catch (e) {
+        showToast('Erro ao gerar a nova senha temporária.', 'error');
     }
 }
 
@@ -610,19 +975,11 @@ function atualizarFaixaStatus() {
 
 document.addEventListener('DOMContentLoaded', () => {
     const inpNiver = document.getElementById('inp-niver-jog'); 
-    const inpWhats = document.getElementById('inp-whats-jog');
-    
+       
     if (inpNiver) { 
         inpNiver.addEventListener('input', function(e) { 
             let x = e.target.value.replace(/\D/g, '').match(/(\d{0,2})(\d{0,2})(\d{0,4})/); 
             e.target.value = !x[2] ? x[1] : x[1] + '/' + x[2] + (x[3] ? '/' + x[3] : ''); 
-        }); 
-    }
-    
-    if (inpWhats) { 
-        inpWhats.addEventListener('input', function(e) { 
-            let x = e.target.value.replace(/\D/g, '').match(/(\d{0,2})(\d{0,5})(\d{0,4})/); 
-            e.target.value = !x[2] ? x[1] : '(' + x[1] + ') ' + x[2] + (x[3] ? '-' + x[3] : ''); 
         }); 
     }
 });
@@ -639,7 +996,7 @@ async function bloquearJogadorRapido(id, statusAtual) {
 function chamarWhatsAppJogador(num) { 
     if (!num) return showToast('Sócio sem telefone.', 'warning'); 
     const limpo = num.replace(/\D/g, ''); 
-    window.open(`https://wa.me/${limpo.startsWith('55') ? limpo : '55' + limpo}`, '_blank'); 
+    window.open(`https://wa.me/${limpo.length > 11 ? limpo : '55' + limpo}`, '_blank');  
 }
 
 function confirmarExclusaoJogador(id, nome) {

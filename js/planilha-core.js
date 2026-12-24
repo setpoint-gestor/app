@@ -84,14 +84,11 @@ function atualizarCrachasCabecalhoSocioSaaS() {
     Object.keys(perfis).forEach(p => {
         if (perfis[p] === true) {
             let corPerfil = '#6c757d';
-            let abrevPerfil = p.substring(0, 5);
-            
-            if (p === 'Admin') { corPerfil = '#dc3545'; abrevPerfil = 'Admin'; }
-            else if (p === 'Professor') { corPerfil = '#198754'; abrevPerfil = 'Prof'; }
-            else if (p === 'Financeiro') { corPerfil = '#007bff'; abrevPerfil = 'Fin'; }
-            else if (p === 'Árbitro') { corPerfil = '#fd7e14'; abrevPerfil = 'Árbit'; }
-            else if (p === 'Manutenção') { corPerfil = '#6f42c1'; abrevPerfil = 'Manut'; }
 
+            const perfilCfg = (typeof configRegrasGlobal !== 'undefined' && configRegrasGlobal && configRegrasGlobal.Perfis) ? configRegrasGlobal.Perfis[p] : null;
+            let abrevPerfil = (perfilCfg && perfilCfg.abreviacao) ? perfilCfg.abreviacao : p.substring(0, 5);
+            if (perfilCfg && perfilCfg.cor) corPerfil = perfilCfg.cor;
+            
             badgesHtml += `<span class="badge" style="background-color: ${corPerfil};">${abrevPerfil}</span>`;
         }
     }); 
@@ -2006,7 +2003,10 @@ function abrirSheetPerfil() {
     if (typeof isGestorLogado !== 'undefined' && isGestorLogado) return;
     
     const sheet = document.getElementById('sheet-perfil-jogador');
-    if (!sheet) return;
+	if (!sheet) return;
+
+	// Botão do Painel de Controle parcial, só para quem tem chave
+	if (typeof atualizarBotaoPainelSaaS === 'function') atualizarBotaoPainelSaaS();
 
     let nomeExibicao = "Jogador";
     let clubeExibicao = "Arena";
