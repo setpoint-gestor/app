@@ -10,7 +10,7 @@
     padding: 0 15px; 
     box-sizing: border-box; 
     overflow-x: auto; 
-    -webkit-overflow-scrolling: touch;  
+    -webkit-overflow-scrolling: touch;   
     scrollbar-width: none; 
 }
 
@@ -177,6 +177,11 @@
     display: block; 
 }
 
+/* Cartão com submenu aberto fica acima dos cartões vizinhos */
+.player-card:has(.dropdown-kebab.ativo) {
+    z-index: 1001;
+}
+
 .dropdown-item { 
     padding: 12px 15px; 
     font-size: 14px; 
@@ -265,21 +270,42 @@
     font-size: 18px; 
     font-weight: bold; 
     display: flex; 
-    justify-content: center; 
-    align-items: center; 
+	justify-content: space-between; 
+	align-items: center; 
+	padding-left: 24px;
+	padding-right: 24px; 
     position: relative; 
-    transition: background-color 0.3s; 
+    transition: background 0.3s;
+	width: 100%;
+	box-sizing: border-box; 
     margin: 0 !important;
-    border-radius: 20px 20px 0 0 !important;
+    border-radius: 12px 12px 0 0 !important;
     flex-shrink: 0 !important;
 }
 
 .faixa-verde { 
-    background-color: #28a745; 
+    background: linear-gradient(135deg, #166534 0%, #22c55e 100%);
 } 
 
 .faixa-vermelha { 
-    background-color: #dc3545; 
+    background: linear-gradient(135deg, #b02a37 0%, #dc3545 100%);
+}
+
+/* Classe do jogador em botõezinhos */
+.chip-classe-jog {
+    border: 1.5px solid #d1d5db;
+    color: #374151;
+    background: #fff;
+    border-radius: 999px;
+    padding: 7px 18px;
+    font-size: 14px;
+    cursor: pointer;
+}
+.chip-classe-jog.ativo {
+    border-color: #22c55e;
+    background: #22c55e;
+    color: #fff;
+    font-weight: bold;
 }
 
 .checkbox-status { 
@@ -307,34 +333,39 @@
 .modal-form-body {
     flex: 1 !important;
     overflow-y: auto !important;
-    padding: 18px 20px !important;
+    padding: 20px 24px 8px !important;
     display: flex !important;
     flex-direction: column !important;
-    gap: 12px !important;
+    gap: 0 !important;
 }
 
 .input-group { 
-    margin-bottom: 15px; 
+    margin-bottom: 13px; 
 } 
 
 .input-group label { 
     display: block; 
-    font-size: 14px; 
+    font-size: 13px; 
     font-weight: bold; 
-    color: #555; 
+    color: #444; 
     margin-bottom: 5px; 
 }
 
 .input-group input, 
 .input-group select { 
     width: 100%; 
-    padding: 12px; 
-    border: 1px solid #ddd; 
-    border-radius: 8px; 
+    padding: 10px 12px; 
+    border: 1px solid #d1d5db; 
+    border-radius: 10px; 
     font-size: 15px; 
     box-sizing: border-box; 
-    background: #f9f9f9; 
+    background: #f9fafb; 
     outline: none; 
+}
+
+.input-group input[readonly] {
+    background: #f3f4f6;
+    color: #6b7280;
 }
 
 .input-group input:focus, 
@@ -1002,7 +1033,7 @@ body.dark-mode .modern-select:disabled {
 
 body.dark-mode .bloco-ranking-filtro {
     background: rgba(245, 158, 11, 0.12) !important;
-    border-color: rgba(245, 158, 11, 0.3) !important;
+    border-color: rgba(245, 158, 11, 0.3) !important; 
 }
 
 body.dark-mode .ranking-sublabel {

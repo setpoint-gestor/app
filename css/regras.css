@@ -779,6 +779,21 @@ body.dark-mode .sub-item-desc {
     font-size: 20px; 
 }
 
+/* Modal de Permissões: corpo rola por dentro, botão sempre visível */
+#modal-editar-permissoes .saas-body {
+    overflow-y: auto;
+    min-height: 0;
+}
+
+/* Modal de Permissões: itens mais compactos para caber sem rolagem */
+#modal-editar-permissoes .ios-item-perm {
+    padding: 11px 20px;
+}
+#modal-editar-permissoes .sp-master-row {
+    padding: 12px 20px;
+    margin-bottom: 14px;
+}
+
 /* ======================================================== */
 /* 🌓 SUPORTE AO MODO ESCURO (DARK MODE)                    */
 /* ======================================================== */
