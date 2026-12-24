@@ -221,33 +221,42 @@ async function aceitarCadastroPendenteSaaS() {
     const dados = lerDadosFormularioJogadorSaaS();
     if (!dados) return;
 
-    const whatsLimpo = dados.whatsapp.replace(/\D/g, '');
-	const duplicado = Object.entries(jogadoresGlobal || {}).find(([id, j]) =>
-		(j.email || '').trim().toLowerCase() === dados.email ||
-		(j.whatsapp || '').replace(/\D/g, '') === whatsLimpo);
-	if (duplicado) {
-		const [idExistente, jogadorExistente] = duplicado;
-		showPrompt('Cadastro Duplicado',
-			`Já existe o jogador <b>${jogadorExistente.nomeCompleto || jogadorExistente.apelido}</b> com este e-mail ou WhatsApp neste clube.<br><br>Deseja vincular este login ao cadastro dele? O cadastro atual fica como está.`,
-			async () => {
-				try {
-					const atualizacoes = {};
-					atualizacoes[`${raizBanco}/jogadores/${idExistente}/authUid`] = pedido.authUid || uidPendenteAberto;
-					atualizacoes[`${raizBanco}/jogadores/${idExistente}/email`] = dados.email;
-					atualizacoes[`${raizBanco}/cadastros_pendentes/${uidPendenteAberto}`] = null;
-					await database.ref().update(atualizacoes);
-					uidPendenteAberto = null;
-					showToast('Login vinculado ao cadastro existente!', 'success');
-					fecharFormularioJogador();
-				} catch (e) {
-					showToast('Erro ao vincular o login.', 'error');
-				}
-			});
-		return;
-	}
+    const duplicado = Object.entries(jogadoresGlobal || {}).find(([id, j]) =>
+        (j.email || '').trim().toLowerCase() === dados.email);
+    if (duplicado) {
+        const [idExistente, jogadorExistente] = duplicado;
+        showPrompt('Cadastro Duplicado',
+            `Já existe o jogador <b>${jogadorExistente.nomeCompleto || jogadorExistente.apelido}</b> com este e-mail neste clube.<br><br>Deseja vincular este login ao cadastro dele? Este login passa a abrir o cadastro dele.`,
+            async () => {
+                try {
+                    const atualizacoes = {};
+                    atualizacoes[`${raizBanco}/jogadores/${idExistente}/authUid`] = pedido.authUid || uidPendenteAberto;
+                    atualizacoes[`${raizBanco}/jogadores/${idExistente}/email`] = dados.email;
+                    if (pedido.fcmToken) {
+                        atualizacoes[`${raizBanco}/jogadores/${idExistente}/fcmToken`] = pedido.fcmToken;
+                        atualizacoes[`${raizBanco}/jogadores/${idExistente}/fcmTokens/${pedido.fcmToken}`] = true;
+                    }
+                    atualizacoes[`${raizBanco}/cadastros_pendentes/${uidPendenteAberto}`] = null;
+                    await database.ref().update(atualizacoes);
+                    if (pedido.fcmToken && typeof enviarPushParaAtletaSaaS === 'function') {
+                        enviarPushParaAtletaSaaS(idExistente, '🎾 Cadastro aprovado!', 'Seu cadastro foi aprovado. Já pode entrar no clube.', { tipo: 'CADASTRO_APROVADO', email: dados.email });
+                    }
+                    uidPendenteAberto = null;
+                    showToast('Login vinculado ao cadastro existente!', 'success');
+                    fecharFormularioJogador();
+                } catch (e) {
+                    showToast('Erro ao vincular o login.', 'error');
+                }
+            });
+        return;
+    }
 
     dados.ativo = true;
     dados.authUid = pedido.authUid || uidPendenteAberto;
+    if (pedido.fcmToken) {
+        dados.fcmToken = pedido.fcmToken;
+        dados.fcmTokens = { [pedido.fcmToken]: true };
+    }
 
     try {
         const novoId = database.ref(`${raizBanco}/jogadores`).push().key;
@@ -256,6 +265,9 @@ async function aceitarCadastroPendenteSaaS() {
         atualizacoes[`${raizBanco}/cadastros_pendentes/${uidPendenteAberto}`] = null;
         await database.ref().update(atualizacoes);
         await sincronizarJogadorRankingSaaS(novoId, dados);
+        if (pedido.fcmToken && typeof enviarPushParaAtletaSaaS === 'function') {
+            enviarPushParaAtletaSaaS(novoId, '🎾 Cadastro aprovado!', 'Seu cadastro foi aprovado. Já pode entrar no clube.', { tipo: 'CADASTRO_APROVADO', email: dados.email });
+        }
         uidPendenteAberto = null;
         showToast('Cadastro aprovado!', 'success');
         fecharFormularioJogador();
@@ -264,6 +276,7 @@ async function aceitarCadastroPendenteSaaS() {
     }
 }
 
+
 // Recusar o cadastro pendente: confirma antes e apaga o pedido da fila.
 function recusarCadastroPendenteSaaS() {
     const pedido = (cadastrosPendentesGlobal || {})[uidPendenteAberto];
@@ -271,7 +284,12 @@ function recusarCadastroPendenteSaaS() {
 
     showPrompt('Recusar Cadastro', `Deseja recusar o cadastro de <b>${pedido.nomeCompleto || pedido.email}</b>? O pedido será apagado.`, async () => {
         try {
+            const fcmTokenPedido = pedido.fcmToken || null;
+            const emailPedido = pedido.email || '';
             await database.ref(`${raizBanco}/cadastros_pendentes/${uidPendenteAberto}`).remove();
+            if (fcmTokenPedido && typeof dispararPushCloudflare === 'function') {
+                dispararPushCloudflare(fcmTokenPedido, '🎾 Cadastro não aprovado', 'Seu cadastro não foi aprovado neste clube. Fale com a secretaria para mais informações.', { tipo: 'CADASTRO_RECUSADO', email: emailPedido }, null);
+            }
             uidPendenteAberto = null;
             showToast('Cadastro recusado.', 'success');
             fecharFormularioJogador();
@@ -280,6 +298,7 @@ function recusarCadastroPendenteSaaS() {
         }
     });
 }
+
 
 function mudarAbaJogadores(abaId) {
     document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));

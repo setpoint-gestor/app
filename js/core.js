@@ -2929,6 +2929,48 @@ function processarCliqueNotificacaoPushSaaS(dados = {}) {
         abrirAprovacao();
         return;
     }
+	
+
+    if (dados.tipo === 'CADASTRO_APROVADO' || dados.tipo === 'CADASTRO_RECUSADO') {
+        const emailPedido = String(dados.email || '').trim().toLowerCase();
+        const emailAtual = auth.currentUser ? String(auth.currentUser.email || '').trim().toLowerCase() : '';
+
+        if (emailPedido && emailAtual === emailPedido) {
+            return;
+        }
+
+        localStorage.removeItem('jogadorLogadoId');
+        localStorage.removeItem('jogadorLogadoNome');
+        localStorage.removeItem('jogadorLogadoSocio');
+        localStorage.removeItem('jogadorLogadoClasse');
+        localStorage.removeItem('jogadorLogadoPerfis');
+        isGestorLogado = false;
+
+        const abrirLoginPedido = () => {
+            const clubeSalvoId = localStorage.getItem('setpoint_jogador_clube_id');
+            const clubeSalvoNome = localStorage.getItem('setpoint_jogador_clube_nome');
+            if (clubeSalvoId && clubeSalvoNome) {
+                clubeAtivoId = clubeSalvoId;
+                raizBanco = `Clubes/${clubeSalvoId}/sistemas`;
+                const elNomeClube = document.getElementById('nome-clube-encontrado');
+                if (elNomeClube) elNomeClube.textContent = clubeSalvoNome;
+                if (typeof iniciarOuvinteMestreSaaS === 'function') iniciarOuvinteMestreSaaS();
+            }
+            navegarApp('tela-jogador-login');
+            if (typeof trocarTabJogadorLogin === 'function') trocarTabJogadorLogin('login');
+            const campoEmail = document.getElementById('login-jogador-email');
+            if (campoEmail && emailPedido) campoEmail.value = emailPedido;
+            const campoSenha = document.getElementById('acesso_user');
+            if (campoSenha) {
+                campoSenha.value = '';
+                campoSenha.focus();
+            }
+        };
+
+        auth.signOut().catch(() => {}).finally(abrirLoginPedido);
+        return;
+    }
+
     
     // 🛡️ COBERTURA IMEDIATA (0MS): Pré-carrega os dados do push na RAM e abre o card pronto
     window.aberturaViaPushPendente = true;
