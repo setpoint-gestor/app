@@ -1044,5 +1044,36 @@
         "hora": 11
       }
     ]
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-25T21:22:12.645Z",
+    "dataLocal": "25/12/2026, 18:22:12",
+    "autor": "CARLOS TITULAR",
+    "acao": "EXCLUSÃO_AGENDAMENTO",
+    "motivo": "Excluído via Painel pelo Usuário",
+    "clube": "TESTE2026",
+    "quadra": "Quadra 1",
+    "horario": "15:00 - 17:00",
+    "duracao": "2 Horas",
+    "data": "27-12-2026",
+    "statusNoMomentoDaExclusao": "pendente",
+    "organizadorDaReserva": "CARLOS TITULAR",
+    "confirmacoes": {
+      "Bruno": false,
+      "Carlos": true
+    },
+    "jogadores": "Carlos, Bruno",
+    "jogadores_completo": "CARLOS TITULAR, BRUNO DE TESTE",
+    "slotsExcluidos": [
+      {
+        "dia": 7,
+        "hora": 15
+      },
+      {
+        "dia": 7,
+        "hora": 16
+      }
+    ]
   }
 ]
