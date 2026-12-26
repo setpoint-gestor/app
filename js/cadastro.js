@@ -212,10 +212,27 @@ function abrirCadastroPendenteSaaS(uid) {
     document.getElementById('modal-form-jogador').style.display = 'flex';
 }
 
+// Relê o pedido no banco e só mantém o endereço se ele não estiver
+// na carteira de nenhum jogador. Se estiver, o aparelho é de outra pessoa.
+async function obterPedidoPendenteAtualSaaS(uid) {
+    const snapshot = await database.ref(`${raizBanco}/cadastros_pendentes/${uid}`).once('value');
+    const pedido = snapshot.val();
+    if (!pedido || !pedido.fcmToken) return pedido;
+
+    const snapJogadores = await database.ref(`${raizBanco}/jogadores`).once('value');
+    const jogadores = snapJogadores.val() || {};
+    const aparelhoDeJogador = Object.values(jogadores).some(jogador =>
+        jogador && (jogador.fcmToken === pedido.fcmToken ||
+            (jogador.fcmTokens && jogador.fcmTokens[pedido.fcmToken]))
+    );
+
+    return aparelhoDeJogador ? { ...pedido, fcmToken: null } : pedido;
+}
+
 // Aceitar o cadastro pendente: cria o jogador com os dados da tela,
 // ligado à conta de login dele, e tira o pedido da fila, tudo de uma vez.
 async function aceitarCadastroPendenteSaaS() {
-    const pedido = (cadastrosPendentesGlobal || {})[uidPendenteAberto];
+    const pedido = await obterPedidoPendenteAtualSaaS(uidPendenteAberto);
     if (!pedido) return showToast('Pedido não encontrado na fila.', 'warning');
 
     const dados = lerDadosFormularioJogadorSaaS();
@@ -236,6 +253,7 @@ async function aceitarCadastroPendenteSaaS() {
                         atualizacoes[`${raizBanco}/jogadores/${idExistente}/fcmToken`] = pedido.fcmToken;
                         atualizacoes[`${raizBanco}/jogadores/${idExistente}/fcmTokens/${pedido.fcmToken}`] = true;
                     }
+                    atualizacoes[`${raizBanco}/membros/${pedido.authUid || uidPendenteAberto}`] = idExistente;
                     atualizacoes[`${raizBanco}/cadastros_pendentes/${uidPendenteAberto}`] = null;
                     await database.ref().update(atualizacoes);
                     if (pedido.fcmToken && typeof enviarPushParaAtletaSaaS === 'function') {
@@ -262,6 +280,7 @@ async function aceitarCadastroPendenteSaaS() {
         const novoId = database.ref(`${raizBanco}/jogadores`).push().key;
         const atualizacoes = {};
         atualizacoes[`${raizBanco}/jogadores/${novoId}`] = dados;
+        atualizacoes[`${raizBanco}/membros/${dados.authUid}`] = novoId;
         atualizacoes[`${raizBanco}/cadastros_pendentes/${uidPendenteAberto}`] = null;
         await database.ref().update(atualizacoes);
         await sincronizarJogadorRankingSaaS(novoId, dados);
@@ -284,8 +303,10 @@ function recusarCadastroPendenteSaaS() {
 
     showPrompt('Recusar Cadastro', `Deseja recusar o cadastro de <b>${pedido.nomeCompleto || pedido.email}</b>? O pedido será apagado.`, async () => {
         try {
-            const fcmTokenPedido = pedido.fcmToken || null;
-            const emailPedido = pedido.email || '';
+            const pedidoAtual = await obterPedidoPendenteAtualSaaS(uidPendenteAberto);
+            if (!pedidoAtual) return showToast('Pedido não encontrado na fila.', 'warning');
+            const fcmTokenPedido = pedidoAtual.fcmToken || null;
+            const emailPedido = pedidoAtual.email || '';
             await database.ref(`${raizBanco}/cadastros_pendentes/${uidPendenteAberto}`).remove();
             if (fcmTokenPedido && typeof dispararPushCloudflare === 'function') {
                 dispararPushCloudflare(fcmTokenPedido, '🎾 Cadastro não aprovado', 'Seu cadastro não foi aprovado neste clube. Fale com a secretaria para mais informações.', { tipo: 'CADASTRO_RECUSADO', email: emailPedido }, null);
@@ -294,7 +315,7 @@ function recusarCadastroPendenteSaaS() {
             showToast('Cadastro recusado.', 'success');
             fecharFormularioJogador();
         } catch (e) {
-            showToast('Erro ao recusar o cadastro.', 'error');
+            showToast('Erro ao recusar o cadastro.', 'error'); 
         }
     });
 }
@@ -952,6 +973,7 @@ async function salvarJogador() {
             document.getElementById('busca-jogador').value = "";
         }
         await sincronizarJogadorRankingSaaS(idJogador, dadosSalvar);
+        await sincronizarPrimeiroAcessoSaaS(idJogador, dadosSalvar);
         showToast(modoEdicao ? "Cadastro atualizado!" : "Jogador cadastrado!", "success");
         fecharFormularioJogador();
         if (senhaTemporaria) mostrarSenhaTemporariaSaaS(dadosSalvar, senhaTemporaria);
@@ -971,6 +993,7 @@ async function gerarNovaSenhaTemporariaSaaS() {
     try {
         await database.ref(`${raizBanco}/jogadores/${idJogador}/senhaTemporariaHash`)
             .set(gerada.senhaTemporariaHash);
+        await sincronizarPrimeiroAcessoSaaS(idJogador, { ...jogador, senhaTemporariaHash: gerada.senhaTemporariaHash });
         fecharFormularioJogador();
         mostrarSenhaTemporariaSaaS(jogador, gerada.senhaTemporaria);
     } catch (e) {
@@ -1033,6 +1056,10 @@ function confirmarExclusaoJogador(id, nome) {
                 : `${localStorage.getItem('jogadorLogadoNome') || "Administrador"} (Admin)`;
 
             await database.ref(`${raizBanco}/jogadores/${id}`).remove();
+            if (atletaObj.authUid) {
+                database.ref(`${raizBanco}/membros/${atletaObj.authUid}`).remove().catch(() => {});
+            }
+            await sincronizarPrimeiroAcessoSaaS(id, { ...atletaObj, senhaTemporariaHash: null }).catch(() => {});
             database.ref(`${raizBanco}/usuariosOnline/${id}`).remove().catch(() => {});
 
             const logExclusaoAdmin = {

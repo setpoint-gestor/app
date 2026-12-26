@@ -2135,6 +2135,9 @@ function deslogarJogadorSaaS() {
             localStorage.removeItem('jogadorLogadoSocio');
             localStorage.removeItem('jogadorLogadoClasse');
             localStorage.removeItem('jogadorLogadoPerfis');
+            if (typeof auth !== 'undefined' && auth.currentUser) {
+                auth.signOut().catch(() => {});
+            }
             showToast('Sessão encerrada.', 'success');
             setTimeout(() => window.location.href = window.location.pathname, 600); 
         }
