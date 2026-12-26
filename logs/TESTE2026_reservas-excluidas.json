@@ -1545,5 +1545,36 @@
     "jogadores": "Carla",
     "jogadores_completo": "CARLA DE TESTE (titular)",
     "slotsExcluidos": []
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-26T21:28:59.606Z",
+    "dataLocal": "26/12/2026, 18:28:59",
+    "autor": "DIANA DE TESTE",
+    "acao": "EXCLUSÃO_AGENDAMENTO",
+    "motivo": "Excluído via Painel pelo Usuário",
+    "clube": "TESTE2026",
+    "quadra": "Quadra 1",
+    "horario": "06:00 - 08:00",
+    "duracao": "2 Horas",
+    "data": "27-12-2026",
+    "statusNoMomentoDaExclusao": "pendente",
+    "organizadorDaReserva": "DIANA DE TESTE",
+    "confirmacoes": {
+      "Bruno": false,
+      "Diana": true
+    },
+    "jogadores": "Diana, Bruno",
+    "jogadores_completo": "DIANA DE TESTE, BRUNO DE TESTE",
+    "slotsExcluidos": [
+      {
+        "dia": 7,
+        "hora": 6
+      },
+      {
+        "dia": 7,
+        "hora": 7
+      }
+    ]
   }
 ]
