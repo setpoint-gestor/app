@@ -14,7 +14,7 @@
     --bg-celula-evento: #f3e8ff;       /* 🟣 Lilás suave oficial para intervalos de Datas Especiais */
     --txt-celula-evento: #6d28d9;
     --borda-celula-evento: #d8b4fe;
-    --txt-celula-tabela: #000000;
+    --txt-celula-tabela: #000000; 
 	
 	
 	/* 🎨 Gradientes Inteligentes para a Tela "Ver Detalhes" */
@@ -128,6 +128,22 @@ select.input-app:focus {
     background: white; 
 }
 
+/* Autocadastro: campos elásticos conforme a altura da tela,
+   com tamanho mínimo e máximo para não espremer nem esticar */
+#subtab-jogador-solicitar input.input-app,
+#subtab-jogador-solicitar select.input-app {
+    padding: clamp(9px, 1.15vh, 15px) 15px;
+    margin: clamp(4px, 0.65vh, 10px) 0;
+}
+#subtab-jogador-solicitar .btn-app {
+    padding: clamp(11px, 1.3vh, 15px);
+    margin: clamp(6px, 0.9vh, 10px) 0 4px 0;
+}
+/* Tela de login do jogador: respiro do cartão acompanha a altura da tela */
+#tela-jogador-login .container-central {
+    padding: clamp(16px, 3vh, 30px);
+}
+
 .btn-app { 
     width: 100%; 
     padding: 15px; 
@@ -219,7 +235,8 @@ select.input-app:focus {
 }
 
 .card-menu { 
-    background: white; 
+    position: relative;
+    background: white;  
     border-radius: 16px; 
     padding: clamp(8px, 1.5vh, 20px) 12px; 
     display: flex; 

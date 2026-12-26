@@ -1,1133 +1,6 @@
 [
   {
-    "origem": "manual",
-    "timestamp": "2026-12-03T19:58:10.243Z",
-    "dataLocal": "03/12/2026, 16:58:10",
-    "autor": "Administração (Gestor)",
-    "acao": "EXCLUSÃO_AGENDAMENTO",
-    "motivo": "Aula cancelada pelo Professor",
-    "clube": "TESTE2026",
-    "quadra": "Quadra 1",
-    "horario": "08:00 - 10:00",
-    "duracao": "2 Horas",
-    "data": "04-12-2026",
-    "statusNoMomentoDaExclusao": "confirmada",
-    "organizadorDaReserva": "Rildo",
-    "confirmacoes": {
-      "Rildo": true
-    },
-    "jogadores": "Aula",
-    "jogadores_completo": "Aula",
-    "slotsExcluidos": [
-      {
-        "dia": 5,
-        "hora": 8
-      },
-      {
-        "dia": 5,
-        "hora": 9
-      },
-      {
-        "dia": 5,
-        "hora": 10
-      }
-    ]
-  },
-  {
-    "origem": "manual",
-    "timestamp": "2026-12-03T19:58:15.339Z",
-    "dataLocal": "03/12/2026, 16:58:15",
-    "autor": "Administração (Gestor)",
-    "acao": "EXCLUSÃO_AGENDAMENTO",
-    "motivo": "Aula cancelada pelo Professor",
-    "clube": "TESTE2026",
-    "quadra": "Quadra 1",
-    "horario": "12:00 - 14:00",
-    "duracao": "2 Horas",
-    "data": "04-12-2026",
-    "statusNoMomentoDaExclusao": "confirmada",
-    "organizadorDaReserva": "Rildo",
-    "confirmacoes": {
-      "Rildo": true
-    },
-    "jogadores": "Aula",
-    "jogadores_completo": "Aula",
-    "slotsExcluidos": [
-      {
-        "dia": 5,
-        "hora": 12
-      },
-      {
-        "dia": 5,
-        "hora": 13
-      },
-      {
-        "dia": 5,
-        "hora": 14
-      },
-      {
-        "dia": 5,
-        "hora": 15
-      },
-      {
-        "dia": 5,
-        "hora": 16
-      }
-    ]
-  },
-  {
-    "origem": "manual",
-    "timestamp": "2026-12-03T19:58:19.699Z",
-    "dataLocal": "03/12/2026, 16:58:19",
-    "autor": "Administração (Gestor)",
-    "acao": "EXCLUSÃO_AGENDAMENTO",
-    "motivo": "Manutenção cancelada pela Equipe",
-    "clube": "TESTE2026",
-    "quadra": "Quadra 1",
-    "horario": "19:00 - 21:00",
-    "duracao": "2 Horas",
-    "data": "04-12-2026",
-    "statusNoMomentoDaExclusao": "confirmada",
-    "organizadorDaReserva": "Erick",
-    "confirmacoes": {
-      "Erick": true
-    },
-    "jogadores": "💦 Manutenção",
-    "jogadores_completo": "💦 Manutenção",
-    "slotsExcluidos": [
-      {
-        "dia": 5,
-        "hora": 19
-      },
-      {
-        "dia": 5,
-        "hora": 20
-      },
-      {
-        "dia": 5,
-        "hora": 21
-      },
-      {
-        "dia": 5,
-        "hora": 22
-      }
-    ]
-  },
-  {
-    "origem": "manual",
-    "timestamp": "2026-12-03T19:58:27.251Z",
-    "dataLocal": "03/12/2026, 16:58:27",
-    "autor": "Administração (Gestor)",
-    "acao": "EXCLUSÃO_AGENDAMENTO",
-    "motivo": "Manutenção cancelada pela Equipe",
-    "clube": "TESTE2026",
-    "quadra": "Quadra 1",
-    "horario": "11:00 - 12:00",
-    "duracao": "1 Hora",
-    "data": "04-12-2026",
-    "statusNoMomentoDaExclusao": "confirmada",
-    "organizadorDaReserva": "Erick",
-    "confirmacoes": {
-      "Erick": true
-    },
-    "jogadores": "💦 Manutenção",
-    "jogadores_completo": "💦 Manutenção",
-    "slotsExcluidos": [
-      {
-        "dia": 5,
-        "hora": 11
-      }
-    ]
-  },
-  {
-    "origem": "manual",
-    "timestamp": "2026-12-03T20:01:13.490Z",
-    "dataLocal": "03/12/2026, 17:01:13",
-    "autor": "Administração (Gestor)",
-    "acao": "EXCLUSÃO_AGENDAMENTO",
-    "motivo": "Aula cancelada pelo Professor",
-    "clube": "TESTE2026",
-    "quadra": "Quadra 1",
-    "horario": "14:00 - 16:00",
-    "duracao": "2 Horas",
-    "data": "04-12-2026",
-    "statusNoMomentoDaExclusao": "confirmada",
-    "organizadorDaReserva": "Rildo",
-    "confirmacoes": {
-      "Rildo": true
-    },
-    "jogadores": "Aula",
-    "jogadores_completo": "Aula",
-    "slotsExcluidos": [
-      {
-        "dia": 5,
-        "hora": 14
-      },
-      {
-        "dia": 5,
-        "hora": 15
-      }
-    ]
-  },
-  {
-    "origem": "manual",
-    "timestamp": "2026-12-03T20:01:53.058Z",
-    "dataLocal": "03/12/2026, 17:01:53",
-    "autor": "Administração (Gestor)",
-    "acao": "EXCLUSÃO_AGENDAMENTO",
-    "motivo": "Aula cancelada pelo Professor",
-    "clube": "TESTE2026",
-    "quadra": "Quadra 1",
-    "horario": "14:00 - 16:00",
-    "duracao": "2 Horas",
-    "data": "04-12-2026",
-    "statusNoMomentoDaExclusao": "confirmada",
-    "organizadorDaReserva": "Rildo",
-    "confirmacoes": {
-      "Rildo": true
-    },
-    "jogadores": "Aula",
-    "jogadores_completo": "Aula",
-    "slotsExcluidos": [
-      {
-        "dia": 5,
-        "hora": 14
-      },
-      {
-        "dia": 5,
-        "hora": 15
-      }
-    ]
-  },
-  {
-    "origem": "manual",
-    "timestamp": "2026-12-03T20:02:30.891Z",
-    "dataLocal": "03/12/2026, 17:02:30",
-    "autor": "Administração (Gestor)",
-    "acao": "EXCLUSÃO_AGENDAMENTO",
-    "motivo": "Manutenção cancelada pela Equipe",
-    "clube": "TESTE2026",
-    "quadra": "Quadra 1",
-    "horario": "15:00 - 17:00",
-    "duracao": "2 Horas",
-    "data": "04-12-2026",
-    "statusNoMomentoDaExclusao": "confirmada",
-    "organizadorDaReserva": "Erick",
-    "confirmacoes": {
-      "Erick": true
-    },
-    "jogadores": "💦 Manutenção",
-    "jogadores_completo": "💦 Manutenção",
-    "slotsExcluidos": [
-      {
-        "dia": 5,
-        "hora": 15
-      },
-      {
-        "dia": 5,
-        "hora": 16
-      }
-    ]
-  },
-  {
-    "origem": "manual",
-    "timestamp": "2026-12-03T20:03:56.658Z",
-    "dataLocal": "03/12/2026, 17:03:56",
-    "autor": "Administração (Gestor)",
-    "acao": "EXCLUSÃO_AGENDAMENTO",
-    "motivo": "Manutenção cancelada pela Equipe",
-    "clube": "TESTE2026",
-    "quadra": "Quadra 1",
-    "horario": "11:00 - 12:00",
-    "duracao": "1 Hora",
-    "data": "04-12-2026",
-    "statusNoMomentoDaExclusao": "confirmada",
-    "organizadorDaReserva": "Erick",
-    "confirmacoes": {
-      "Erick": true
-    },
-    "jogadores": "💦 Manutenção",
-    "jogadores_completo": "💦 Manutenção",
-    "slotsExcluidos": [
-      {
-        "dia": 5,
-        "hora": 11
-      },
-      {
-        "dia": 5,
-        "hora": 12
-      }
-    ]
-  },
-  {
-    "origem": "manual",
-    "timestamp": "2026-12-03T20:07:20.962Z",
-    "dataLocal": "03/12/2026, 17:07:20",
-    "autor": "Administração (Gestor)",
-    "acao": "EXCLUSÃO_AGENDAMENTO",
-    "motivo": "Excluído via Painel pelo Usuário",
-    "clube": "TESTE2026",
-    "quadra": "Quadra 1",
-    "horario": "13:00 - 15:00",
-    "duracao": "2 Horas",
-    "data": "04-12-2026",
-    "statusNoMomentoDaExclusao": "pendente",
-    "organizadorDaReserva": "Administração (Gestor)",
-    "confirmacoes": {
-      "Carlos": false,
-      "Lucas": false
-    },
-    "jogadores": "Carlos, Lucas",
-    "jogadores_completo": "CARLOS TITULAR, LUCAS DEPENDENTE",
-    "slotsExcluidos": [
-      {
-        "dia": 5,
-        "hora": 13
-      },
-      {
-        "dia": 5,
-        "hora": 14
-      }
-    ]
-  },
-  {
-    "origem": "manual",
-    "timestamp": "2026-12-03T20:09:24.860Z",
-    "dataLocal": "03/12/2026, 17:09:24",
-    "autor": "Administração (Gestor)",
-    "acao": "EXCLUSÃO_AGENDAMENTO",
-    "motivo": "Manutenção cancelada pela Equipe",
-    "clube": "TESTE2026",
-    "quadra": "Quadra 1",
-    "horario": "17:00 - 19:00",
-    "duracao": "2 Horas",
-    "data": "04-12-2026",
-    "statusNoMomentoDaExclusao": "confirmada",
-    "organizadorDaReserva": "Erick",
-    "confirmacoes": {
-      "Erick": true
-    },
-    "jogadores": "💦 Manutenção",
-    "jogadores_completo": "💦 Manutenção",
-    "slotsExcluidos": [
-      {
-        "dia": 5,
-        "hora": 17
-      },
-      {
-        "dia": 5,
-        "hora": 18
-      },
-      {
-        "dia": 5,
-        "hora": 19
-      }
-    ]
-  },
-  {
-    "origem": "manual",
-    "timestamp": "2026-12-03T20:09:30.731Z",
-    "dataLocal": "03/12/2026, 17:09:30",
-    "autor": "Administração (Gestor)",
-    "acao": "EXCLUSÃO_AGENDAMENTO",
-    "motivo": "Aula cancelada pelo Professor",
-    "clube": "TESTE2026",
-    "quadra": "Quadra 1",
-    "horario": "14:00 - 16:00",
-    "duracao": "2 Horas",
-    "data": "04-12-2026",
-    "statusNoMomentoDaExclusao": "confirmada",
-    "organizadorDaReserva": "Rildo",
-    "confirmacoes": {
-      "Rildo": true
-    },
-    "jogadores": "Aula",
-    "jogadores_completo": "Aula",
-    "slotsExcluidos": [
-      {
-        "dia": 5,
-        "hora": 14
-      },
-      {
-        "dia": 5,
-        "hora": 15
-      }
-    ]
-  },
-  {
-    "origem": "manual",
-    "timestamp": "2026-12-03T20:11:00.290Z",
-    "dataLocal": "03/12/2026, 17:11:00",
-    "autor": "Administração (Gestor)",
-    "acao": "EXCLUSÃO_AGENDAMENTO",
-    "motivo": "Aula cancelada pelo Professor",
-    "clube": "TESTE2026",
-    "quadra": "Quadra 1",
-    "horario": "18:00 - 20:00",
-    "duracao": "2 Horas",
-    "data": "04-12-2026",
-    "statusNoMomentoDaExclusao": "confirmada",
-    "organizadorDaReserva": "Rildo",
-    "confirmacoes": {
-      "Rildo": true
-    },
-    "jogadores": "Aula",
-    "jogadores_completo": "Aula",
-    "slotsExcluidos": [
-      {
-        "dia": 5,
-        "hora": 18
-      },
-      {
-        "dia": 5,
-        "hora": 19
-      }
-    ]
-  },
-  {
-    "origem": "manual",
-    "timestamp": "2026-12-03T20:11:02.450Z",
-    "dataLocal": "03/12/2026, 17:11:02",
-    "autor": "Administração (Gestor)",
-    "acao": "EXCLUSÃO_AGENDAMENTO",
-    "motivo": "Aula cancelada pelo Professor",
-    "clube": "TESTE2026",
-    "quadra": "Quadra 1",
-    "horario": "14:00 - 15:00",
-    "duracao": "1 Hora",
-    "data": "04-12-2026",
-    "statusNoMomentoDaExclusao": "confirmada",
-    "organizadorDaReserva": "Vania",
-    "confirmacoes": {
-      "Vania": true
-    },
-    "jogadores": "Aula",
-    "jogadores_completo": "Aula",
-    "slotsExcluidos": [
-      {
-        "dia": 5,
-        "hora": 14
-      },
-      {
-        "dia": 5,
-        "hora": 15
-      },
-      {
-        "dia": 5,
-        "hora": 16
-      },
-      {
-        "dia": 5,
-        "hora": 17
-      }
-    ]
-  },
-  {
-    "origem": "manual",
-    "timestamp": "2026-12-03T20:11:04.331Z",
-    "dataLocal": "03/12/2026, 17:11:04",
-    "autor": "Administração (Gestor)",
-    "acao": "EXCLUSÃO_AGENDAMENTO",
-    "motivo": "Aula cancelada pelo Professor",
-    "clube": "TESTE2026",
-    "quadra": "Quadra 1",
-    "horario": "12:00 - 13:00",
-    "duracao": "1 Hora",
-    "data": "04-12-2026",
-    "statusNoMomentoDaExclusao": "confirmada",
-    "organizadorDaReserva": "Rildo",
-    "confirmacoes": {
-      "Rildo": true
-    },
-    "jogadores": "Aula",
-    "jogadores_completo": "Aula",
-    "slotsExcluidos": [
-      {
-        "dia": 5,
-        "hora": 12
-      },
-      {
-        "dia": 5,
-        "hora": 13
-      }
-    ]
-  },
-  {
-    "origem": "manual",
-    "timestamp": "2026-12-03T20:11:40.386Z",
-    "dataLocal": "03/12/2026, 17:11:40",
-    "autor": "Administração (Gestor)",
-    "acao": "EXCLUSÃO_AGENDAMENTO",
-    "motivo": "Excluído via Painel pelo Usuário",
-    "clube": "TESTE2026",
-    "quadra": "Quadra 1",
-    "horario": "17:00 - 19:00",
-    "duracao": "2 Horas",
-    "data": "04-12-2026",
-    "statusNoMomentoDaExclusao": "pendente",
-    "organizadorDaReserva": "Administração (Gestor)",
-    "confirmacoes": {
-      "Lucas": false,
-      "Vania": false
-    },
-    "jogadores": "Lucas, Vania",
-    "jogadores_completo": "LUCAS DEPENDENTE, VANIA ARBITRA",
-    "slotsExcluidos": [
-      {
-        "dia": 5,
-        "hora": 17
-      },
-      {
-        "dia": 5,
-        "hora": 18
-      }
-    ]
-  },
-  {
-    "origem": "manual",
-    "timestamp": "2026-12-03T20:11:43.117Z",
-    "dataLocal": "03/12/2026, 17:11:43",
-    "autor": "Administração (Gestor)",
-    "acao": "EXCLUSÃO_AGENDAMENTO",
-    "motivo": "Excluído via Painel pelo Usuário",
-    "clube": "TESTE2026",
-    "quadra": "Quadra 1",
-    "horario": "15:00 - 16:00",
-    "duracao": "1 Hora",
-    "data": "04-12-2026",
-    "statusNoMomentoDaExclusao": "confirmada",
-    "organizadorDaReserva": "Administração (Gestor)",
-    "confirmacoes": {
-      "Carlos": true
-    },
-    "jogadores": "Carlos",
-    "jogadores_completo": "CARLOS TITULAR",
-    "slotsExcluidos": [
-      {
-        "dia": 5,
-        "hora": 15
-      }
-    ]
-  },
-  {
-    "origem": "sistema",
-    "timestamp": "2026-12-03T20:18:48.716Z",
-    "dataLocal": "03/12/2026, 17:18:48",
-    "autor": "Rotina Automática de Sistema",
-    "acao": "RECUSA_CONVITE_CANCELAMENTO",
-    "motivo": "Convite recusado por Lucas. Reserva cancelada por falta de quórum mínimo.",
-    "clube": "TESTE2026",
-    "quadra": "Quadra 1",
-    "horario": "09:00 - 11:00",
-    "duracao": "2 Horas",
-    "data": "05-12-2026",
-    "statusNoMomentoDaExclusao": "pendente",
-    "organizadorDaReserva": "CARLOS TITULAR",
-    "confirmacoes": {
-      "Carlos": true,
-      "Lucas": false
-    },
-    "jogadores": "Carlos, Lucas",
-    "jogadores_completo": "CARLOS TITULAR, LUCAS DEPENDENTE",
-    "slotsExcluidos": [
-      {
-        "quadra": "Quadra - 1",
-        "dia": 6,
-        "hora": 9
-      },
-      {
-        "quadra": "Quadra - 1",
-        "dia": 6,
-        "hora": 10
-      }
-    ]
-  },
-  {
-    "origem": "manual",
-    "timestamp": "2026-12-03T20:26:39.576Z",
-    "dataLocal": "03/12/2026, 17:26:39",
-    "autor": "CARLOS TITULAR",
-    "acao": "EDICAO_AGENDAMENTO",
-    "motivo": "Reserva editada. Atletas alterados com sucesso.",
-    "clube": "TESTE2026",
-    "quadra": "Quadra 1",
-    "horario": "09:00 - 10:00",
-    "duracao": "1 Hora",
-    "data": "05-12-2026",
-    "statusNoMomentoDaExclusao": "pendente",
-    "organizadorDaReserva": "CARLOS TITULAR",
-    "confirmacoes": {
-      "Carlos": true,
-      "Lucas": true,
-      "Rildo": false
-    },
-    "jogadores": "Carlos, Lucas, Rildo",
-    "jogadores_completo": "CARLOS TITULAR, LUCAS DEPENDENTE, RILDO PROFESSOR",
-    "slotsExcluidos": [
-      {
-        "quadra": "Quadra - 1",
-        "dia": 6,
-        "hora": 9
-      }
-    ]
-  },
-  {
-    "origem": "manual",
-    "timestamp": "2026-12-03T20:36:25.722Z",
-    "dataLocal": "03/12/2026, 17:36:25",
-    "autor": "VANIA ARBITRA",
-    "acao": "EXCLUSÃO_AGENDAMENTO",
-    "motivo": "Excluído via Painel pelo Usuário",
-    "clube": "TESTE2026",
-    "quadra": "Quadra 1",
-    "horario": "18:00 - 20:00",
-    "duracao": "2 Horas",
-    "data": "04-12-2026",
-    "statusNoMomentoDaExclusao": "pendente",
-    "organizadorDaReserva": "VANIA ARBITRA",
-    "confirmacoes": {
-      "Erick": false,
-      "Vania": true
-    },
-    "jogadores": "Vania, Erick",
-    "jogadores_completo": "VANIA ARBITRA, ERICK MANUTENCAO",
-    "slotsExcluidos": [
-      {
-        "dia": 5,
-        "hora": 18
-      },
-      {
-        "dia": 5,
-        "hora": 19
-      }
-    ]
-  },
-  {
-    "origem": "manual",
-    "timestamp": "2026-12-03T20:36:49.193Z",
-    "dataLocal": "03/12/2026, 17:36:49",
-    "autor": "VANIA ARBITRA",
-    "acao": "EXCLUSÃO_AGENDAMENTO",
-    "motivo": "Excluído via Painel pelo Usuário",
-    "clube": "TESTE2026",
-    "quadra": "Quadra 1",
-    "horario": "18:00 - 19:00",
-    "duracao": "1 Hora",
-    "data": "04-12-2026",
-    "statusNoMomentoDaExclusao": "confirmada",
-    "organizadorDaReserva": "VANIA ARBITRA",
-    "confirmacoes": {
-      "Vania": true
-    },
-    "jogadores": "Vania",
-    "jogadores_completo": "VANIA ARBITRA",
-    "slotsExcluidos": [
-      {
-        "dia": 5,
-        "hora": 18
-      }
-    ]
-  },
-  {
-    "origem": "manual",
-    "timestamp": "2026-12-03T20:38:25.242Z",
-    "dataLocal": "03/12/2026, 17:38:25",
-    "autor": "VANIA ARBITRA",
-    "acao": "EXCLUSÃO_AGENDAMENTO",
-    "motivo": "Excluído via Painel pelo Usuário",
-    "clube": "TESTE2026",
-    "quadra": "Quadra 1",
-    "horario": "19:00 - 20:00",
-    "duracao": "1 Hora",
-    "data": "04-12-2026",
-    "statusNoMomentoDaExclusao": "confirmada",
-    "organizadorDaReserva": "VANIA ARBITRA",
-    "confirmacoes": {
-      "Vania": true
-    },
-    "jogadores": "Vania",
-    "jogadores_completo": "VANIA ARBITRA",
-    "slotsExcluidos": [
-      {
-        "dia": 5,
-        "hora": 19
-      }
-    ]
-  },
-  {
-    "origem": "manual",
-    "timestamp": "2026-12-03T20:39:37.505Z",
-    "dataLocal": "03/12/2026, 17:39:37",
-    "autor": "VANIA ARBITRA",
-    "acao": "EXCLUSÃO_AGENDAMENTO",
-    "motivo": "Excluído via Painel pelo Usuário",
-    "clube": "TESTE2026",
-    "quadra": "Quadra 1",
-    "horario": "19:00 - 21:00",
-    "duracao": "2 Horas",
-    "data": "04-12-2026",
-    "statusNoMomentoDaExclusao": "pendente",
-    "organizadorDaReserva": "VANIA ARBITRA",
-    "confirmacoes": {
-      "Erick": false,
-      "Vania": true
-    },
-    "jogadores": "Vania, Erick",
-    "jogadores_completo": "VANIA ARBITRA, ERICK MANUTENCAO",
-    "slotsExcluidos": [
-      {
-        "dia": 5,
-        "hora": 19
-      },
-      {
-        "dia": 5,
-        "hora": 20
-      }
-    ]
-  },
-  {
-    "origem": "manual",
-    "timestamp": "2026-12-03T21:22:13.889Z",
-    "dataLocal": "03/12/2026, 18:22:13",
-    "autor": "VANIA ARBITRA",
-    "acao": "EXCLUSÃO_AGENDAMENTO",
-    "motivo": "Excluído via Painel pelo Usuário",
-    "clube": "TESTE2026",
-    "quadra": "Quadra 1",
-    "horario": "18:00 - 19:00",
-    "duracao": "1 Hora",
-    "data": "05-12-2026",
-    "statusNoMomentoDaExclusao": "confirmada",
-    "organizadorDaReserva": "VANIA ARBITRA",
-    "confirmacoes": {
-      "Vania": true
-    },
-    "jogadores": "Vania",
-    "jogadores_completo": "VANIA ARBITRA",
-    "slotsExcluidos": [
-      {
-        "dia": 6,
-        "hora": 18
-      }
-    ]
-  },
-  {
-    "origem": "manual",
-    "timestamp": "2026-12-03T21:22:38.415Z",
-    "dataLocal": "03/12/2026, 18:22:38",
-    "autor": "VANIA ARBITRA",
-    "acao": "EXCLUSÃO_AGENDAMENTO",
-    "motivo": "Excluído via Painel pelo Usuário",
-    "clube": "TESTE2026",
-    "quadra": "Quadra 1",
-    "horario": "17:00 - 18:00",
-    "duracao": "1 Hora",
-    "data": "04-12-2026",
-    "statusNoMomentoDaExclusao": "confirmada",
-    "organizadorDaReserva": "VANIA ARBITRA",
-    "confirmacoes": {
-      "Vania": true
-    },
-    "jogadores": "Vania",
-    "jogadores_completo": "VANIA ARBITRA",
-    "slotsExcluidos": [
-      {
-        "dia": 5,
-        "hora": 17
-      }
-    ]
-  },
-  {
-    "origem": "manual",
-    "timestamp": "2026-12-04T22:17:41.157Z",
-    "dataLocal": "04/12/2026, 19:17:41",
-    "autor": "CARLOS TITULAR",
-    "acao": "EXCLUSÃO_AGENDAMENTO",
-    "motivo": "Excluído via Painel pelo Usuário",
-    "clube": "TESTE2026",
-    "quadra": "Quadra 1",
-    "horario": "06:00 - 07:00",
-    "duracao": "1 Hora",
-    "data": "05-12-2026",
-    "statusNoMomentoDaExclusao": "confirmada",
-    "organizadorDaReserva": "CARLOS TITULAR",
-    "confirmacoes": {
-      "Carlos": true
-    },
-    "jogadores": "Carlos",
-    "jogadores_completo": "CARLOS TITULAR",
-    "slotsExcluidos": [
-      {
-        "dia": 6,
-        "hora": 6
-      }
-    ]
-  },
-  {
-    "origem": "manual",
-    "timestamp": "2026-12-05T11:45:03.851Z",
-    "dataLocal": "05/12/2026, 08:45:03",
-    "autor": "CARLOS TITULAR",
-    "acao": "EXCLUSÃO_AGENDAMENTO",
-    "motivo": "Excluído via Painel pelo Usuário",
-    "clube": "TESTE2026",
-    "quadra": "Quadra 1",
-    "horario": "08:00 - 10:00",
-    "duracao": "2 Horas",
-    "data": "05-12-2026",
-    "statusNoMomentoDaExclusao": "confirmada",
-    "organizadorDaReserva": "CARLOS TITULAR",
-    "confirmacoes": {
-      "Carlos": true,
-      "Lucas": true
-    },
-    "jogadores": "Carlos, Lucas",
-    "jogadores_completo": "CARLOS TITULAR, LUCAS DEPENDENTE",
-    "slotsExcluidos": [
-      {
-        "dia": 6,
-        "hora": 8
-      },
-      {
-        "dia": 6,
-        "hora": 9
-      }
-    ]
-  },
-  {
-    "origem": "sistema",
-    "timestamp": "2026-12-05T16:40:41.746Z",
-    "dataLocal": "05/12/2026, 13:40:41",
-    "autor": "Rotina Automática de Sistema",
-    "acao": "EVIÇÃO_PARCIAL_CONVITE",
-    "motivo": "Convite expirado. Reserva MANTIDA (1 confirmado(s)). Jogadores pendentes foram removidos.",
-    "clube": "TESTE2026",
-    "quadra": "Quadra 1",
-    "horario": "10:00 - 11:00",
-    "duracao": "1 Hora",
-    "data": "06-12-2026",
-    "statusNoMomentoDaExclusao": "confirmada",
-    "organizadorDaReserva": "Gestor Arena",
-    "confirmacoes": {
-      "Gestor": true
-    },
-    "jogadores": "Gestor",
-    "jogadores_completo": "Gestor Arena",
-    "slotsExcluidos": []
-  },
-  {
-    "origem": "manual",
-    "timestamp": "2026-12-05T17:02:49.977Z",
-    "dataLocal": "05/12/2026, 14:02:49",
-    "autor": "Administração (Gestor)",
-    "acao": "EXCLUSÃO_AGENDAMENTO",
-    "motivo": "Excluído via Painel pelo Usuário",
-    "clube": "TESTE2026",
-    "quadra": "Quadra 1",
-    "horario": "11:00 - 12:00",
-    "duracao": "1 Hora",
-    "data": "06-12-2026",
-    "statusNoMomentoDaExclusao": "pendente",
-    "organizadorDaReserva": "Gestor Arena",
-    "confirmacoes": {
-      "Carlos Titular": false,
-      "Gestor": true
-    },
-    "jogadores": "Gestor, Carlos Titular",
-    "jogadores_completo": "Gestor Arena, CARLOS TITULAR",
-    "slotsExcluidos": [
-      {
-        "dia": 7,
-        "hora": 11
-      }
-    ]
-  },
-  {
-    "origem": "sistema",
-    "timestamp": "2026-12-05T19:03:39.648Z",
-    "dataLocal": "05/12/2026, 16:03:39",
-    "autor": "Rotina Automática de Sistema",
-    "acao": "EXPIRAÇÃO_CONVITE",
-    "motivo": "Convite expirado (Cancelada por falta de quórum: Exigido 2, Confirmado(s) 1)",
-    "clube": "TESTE2026",
-    "quadra": "Quadra 1",
-    "horario": "10:00 - 12:00",
-    "duracao": "2 Horas",
-    "data": "06-12-2026",
-    "statusNoMomentoDaExclusao": "pendente",
-    "organizadorDaReserva": "RILDO PROFESSOR",
-    "confirmacoes": {
-      "Carlos": false,
-      "Rildo": true
-    },
-    "jogadores": "Rildo, Carlos",
-    "jogadores_completo": "RILDO PROFESSOR, CARLOS TITULAR",
-    "slotsExcluidos": [
-      {
-        "quadra": "Quadra - 1",
-        "dia": 7,
-        "hora": 10
-      },
-      {
-        "quadra": "Quadra - 1",
-        "dia": 7,
-        "hora": 11
-      }
-    ]
-  },
-  {
-    "origem": "sistema",
-    "timestamp": "2026-12-05T19:03:39.648Z",
-    "dataLocal": "05/12/2026, 16:03:39",
-    "autor": "Rotina Automática de Sistema",
-    "acao": "EXPIRAÇÃO_CONVITE",
-    "motivo": "Convite expirado (Cancelada por falta de quórum: Exigido 2, Confirmado(s) 1)",
-    "clube": "TESTE2026",
-    "quadra": "Quadra 1",
-    "horario": "09:00 - 11:00",
-    "duracao": "2 Horas",
-    "data": "06-12-2026",
-    "statusNoMomentoDaExclusao": "pendente",
-    "organizadorDaReserva": "RILDO PROFESSOR",
-    "confirmacoes": {
-      "Carlos": false,
-      "Rildo": true
-    },
-    "jogadores": "Rildo, Carlos",
-    "jogadores_completo": "RILDO PROFESSOR, CARLOS TITULAR",
-    "slotsExcluidos": [
-      {
-        "quadra": "Quadra - 1",
-        "dia": 7,
-        "hora": 9
-      },
-      {
-        "quadra": "Quadra - 1",
-        "dia": 7,
-        "hora": 10
-      }
-    ]
-  },
-  {
-    "origem": "sistema",
-    "timestamp": "2026-12-06T12:18:49.406Z",
-    "dataLocal": "06/12/2026, 09:18:49",
-    "autor": "Rotina Automática de Sistema",
-    "acao": "EXCLUSÃO_HISTÓRICO",
-    "motivo": "Limpeza automática por decurso do prazo de exibição (1d)",
-    "clube": "TESTE2026",
-    "quadra": "Quadra 1",
-    "horario": "10:00 - 11:00",
-    "duracao": "1 Hora",
-    "data": "04-12-2026",
-    "statusNoMomentoDaExclusao": "confirmada",
-    "organizadorDaReserva": "Rildo",
-    "confirmacoes": {
-      "Rildo": true
-    },
-    "jogadores": "Aula",
-    "jogadores_completo": "Aula",
-    "slotsExcluidos": [
-      {
-        "quadra": "Quadra - 1",
-        "dia": 5,
-        "hora": 10
-      }
-    ]
-  },
-  {
-    "origem": "sistema",
-    "timestamp": "2026-12-06T12:18:49.416Z",
-    "dataLocal": "06/12/2026, 09:18:49",
-    "autor": "Rotina Automática de Sistema",
-    "acao": "EXCLUSÃO_HISTÓRICO",
-    "motivo": "Limpeza automática por decurso do prazo de exibição (1d)",
-    "clube": "TESTE2026",
-    "quadra": "Quadra 1",
-    "horario": "11:00 - 12:00",
-    "duracao": "1 Hora",
-    "data": "04-12-2026",
-    "statusNoMomentoDaExclusao": "confirmada",
-    "organizadorDaReserva": "Erick",
-    "confirmacoes": {
-      "Erick": true
-    },
-    "jogadores": "💦 Manutenção",
-    "jogadores_completo": "💦 Manutenção",
-    "slotsExcluidos": [
-      {
-        "quadra": "Quadra - 1",
-        "dia": 5,
-        "hora": 11
-      }
-    ]
-  },
-  {
-    "origem": "sistema",
-    "timestamp": "2026-12-06T12:18:49.416Z",
-    "dataLocal": "06/12/2026, 09:18:49",
-    "autor": "Rotina Automática de Sistema",
-    "acao": "EXCLUSÃO_HISTÓRICO",
-    "motivo": "Limpeza automática por decurso do prazo de exibição (1d)",
-    "clube": "TESTE2026",
-    "quadra": "Quadra 1",
-    "horario": "17:00 - 18:00",
-    "duracao": "1 Hora",
-    "data": "04-12-2026",
-    "statusNoMomentoDaExclusao": "confirmada",
-    "organizadorDaReserva": "CARLOS TITULAR",
-    "confirmacoes": {
-      "Carlos": true
-    },
-    "jogadores": "Carlos",
-    "jogadores_completo": "CARLOS TITULAR",
-    "slotsExcluidos": [
-      {
-        "quadra": "Quadra - 1",
-        "dia": 5,
-        "hora": 17
-      }
-    ]
-  },
-  {
-    "origem": "sistema",
-    "timestamp": "2026-12-07T22:43:08.324Z",
-    "dataLocal": "07/12/2026, 19:43:08",
-    "autor": "Rotina Automática de Sistema",
-    "acao": "EXCLUSÃO_HISTÓRICO",
-    "motivo": "Limpeza automática por decurso do prazo de exibição (1d)",
-    "clube": "TESTE2026",
-    "quadra": "Quadra 1",
-    "horario": "06:00 - 07:00",
-    "duracao": "1 Hora",
-    "data": "05-12-2026",
-    "statusNoMomentoDaExclusao": "confirmada",
-    "organizadorDaReserva": "CARLOS TITULAR",
-    "confirmacoes": {
-      "Carlos": true
-    },
-    "jogadores": "Carlos",
-    "jogadores_completo": "CARLOS TITULAR",
-    "slotsExcluidos": [
-      {
-        "quadra": "Quadra - 1",
-        "dia": 6,
-        "hora": 6
-      }
-    ]
-  },
-  {
-    "origem": "sistema",
-    "timestamp": "2026-12-07T22:43:08.324Z",
-    "dataLocal": "07/12/2026, 19:43:08",
-    "autor": "Rotina Automática de Sistema",
-    "acao": "EXCLUSÃO_HISTÓRICO",
-    "motivo": "Limpeza automática por decurso do prazo de exibição (1d)",
-    "clube": "TESTE2026",
-    "quadra": "Quadra 1",
-    "horario": "08:00 - 09:00",
-    "duracao": "1 Hora",
-    "data": "05-12-2026",
-    "statusNoMomentoDaExclusao": "confirmada",
-    "organizadorDaReserva": "CARLOS TITULAR",
-    "confirmacoes": {
-      "Carlos": true
-    },
-    "jogadores": "Carlos",
-    "jogadores_completo": "CARLOS TITULAR",
-    "slotsExcluidos": [
-      {
-        "quadra": "Quadra - 1",
-        "dia": 6,
-        "hora": 8
-      }
-    ]
-  },
-  {
-    "origem": "manual",
-    "timestamp": "2026-12-07T22:44:20.034Z",
-    "dataLocal": "07/12/2026, 19:44:20",
-    "autor": "CARLOS TITULAR",
-    "acao": "EXCLUSÃO_AGENDAMENTO",
-    "motivo": "Excluído via Painel pelo Usuário",
-    "clube": "TESTE2026",
-    "quadra": "Quadra 1",
-    "horario": "19:00 - 20:00",
-    "duracao": "1 Hora",
-    "data": "07-12-2026",
-    "statusNoMomentoDaExclusao": "confirmada",
-    "organizadorDaReserva": "CARLOS TITULAR",
-    "confirmacoes": {
-      "Carlos": true
-    },
-    "jogadores": "Carlos",
-    "jogadores_completo": "CARLOS TITULAR",
-    "slotsExcluidos": [
-      {
-        "dia": 1,
-        "hora": 19
-      }
-    ]
-  },
-  {
-    "origem": "manual",
-    "timestamp": "2026-12-07T22:44:39.469Z",
-    "dataLocal": "07/12/2026, 19:44:39",
-    "autor": "CARLOS TITULAR",
-    "acao": "EXCLUSÃO_AGENDAMENTO",
-    "motivo": "Excluído via Painel pelo Usuário",
-    "clube": "TESTE2026",
-    "quadra": "Quadra 1",
-    "horario": "08:00 - 10:00",
-    "duracao": "2 Horas",
-    "data": "08-12-2026",
-    "statusNoMomentoDaExclusao": "pendente",
-    "organizadorDaReserva": "CARLOS TITULAR",
-    "confirmacoes": {
-      "Carlos": true,
-      "Lucas": false
-    },
-    "jogadores": "Carlos, Lucas",
-    "jogadores_completo": "CARLOS TITULAR, LUCAS DEPENDENTE",
-    "slotsExcluidos": [
-      {
-        "dia": 2,
-        "hora": 8
-      },
-      {
-        "dia": 2,
-        "hora": 9
-      }
-    ]
-  },
-  {
     "acao": "TESTE"
-  },
-  {
-    "origem": "manual",
-    "timestamp": "2026-12-07T23:24:41.931Z",
-    "dataLocal": "07/12/2026, 20:24:41",
-    "autor": "CARLOS TITULAR",
-    "acao": "EXCLUSÃO_AGENDAMENTO",
-    "motivo": "Excluído via Painel pelo Usuário",
-    "clube": "TESTE2026",
-    "quadra": "Quadra 1",
-    "horario": "08:00 - 09:00",
-    "duracao": "1 Hora",
-    "data": "09-12-2026",
-    "statusNoMomentoDaExclusao": "confirmada",
-    "organizadorDaReserva": "CARLOS TITULAR",
-    "confirmacoes": {
-      "Carlos": true
-    },
-    "jogadores": "Carlos",
-    "jogadores_completo": "CARLOS TITULAR",
-    "slotsExcluidos": [
-      {
-        "dia": 3,
-        "hora": 8
-      }
-    ]
   },
   {
     "origem": "manual",
@@ -1718,5 +591,1011 @@
         "hora": 8
       }
     ]
+  },
+  {
+    "origem": "sistema",
+    "timestamp": "2026-12-18T09:33:10.879Z",
+    "dataLocal": "18/12/2026, 06:33:10",
+    "autor": "Rotina Automática de Sistema",
+    "acao": "EXCLUSÃO_HISTÓRICO",
+    "motivo": "Limpeza automática por decurso do prazo de exibição (1d)",
+    "clube": "TESTE2026",
+    "quadra": "Quadra 1",
+    "horario": "15:00 - 17:00",
+    "duracao": "2 Horas",
+    "data": "16-12-2026",
+    "statusNoMomentoDaExclusao": "confirmada",
+    "organizadorDaReserva": "CARLOS TITULAR",
+    "confirmacoes": {
+      "Carlos": true,
+      "Lucas": true
+    },
+    "jogadores": "Carlos, Lucas",
+    "jogadores_completo": "CARLOS TITULAR, LUCAS DEPENDENTE",
+    "slotsExcluidos": [
+      {
+        "quadra": "Quadra - 1",
+        "dia": 3,
+        "hora": 15
+      },
+      {
+        "quadra": "Quadra - 1",
+        "dia": 3,
+        "hora": 16
+      }
+    ]
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-20T14:53:16.212Z",
+    "dataLocal": "20/12/2026, 11:53:16",
+    "autor": "Administração (Gestor)",
+    "acao": "EXCLUSÃO_CONTA",
+    "motivo": "Cadastro do sócio JOAO DE TESTE excluído permanentemente pela administração da arena.",
+    "clube": "TESTE2026",
+    "quadra": "Cadastro de Atletas",
+    "horario": "Painel Administrativo",
+    "duracao": "Conta Encerrada",
+    "data": "20-12-2026",
+    "statusNoMomentoDaExclusao": "conta_excluida",
+    "organizadorDaReserva": "JOAO DE TESTE",
+    "confirmacoes": {
+      "Joao": true
+    },
+    "jogadores": "Joao",
+    "jogadores_completo": "JOAO DE TESTE (titular)",
+    "slotsExcluidos": []
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-20T15:01:10.776Z",
+    "dataLocal": "20/12/2026, 12:01:10",
+    "autor": "Administração (Gestor)",
+    "acao": "EXCLUSÃO_CONTA",
+    "motivo": "Cadastro do sócio JOAO DE TESTE excluído permanentemente pela administração da arena.",
+    "clube": "TESTE2026",
+    "quadra": "Cadastro de Atletas",
+    "horario": "Painel Administrativo",
+    "duracao": "Conta Encerrada",
+    "data": "20-12-2026",
+    "statusNoMomentoDaExclusao": "conta_excluida",
+    "organizadorDaReserva": "JOAO DE TESTE",
+    "confirmacoes": {
+      "Joao": true
+    },
+    "jogadores": "Joao",
+    "jogadores_completo": "JOAO DE TESTE (titular)",
+    "slotsExcluidos": []
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-20T15:09:12.786Z",
+    "dataLocal": "20/12/2026, 12:09:12",
+    "autor": "Administração (Gestor)",
+    "acao": "EXCLUSÃO_CONTA",
+    "motivo": "Cadastro do sócio Atleta Simulado 3 excluído permanentemente pela administração da arena.",
+    "clube": "TESTE2026",
+    "quadra": "Cadastro de Atletas",
+    "horario": "Painel Administrativo",
+    "duracao": "Conta Encerrada",
+    "data": "20-12-2026",
+    "statusNoMomentoDaExclusao": "conta_excluida",
+    "organizadorDaReserva": "Atleta Simulado 3",
+    "confirmacoes": {
+      "Simulado 3": true
+    },
+    "jogadores": "Simulado 3",
+    "jogadores_completo": "Atleta Simulado 3 (titular)",
+    "slotsExcluidos": []
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-20T15:09:19.146Z",
+    "dataLocal": "20/12/2026, 12:09:19",
+    "autor": "Administração (Gestor)",
+    "acao": "EXCLUSÃO_CONTA",
+    "motivo": "Cadastro do sócio JOAO DE TESTE excluído permanentemente pela administração da arena.",
+    "clube": "TESTE2026",
+    "quadra": "Cadastro de Atletas",
+    "horario": "Painel Administrativo",
+    "duracao": "Conta Encerrada",
+    "data": "20-12-2026",
+    "statusNoMomentoDaExclusao": "conta_excluida",
+    "organizadorDaReserva": "JOAO DE TESTE",
+    "confirmacoes": {
+      "Joao": true
+    },
+    "jogadores": "Joao",
+    "jogadores_completo": "JOAO DE TESTE (titular)",
+    "slotsExcluidos": []
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-20T15:12:54.644Z",
+    "dataLocal": "20/12/2026, 12:12:54",
+    "autor": "Administração (Gestor)",
+    "acao": "EXCLUSÃO_CONTA",
+    "motivo": "Cadastro do sócio JOAO DE TESTE excluído permanentemente pela administração da arena.",
+    "clube": "TESTE2026",
+    "quadra": "Cadastro de Atletas",
+    "horario": "Painel Administrativo",
+    "duracao": "Conta Encerrada",
+    "data": "20-12-2026",
+    "statusNoMomentoDaExclusao": "conta_excluida",
+    "organizadorDaReserva": "JOAO DE TESTE",
+    "confirmacoes": {
+      "Joao": true
+    },
+    "jogadores": "Joao",
+    "jogadores_completo": "JOAO DE TESTE (titular)",
+    "slotsExcluidos": []
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-20T15:30:10.787Z",
+    "dataLocal": "20/12/2026, 12:30:10",
+    "autor": "Administração (Gestor)",
+    "acao": "EXCLUSÃO_CONTA",
+    "motivo": "Cadastro do sócio JOAO DE TESTE excluído permanentemente pela administração da arena.",
+    "clube": "TESTE2026",
+    "quadra": "Cadastro de Atletas",
+    "horario": "Painel Administrativo",
+    "duracao": "Conta Encerrada",
+    "data": "20-12-2026",
+    "statusNoMomentoDaExclusao": "conta_excluida",
+    "organizadorDaReserva": "JOAO DE TESTE",
+    "confirmacoes": {
+      "Joao": true
+    },
+    "jogadores": "Joao",
+    "jogadores_completo": "JOAO DE TESTE (titular)",
+    "slotsExcluidos": []
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-20T17:10:46.022Z",
+    "dataLocal": "20/12/2026, 14:10:46",
+    "autor": "Administração (Gestor)",
+    "acao": "EXCLUSÃO_CONTA",
+    "motivo": "Cadastro do sócio JOAO DE TESTE excluído permanentemente pela administração da arena.",
+    "clube": "TESTE2026",
+    "quadra": "Cadastro de Atletas",
+    "horario": "Painel Administrativo",
+    "duracao": "Conta Encerrada",
+    "data": "20-12-2026",
+    "statusNoMomentoDaExclusao": "conta_excluida",
+    "organizadorDaReserva": "JOAO DE TESTE",
+    "confirmacoes": {
+      "Joao": true
+    },
+    "jogadores": "Joao",
+    "jogadores_completo": "JOAO DE TESTE (titular)",
+    "slotsExcluidos": []
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-20T17:10:51.269Z",
+    "dataLocal": "20/12/2026, 14:10:51",
+    "autor": "Administração (Gestor)",
+    "acao": "EXCLUSÃO_CONTA",
+    "motivo": "Cadastro do sócio JOALHERIA DE TESTE excluído permanentemente pela administração da arena.",
+    "clube": "TESTE2026",
+    "quadra": "Cadastro de Atletas",
+    "horario": "Painel Administrativo",
+    "duracao": "Conta Encerrada",
+    "data": "20-12-2026",
+    "statusNoMomentoDaExclusao": "conta_excluida",
+    "organizadorDaReserva": "JOALHERIA DE TESTE",
+    "confirmacoes": {
+      "Testeze": true
+    },
+    "jogadores": "Testeze",
+    "jogadores_completo": "JOALHERIA DE TESTE (titular)",
+    "slotsExcluidos": []
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-21T16:58:43.432Z",
+    "dataLocal": "21/12/2026, 13:58:43",
+    "autor": "Administração (Gestor)",
+    "acao": "EXCLUSÃO_CONTA",
+    "motivo": "Cadastro do sócio AMANDA DE TESTE excluído permanentemente pela administração da arena.",
+    "clube": "TESTE2026",
+    "quadra": "Cadastro de Atletas",
+    "horario": "Painel Administrativo",
+    "duracao": "Conta Encerrada",
+    "data": "21-12-2026",
+    "statusNoMomentoDaExclusao": "conta_excluida",
+    "organizadorDaReserva": "AMANDA DE TESTE",
+    "confirmacoes": {
+      "Amanda": true
+    },
+    "jogadores": "Amanda",
+    "jogadores_completo": "AMANDA DE TESTE (titular)",
+    "slotsExcluidos": []
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-21T16:58:55.677Z",
+    "dataLocal": "21/12/2026, 13:58:55",
+    "autor": "Administração (Gestor)",
+    "acao": "EXCLUSÃO_CONTA",
+    "motivo": "Cadastro do sócio JOAO DE TESTE excluído permanentemente pela administração da arena.",
+    "clube": "TESTE2026",
+    "quadra": "Cadastro de Atletas",
+    "horario": "Painel Administrativo",
+    "duracao": "Conta Encerrada",
+    "data": "21-12-2026",
+    "statusNoMomentoDaExclusao": "conta_excluida",
+    "organizadorDaReserva": "JOAO DE TESTE",
+    "confirmacoes": {
+      "Joao": true
+    },
+    "jogadores": "Joao",
+    "jogadores_completo": "JOAO DE TESTE (titular)",
+    "slotsExcluidos": []
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-21T16:59:02.558Z",
+    "dataLocal": "21/12/2026, 13:59:02",
+    "autor": "Administração (Gestor)",
+    "acao": "EXCLUSÃO_CONTA",
+    "motivo": "Cadastro do sócio RONALDO TESTE SILVA SOUZA excluído permanentemente pela administração da arena.",
+    "clube": "TESTE2026",
+    "quadra": "Cadastro de Atletas",
+    "horario": "Painel Administrativo",
+    "duracao": "Conta Encerrada",
+    "data": "21-12-2026",
+    "statusNoMomentoDaExclusao": "conta_excluida",
+    "organizadorDaReserva": "RONALDO TESTE SILVA SOUZA",
+    "confirmacoes": {
+      "Rone-Teste-Silva-Souza": true
+    },
+    "jogadores": "Rone-Teste-Silva-Souza",
+    "jogadores_completo": "RONALDO TESTE SILVA SOUZA (titular)",
+    "slotsExcluidos": []
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-21T16:59:07.946Z",
+    "dataLocal": "21/12/2026, 13:59:07",
+    "autor": "Administração (Gestor)",
+    "acao": "EXCLUSÃO_CONTA",
+    "motivo": "Cadastro do sócio RONALDO TESTE SALVAR excluído permanentemente pela administração da arena.",
+    "clube": "TESTE2026",
+    "quadra": "Cadastro de Atletas",
+    "horario": "Painel Administrativo",
+    "duracao": "Conta Encerrada",
+    "data": "21-12-2026",
+    "statusNoMomentoDaExclusao": "conta_excluida",
+    "organizadorDaReserva": "RONALDO TESTE SALVAR",
+    "confirmacoes": {
+      "Ronny": true
+    },
+    "jogadores": "Ronny",
+    "jogadores_completo": "RONALDO TESTE SALVAR (titular)",
+    "slotsExcluidos": []
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-24T18:40:37.816Z",
+    "dataLocal": "24/12/2026, 15:40:37",
+    "autor": "Administração (Gestor)",
+    "acao": "EXCLUSÃO_CONTA",
+    "motivo": "Cadastro do sócio CARLOS TITULAR excluído permanentemente pela administração da arena.",
+    "clube": "TESTE2026",
+    "quadra": "Cadastro de Atletas",
+    "horario": "Painel Administrativo",
+    "duracao": "Conta Encerrada",
+    "data": "24-12-2026",
+    "statusNoMomentoDaExclusao": "conta_excluida",
+    "organizadorDaReserva": "CARLOS TITULAR",
+    "confirmacoes": {
+      "Carlos": true
+    },
+    "jogadores": "Carlos",
+    "jogadores_completo": "CARLOS TITULAR (titular)",
+    "slotsExcluidos": []
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-25T20:42:12.370Z",
+    "dataLocal": "25/12/2026, 17:42:12",
+    "autor": "CARLOS TITULAR",
+    "acao": "EXCLUSÃO_AGENDAMENTO",
+    "motivo": "Excluído via Painel pelo Usuário",
+    "clube": "TESTE2026",
+    "quadra": "Quadra 1",
+    "horario": "06:00 - 08:00",
+    "duracao": "2 Horas",
+    "data": "26-12-2026",
+    "statusNoMomentoDaExclusao": "pendente",
+    "organizadorDaReserva": "CARLOS TITULAR",
+    "confirmacoes": {
+      "Bruno": false,
+      "Carlos": true
+    },
+    "jogadores": "Carlos, Bruno",
+    "jogadores_completo": "CARLOS TITULAR, BRUNO DE TESTE",
+    "slotsExcluidos": [
+      {
+        "dia": 6,
+        "hora": 6
+      },
+      {
+        "dia": 6,
+        "hora": 7
+      }
+    ]
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-25T21:07:50.196Z",
+    "dataLocal": "25/12/2026, 18:07:50",
+    "autor": "CARLOS TITULAR",
+    "acao": "EXCLUSÃO_AGENDAMENTO",
+    "motivo": "Excluído via Painel pelo Usuário",
+    "clube": "TESTE2026",
+    "quadra": "Quadra 1",
+    "horario": "06:00 - 07:00",
+    "duracao": "1 Hora",
+    "data": "27-12-2026",
+    "statusNoMomentoDaExclusao": "pendente",
+    "organizadorDaReserva": "CARLOS TITULAR",
+    "confirmacoes": {
+      "Bruno": false,
+      "Carlos": true
+    },
+    "jogadores": "Carlos, Bruno",
+    "jogadores_completo": "CARLOS TITULAR, BRUNO DE TESTE",
+    "slotsExcluidos": [
+      {
+        "dia": 7,
+        "hora": 6
+      }
+    ]
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-25T21:10:08.745Z",
+    "dataLocal": "25/12/2026, 18:10:08",
+    "autor": "CARLOS TITULAR",
+    "acao": "EXCLUSÃO_AGENDAMENTO",
+    "motivo": "Excluído via Painel pelo Usuário",
+    "clube": "TESTE2026",
+    "quadra": "Quadra 1",
+    "horario": "12:00 - 14:00",
+    "duracao": "2 Horas",
+    "data": "27-12-2026",
+    "statusNoMomentoDaExclusao": "pendente",
+    "organizadorDaReserva": "CARLOS TITULAR",
+    "confirmacoes": {
+      "Bruno": false,
+      "Carlos": true
+    },
+    "jogadores": "Carlos, Bruno",
+    "jogadores_completo": "CARLOS TITULAR, BRUNO DE TESTE",
+    "slotsExcluidos": [
+      {
+        "dia": 7,
+        "hora": 12
+      },
+      {
+        "dia": 7,
+        "hora": 13
+      }
+    ]
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-25T21:11:28.494Z",
+    "dataLocal": "25/12/2026, 18:11:28",
+    "autor": "CARLOS TITULAR",
+    "acao": "EXCLUSÃO_AGENDAMENTO",
+    "motivo": "Excluído via Painel pelo Usuário",
+    "clube": "TESTE2026",
+    "quadra": "Quadra 1",
+    "horario": "06:00 - 08:00",
+    "duracao": "2 Horas",
+    "data": "28-12-2026",
+    "statusNoMomentoDaExclusao": "pendente",
+    "organizadorDaReserva": "CARLOS TITULAR",
+    "confirmacoes": {
+      "Bruno": false,
+      "Carlos": true
+    },
+    "jogadores": "Carlos, Bruno",
+    "jogadores_completo": "CARLOS TITULAR, BRUNO DE TESTE",
+    "slotsExcluidos": [
+      {
+        "dia": 1,
+        "hora": 6
+      },
+      {
+        "dia": 1,
+        "hora": 7
+      }
+    ]
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-25T21:11:58.579Z",
+    "dataLocal": "25/12/2026, 18:11:58",
+    "autor": "CARLOS TITULAR",
+    "acao": "EXCLUSÃO_AGENDAMENTO",
+    "motivo": "Excluído via Painel pelo Usuário",
+    "clube": "TESTE2026",
+    "quadra": "Quadra 1",
+    "horario": "11:00 - 12:00",
+    "duracao": "1 Hora",
+    "data": "27-12-2026",
+    "statusNoMomentoDaExclusao": "pendente",
+    "organizadorDaReserva": "CARLOS TITULAR",
+    "confirmacoes": {
+      "Bruno": false,
+      "Carlos": true
+    },
+    "jogadores": "Carlos, Bruno",
+    "jogadores_completo": "CARLOS TITULAR, BRUNO DE TESTE",
+    "slotsExcluidos": [
+      {
+        "dia": 7,
+        "hora": 11
+      }
+    ]
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-25T21:22:12.645Z",
+    "dataLocal": "25/12/2026, 18:22:12",
+    "autor": "CARLOS TITULAR",
+    "acao": "EXCLUSÃO_AGENDAMENTO",
+    "motivo": "Excluído via Painel pelo Usuário",
+    "clube": "TESTE2026",
+    "quadra": "Quadra 1",
+    "horario": "15:00 - 17:00",
+    "duracao": "2 Horas",
+    "data": "27-12-2026",
+    "statusNoMomentoDaExclusao": "pendente",
+    "organizadorDaReserva": "CARLOS TITULAR",
+    "confirmacoes": {
+      "Bruno": false,
+      "Carlos": true
+    },
+    "jogadores": "Carlos, Bruno",
+    "jogadores_completo": "CARLOS TITULAR, BRUNO DE TESTE",
+    "slotsExcluidos": [
+      {
+        "dia": 7,
+        "hora": 15
+      },
+      {
+        "dia": 7,
+        "hora": 16
+      }
+    ]
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-25T21:28:55.370Z",
+    "dataLocal": "25/12/2026, 18:28:55",
+    "autor": "CARLOS TITULAR",
+    "acao": "EXCLUSÃO_AGENDAMENTO",
+    "motivo": "Excluído via Painel pelo Usuário",
+    "clube": "TESTE2026",
+    "quadra": "Quadra 1",
+    "horario": "06:00 - 07:00",
+    "duracao": "1 Hora",
+    "data": "26-12-2026",
+    "statusNoMomentoDaExclusao": "pendente",
+    "organizadorDaReserva": "CARLOS TITULAR",
+    "confirmacoes": {
+      "Bruno": false,
+      "Carlos": true
+    },
+    "jogadores": "Carlos, Bruno",
+    "jogadores_completo": "CARLOS TITULAR, BRUNO DE TESTE",
+    "slotsExcluidos": [
+      {
+        "dia": 6,
+        "hora": 6
+      }
+    ]
+  },
+  {
+    "acao": "EXCLUSÃO_AGENDAMENTO",
+    "autor": "CARLOS TITULAR",
+    "clube": "TESTE2026",
+    "confirmacoes": {
+      "Bruno": false,
+      "Carlos": true
+    },
+    "data": "26-12-2026",
+    "dataLocal": "25/12/2026, 18:28:55",
+    "duracao": "1 Hora",
+    "horario": "06:00 - 07:00",
+    "jogadores": "Carlos, Bruno",
+    "jogadores_completo": "CARLOS TITULAR, BRUNO DE TESTE",
+    "motivo": "Excluído via Painel pelo Usuário",
+    "organizadorDaReserva": "CARLOS TITULAR",
+    "origem": "manual",
+    "quadra": "Quadra 1",
+    "slotsExcluidos": [
+      {
+        "dia": 6,
+        "hora": 6
+      }
+    ],
+    "statusNoMomentoDaExclusao": "pendente",
+    "timestamp": "2026-12-25T21:28:55.370Z"
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-25T21:30:55.448Z",
+    "dataLocal": "25/12/2026, 18:30:55",
+    "autor": "CARLOS TITULAR",
+    "acao": "EXCLUSÃO_AGENDAMENTO",
+    "motivo": "Excluído via Painel pelo Usuário",
+    "clube": "TESTE2026",
+    "quadra": "Quadra 1",
+    "horario": "10:00 - 12:00",
+    "duracao": "2 Horas",
+    "data": "27-12-2026",
+    "statusNoMomentoDaExclusao": "pendente",
+    "organizadorDaReserva": "CARLOS TITULAR",
+    "confirmacoes": {
+      "Bruno": false,
+      "Carlos": true
+    },
+    "jogadores": "Carlos, Bruno",
+    "jogadores_completo": "CARLOS TITULAR, BRUNO DE TESTE",
+    "slotsExcluidos": [
+      {
+        "dia": 7,
+        "hora": 10
+      },
+      {
+        "dia": 7,
+        "hora": 11
+      }
+    ]
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-25T21:31:38.349Z",
+    "dataLocal": "25/12/2026, 18:31:38",
+    "autor": "CARLOS TITULAR",
+    "acao": "EXCLUSÃO_AGENDAMENTO",
+    "motivo": "Excluído via Painel pelo Usuário",
+    "clube": "TESTE2026",
+    "quadra": "Quadra 1",
+    "horario": "06:00 - 07:00",
+    "duracao": "1 Hora",
+    "data": "27-12-2026",
+    "statusNoMomentoDaExclusao": "pendente",
+    "organizadorDaReserva": "CARLOS TITULAR",
+    "confirmacoes": {
+      "Bruno": false,
+      "Carlos": true
+    },
+    "jogadores": "Carlos, Bruno",
+    "jogadores_completo": "CARLOS TITULAR, BRUNO DE TESTE",
+    "slotsExcluidos": [
+      {
+        "dia": 7,
+        "hora": 6
+      }
+    ]
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-25T21:40:37.821Z",
+    "dataLocal": "25/12/2026, 18:40:37",
+    "autor": "CARLOS TITULAR",
+    "acao": "EXCLUSÃO_AGENDAMENTO",
+    "motivo": "Excluído via Painel pelo Usuário",
+    "clube": "TESTE2026",
+    "quadra": "Quadra 1",
+    "horario": "08:00 - 09:00",
+    "duracao": "1 Hora",
+    "data": "26-12-2026",
+    "statusNoMomentoDaExclusao": "pendente",
+    "organizadorDaReserva": "CARLOS TITULAR",
+    "confirmacoes": {
+      "Bruno": false,
+      "Carlos": true
+    },
+    "jogadores": "Carlos, Bruno",
+    "jogadores_completo": "CARLOS TITULAR, BRUNO DE TESTE",
+    "slotsExcluidos": [
+      {
+        "dia": 6,
+        "hora": 8
+      }
+    ]
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-25T21:41:48.725Z",
+    "dataLocal": "25/12/2026, 18:41:48",
+    "autor": "CARLOS TITULAR",
+    "acao": "EXCLUSÃO_AGENDAMENTO",
+    "motivo": "Excluído via Painel pelo Usuário",
+    "clube": "TESTE2026",
+    "quadra": "Quadra 1",
+    "horario": "06:00 - 08:00",
+    "duracao": "2 Horas",
+    "data": "27-12-2026",
+    "statusNoMomentoDaExclusao": "pendente",
+    "organizadorDaReserva": "CARLOS TITULAR",
+    "confirmacoes": {
+      "Bruno": false,
+      "Carlos": true
+    },
+    "jogadores": "Carlos, Bruno",
+    "jogadores_completo": "CARLOS TITULAR, BRUNO DE TESTE",
+    "slotsExcluidos": [
+      {
+        "dia": 7,
+        "hora": 6
+      },
+      {
+        "dia": 7,
+        "hora": 7
+      }
+    ]
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-25T21:42:54.136Z",
+    "dataLocal": "25/12/2026, 18:42:54",
+    "autor": "CARLOS TITULAR",
+    "acao": "EXCLUSÃO_AGENDAMENTO",
+    "motivo": "Excluído via Painel pelo Usuário",
+    "clube": "TESTE2026",
+    "quadra": "Quadra 1",
+    "horario": "14:00 - 15:00",
+    "duracao": "1 Hora",
+    "data": "26-12-2026",
+    "statusNoMomentoDaExclusao": "pendente",
+    "organizadorDaReserva": "CARLOS TITULAR",
+    "confirmacoes": {
+      "Bruno": false,
+      "Carlos": true
+    },
+    "jogadores": "Carlos, Bruno",
+    "jogadores_completo": "CARLOS TITULAR, BRUNO DE TESTE",
+    "slotsExcluidos": [
+      {
+        "dia": 6,
+        "hora": 14
+      }
+    ]
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-25T21:43:40.809Z",
+    "dataLocal": "25/12/2026, 18:43:40",
+    "autor": "CARLOS TITULAR",
+    "acao": "EXCLUSÃO_AGENDAMENTO",
+    "motivo": "Excluído via Painel pelo Usuário",
+    "clube": "TESTE2026",
+    "quadra": "Quadra 1",
+    "horario": "12:00 - 14:00",
+    "duracao": "2 Horas",
+    "data": "27-12-2026",
+    "statusNoMomentoDaExclusao": "pendente",
+    "organizadorDaReserva": "CARLOS TITULAR",
+    "confirmacoes": {
+      "Bruno": false,
+      "Carlos": true
+    },
+    "jogadores": "Carlos, Bruno",
+    "jogadores_completo": "CARLOS TITULAR, BRUNO DE TESTE",
+    "slotsExcluidos": [
+      {
+        "dia": 7,
+        "hora": 12
+      },
+      {
+        "dia": 7,
+        "hora": 13
+      }
+    ]
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-25T21:44:08.723Z",
+    "dataLocal": "25/12/2026, 18:44:08",
+    "autor": "CARLOS TITULAR",
+    "acao": "EXCLUSÃO_AGENDAMENTO",
+    "motivo": "Excluído via Painel pelo Usuário",
+    "clube": "TESTE2026",
+    "quadra": "Quadra 1",
+    "horario": "11:00 - 12:00",
+    "duracao": "1 Hora",
+    "data": "27-12-2026",
+    "statusNoMomentoDaExclusao": "pendente",
+    "organizadorDaReserva": "CARLOS TITULAR",
+    "confirmacoes": {
+      "Bruno": false,
+      "Carlos": true
+    },
+    "jogadores": "Carlos, Bruno",
+    "jogadores_completo": "CARLOS TITULAR, BRUNO DE TESTE",
+    "slotsExcluidos": [
+      {
+        "dia": 7,
+        "hora": 11
+      }
+    ]
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-25T21:46:15.983Z",
+    "dataLocal": "25/12/2026, 18:46:15",
+    "autor": "CARLOS TITULAR",
+    "acao": "EXCLUSÃO_AGENDAMENTO",
+    "motivo": "Excluído via Painel pelo Usuário",
+    "clube": "TESTE2026",
+    "quadra": "Quadra 1",
+    "horario": "11:00 - 13:00",
+    "duracao": "2 Horas",
+    "data": "26-12-2026",
+    "statusNoMomentoDaExclusao": "confirmada",
+    "organizadorDaReserva": "CARLOS TITULAR",
+    "confirmacoes": {
+      "Bruno": true,
+      "Carlos": true
+    },
+    "jogadores": "Carlos, Bruno",
+    "jogadores_completo": "CARLOS TITULAR, BRUNO DE TESTE",
+    "slotsExcluidos": [
+      {
+        "dia": 6,
+        "hora": 11
+      },
+      {
+        "dia": 6,
+        "hora": 12
+      }
+    ]
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-25T21:47:02.485Z",
+    "dataLocal": "25/12/2026, 18:47:02",
+    "autor": "CARLOS TITULAR",
+    "acao": "EXCLUSÃO_AGENDAMENTO",
+    "motivo": "Excluído via Painel pelo Usuário",
+    "clube": "TESTE2026",
+    "quadra": "Quadra 1",
+    "horario": "15:00 - 16:00",
+    "duracao": "1 Hora",
+    "data": "26-12-2026",
+    "statusNoMomentoDaExclusao": "confirmada",
+    "organizadorDaReserva": "CARLOS TITULAR",
+    "confirmacoes": {
+      "Bruno": true,
+      "Carlos": true
+    },
+    "jogadores": "Carlos, Bruno",
+    "jogadores_completo": "CARLOS TITULAR, BRUNO DE TESTE",
+    "slotsExcluidos": [
+      {
+        "dia": 6,
+        "hora": 15
+      }
+    ]
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-25T21:47:25.874Z",
+    "dataLocal": "25/12/2026, 18:47:25",
+    "autor": "CARLOS TITULAR",
+    "acao": "EXCLUSÃO_AGENDAMENTO",
+    "motivo": "Excluído via Painel pelo Usuário",
+    "clube": "TESTE2026",
+    "quadra": "Quadra 1",
+    "horario": "13:00 - 15:00",
+    "duracao": "2 Horas",
+    "data": "27-12-2026",
+    "statusNoMomentoDaExclusao": "confirmada",
+    "organizadorDaReserva": "CARLOS TITULAR",
+    "confirmacoes": {
+      "Bruno": true,
+      "Carlos": true
+    },
+    "jogadores": "Carlos, Bruno",
+    "jogadores_completo": "CARLOS TITULAR, BRUNO DE TESTE",
+    "slotsExcluidos": [
+      {
+        "dia": 7,
+        "hora": 13
+      },
+      {
+        "dia": 7,
+        "hora": 14
+      }
+    ]
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-25T21:57:09.083Z",
+    "dataLocal": "25/12/2026, 18:57:09",
+    "autor": "Administração (Gestor)",
+    "acao": "EXCLUSÃO_CONTA",
+    "motivo": "Cadastro do sócio CARLA DE TESTE excluído permanentemente pela administração da arena.",
+    "clube": "TESTE2026",
+    "quadra": "Cadastro de Atletas",
+    "horario": "Painel Administrativo",
+    "duracao": "Conta Encerrada",
+    "data": "25-12-2026",
+    "statusNoMomentoDaExclusao": "conta_excluida",
+    "organizadorDaReserva": "CARLA DE TESTE",
+    "confirmacoes": {
+      "Carla": true
+    },
+    "jogadores": "Carla",
+    "jogadores_completo": "CARLA DE TESTE (titular)",
+    "slotsExcluidos": []
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-25T22:06:28.172Z",
+    "dataLocal": "25/12/2026, 19:06:28",
+    "autor": "Administração (Gestor)",
+    "acao": "EXCLUSÃO_CONTA",
+    "motivo": "Cadastro do sócio CARLA DE TESTE excluído permanentemente pela administração da arena.",
+    "clube": "TESTE2026",
+    "quadra": "Cadastro de Atletas",
+    "horario": "Painel Administrativo",
+    "duracao": "Conta Encerrada",
+    "data": "25-12-2026",
+    "statusNoMomentoDaExclusao": "conta_excluida",
+    "organizadorDaReserva": "CARLA DE TESTE",
+    "confirmacoes": {
+      "Carla": true
+    },
+    "jogadores": "Carla",
+    "jogadores_completo": "CARLA DE TESTE (titular)",
+    "slotsExcluidos": []
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-25T22:25:06.560Z",
+    "dataLocal": "25/12/2026, 19:25:06",
+    "autor": "Administração (Gestor)",
+    "acao": "EXCLUSÃO_CONTA",
+    "motivo": "Cadastro do sócio CARLA DE TESTE excluído permanentemente pela administração da arena.",
+    "clube": "TESTE2026",
+    "quadra": "Cadastro de Atletas",
+    "horario": "Painel Administrativo",
+    "duracao": "Conta Encerrada",
+    "data": "25-12-2026",
+    "statusNoMomentoDaExclusao": "conta_excluida",
+    "organizadorDaReserva": "CARLA DE TESTE",
+    "confirmacoes": {
+      "Carla": true
+    },
+    "jogadores": "Carla",
+    "jogadores_completo": "CARLA DE TESTE (titular)",
+    "slotsExcluidos": []
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-25T22:36:50.592Z",
+    "dataLocal": "25/12/2026, 19:36:50",
+    "autor": "Administração (Gestor)",
+    "acao": "EXCLUSÃO_CONTA",
+    "motivo": "Cadastro do sócio CARLA DE TESTE excluído permanentemente pela administração da arena.",
+    "clube": "TESTE2026",
+    "quadra": "Cadastro de Atletas",
+    "horario": "Painel Administrativo",
+    "duracao": "Conta Encerrada",
+    "data": "25-12-2026",
+    "statusNoMomentoDaExclusao": "conta_excluida",
+    "organizadorDaReserva": "CARLA DE TESTE",
+    "confirmacoes": {
+      "Carla": true
+    },
+    "jogadores": "Carla",
+    "jogadores_completo": "CARLA DE TESTE (titular)",
+    "slotsExcluidos": []
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-26T12:18:12.875Z",
+    "dataLocal": "26/12/2026, 09:18:12",
+    "autor": "Administração (Gestor)",
+    "acao": "EXCLUSÃO_CONTA",
+    "motivo": "Cadastro do sócio CARLA DE TESTE excluído permanentemente pela administração da arena.",
+    "clube": "TESTE2026",
+    "quadra": "Cadastro de Atletas",
+    "horario": "Painel Administrativo",
+    "duracao": "Conta Encerrada",
+    "data": "26-12-2026",
+    "statusNoMomentoDaExclusao": "conta_excluida",
+    "organizadorDaReserva": "CARLA DE TESTE",
+    "confirmacoes": {
+      "Carla": true
+    },
+    "jogadores": "Carla",
+    "jogadores_completo": "CARLA DE TESTE (titular)",
+    "slotsExcluidos": []
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-26T12:21:51.634Z",
+    "dataLocal": "26/12/2026, 09:21:51",
+    "autor": "Administração (Gestor)",
+    "acao": "EXCLUSÃO_CONTA",
+    "motivo": "Cadastro do sócio CARLA DE TESTE excluído permanentemente pela administração da arena.",
+    "clube": "TESTE2026",
+    "quadra": "Cadastro de Atletas",
+    "horario": "Painel Administrativo",
+    "duracao": "Conta Encerrada",
+    "data": "26-12-2026",
+    "statusNoMomentoDaExclusao": "conta_excluida",
+    "organizadorDaReserva": "CARLA DE TESTE",
+    "confirmacoes": {
+      "Carla": true
+    },
+    "jogadores": "Carla",
+    "jogadores_completo": "CARLA DE TESTE (titular)",
+    "slotsExcluidos": []
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-26T21:28:59.606Z",
+    "dataLocal": "26/12/2026, 18:28:59",
+    "autor": "DIANA DE TESTE",
+    "acao": "EXCLUSÃO_AGENDAMENTO",
+    "motivo": "Excluído via Painel pelo Usuário",
+    "clube": "TESTE2026",
+    "quadra": "Quadra 1",
+    "horario": "06:00 - 08:00",
+    "duracao": "2 Horas",
+    "data": "27-12-2026",
+    "statusNoMomentoDaExclusao": "pendente",
+    "organizadorDaReserva": "DIANA DE TESTE",
+    "confirmacoes": {
+      "Bruno": false,
+      "Diana": true
+    },
+    "jogadores": "Diana, Bruno",
+    "jogadores_completo": "DIANA DE TESTE, BRUNO DE TESTE",
+    "slotsExcluidos": [
+      {
+        "dia": 7,
+        "hora": 6
+      },
+      {
+        "dia": 7,
+        "hora": 7
+      }
+    ]
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-26T23:05:15.291Z",
+    "dataLocal": "26/12/2026, 20:05:15",
+    "autor": "Administração (Gestor)",
+    "acao": "EXCLUSÃO_CONTA",
+    "motivo": "Cadastro do sócio HEITOR DE TESTE excluído permanentemente pela administração da arena.",
+    "clube": "TESTE2026",
+    "quadra": "Cadastro de Atletas",
+    "horario": "Painel Administrativo",
+    "duracao": "Conta Encerrada",
+    "data": "26-12-2026",
+    "statusNoMomentoDaExclusao": "conta_excluida",
+    "organizadorDaReserva": "HEITOR DE TESTE",
+    "confirmacoes": {
+      "Heitor": true
+    },
+    "jogadores": "Heitor",
+    "jogadores_completo": "HEITOR DE TESTE (titular)",
+    "slotsExcluidos": []
   }
 ]

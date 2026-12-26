@@ -1692,7 +1692,7 @@ function abrirModalPadraoArenaConvidados() {
     if (inpTaxaGlobal) inpTaxaGlobal.value = carrinhoConvidados.Taxa || '';
     if (selRecGlobal) selRecGlobal.value = carrinhoConvidados.Recebedor || 'Arena';
     if (inpPixGlobal) inpPixGlobal.value = carrinhoConvidados.ChavePix || '';
-    if (inpWhatsGlobal) inpWhatsGlobal.value = carrinhoConvidados.Whatsapp || '';
+    if (inpWhatsGlobal) inpWhatsGlobal.value = formatarWhatsAppSaaS(carrinhoConvidados.Whatsapp);
 
     abrirModalConfig('modal-padrao-arena-convidados');
 }
@@ -1709,7 +1709,7 @@ function salvarPadraoArenaConvidadosSaaS() {
     carrinhoConvidados.Taxa = inpTaxaGlobal ? inpTaxaGlobal.value.trim() : '';
     carrinhoConvidados.Recebedor = selRecGlobal ? selRecGlobal.value : 'Arena';
     carrinhoConvidados.ChavePix = inpPixGlobal ? inpPixGlobal.value.trim() : '';
-    carrinhoConvidados.Whatsapp = inpWhatsGlobal ? inpWhatsGlobal.value.trim() : '';
+    carrinhoConvidados.Whatsapp = inpWhatsGlobal ? normalizarWhatsAppSaaS(inpWhatsGlobal.value) : '';
 
     // Se a quadra atualmente em exibição na tela estiver utilizando valores herdados,
     // atualiza imediatamente os campos dela para refletir o novo padrão da arena
@@ -1722,7 +1722,7 @@ function salvarPadraoArenaConvidadosSaaS() {
 
         if (inpTaxa) inpTaxa.value = qData.Taxa || carrinhoConvidados.Taxa || '';
         if (inpPix) inpPix.value = qData.ChavePix || carrinhoConvidados.ChavePix || '';
-        if (inpWhats) inpWhats.value = qData.Whatsapp || carrinhoConvidados.Whatsapp || '';
+        if (inpWhats) inpWhats.value = formatarWhatsAppSaaS(qData.Whatsapp || carrinhoConvidados.Whatsapp);
         if (selRec) selRec.value = qData.Recebedor || carrinhoConvidados.Recebedor || 'Arena';
     }
 
@@ -1744,7 +1744,7 @@ function selecionarQuadraConvidadosConfig(quadraKey, nomeExibicao) {
 
         const vTaxa = inpTaxaAnt ? inpTaxaAnt.value.trim() : '';
         const vPix = inpPixAnt ? inpPixAnt.value.trim() : '';
-        const vWhats = inpWhatsAnt ? inpWhatsAnt.value.trim() : '';
+        const vWhats = inpWhatsAnt ? normalizarWhatsAppSaaS(inpWhatsAnt.value) : '';
         const vRec = selRecAnt ? selRecAnt.value : 'Arena';
 
         if (vTaxa && vTaxa !== carrinhoConvidados.Taxa) {
@@ -1813,7 +1813,7 @@ function selecionarQuadraConvidadosConfig(quadraKey, nomeExibicao) {
         inpPix.classList.remove('campo-obrigatorio-pendente');
     }
     if (inpWhats) {
-        inpWhats.value = whatsCarregar;
+        inpWhats.value = formatarWhatsAppSaaS(whatsCarregar);
         inpWhats.classList.remove('campo-obrigatorio-pendente');
     }
     if (selRecebedor) {
@@ -1866,22 +1866,6 @@ function mascaraMoedaRealSaaS(el) {
     valor = valor.replace(/(\d)(\d{3})(\d{3}),/g, "$1.$2.$3,");
     valor = valor.replace(/(\d)(\d{3}),/g, "$1.$2,");
     el.value = valor === "0,00" ? "" : valor;
-}
-
-function mascaraTelefoneSaaS(el) {
-    el.classList.remove('campo-obrigatorio-pendente');
-    let valor = el.value.replace(/\D/g, "");
-    if (valor.length > 11) valor = valor.substring(0, 11);
-    if (valor.length > 10) {
-        valor = valor.replace(/^(\d{2})(\d{5})(\d{4})$/, "($1) $2-$3");
-    } else if (valor.length > 5) {
-        valor = valor.replace(/^(\d{2})(\d{4})(\d{0,4})$/, "($1) $2-$3");
-    } else if (valor.length > 2) {
-        valor = valor.replace(/^(\d{2})(\d{0,5})$/, "($1) $2");
-    } else if (valor.length > 0) {
-        valor = valor.replace(/^(\d*)$/, "($1");
-    }
-    el.value = valor;
 }
 
 function renderizarGradeConvidados() {
@@ -2042,7 +2026,7 @@ function sincronizarInputsQuadraAtivaConvidadosSaaS() {
 
     const vTaxa = inpTaxaAtiva ? inpTaxaAtiva.value.trim() : '';
     const vPix = inpPixAtiva ? inpPixAtiva.value.trim() : '';
-    const vWhats = inpWhatsAtiva ? inpWhatsAtiva.value.trim() : '';
+    const vWhats = inpWhatsAtiva ? normalizarWhatsAppSaaS(inpWhatsAtiva.value) : '';
     const vRec = selRecAtiva ? selRecAtiva.value : 'Arena';
 
     if (vTaxa && vTaxa !== carrinhoConvidados.Taxa) {
@@ -2084,7 +2068,8 @@ function persistirConvidadosAutoSaveSaaS() {
 
             const taxaInvalida = !taxaEfetiva || taxaEfetiva === '0,00';
             const pixInvalido = !pixEfetivo;
-            const whatsInvalido = whatsNumeros.length !== 11;
+            const whatsInvalido = !(whatsNumeros.length === 11 ||
+                (whatsNumeros.length >= 12 && whatsNumeros.length <= 15));
 
             if (taxaInvalida || pixInvalido || whatsInvalido) {
                 if (qKey === quadraConvidadosAtual) {

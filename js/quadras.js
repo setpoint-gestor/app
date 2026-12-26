@@ -120,6 +120,7 @@ function forcarRepinturaGerenciadorQuadras() {
 }
 
 function abrirGerenciadorQuadras() {
+    if (!exigirPermissaoPainelSaaS('controle_quadras')) return;
     navegarApp('tela-gerenciador-quadras');
 
     if (typeof configQuadrasGlobal !== 'undefined' && configQuadrasGlobal && Object.keys(configQuadrasGlobal).length > 0) {

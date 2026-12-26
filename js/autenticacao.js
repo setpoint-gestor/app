@@ -79,36 +79,58 @@ auth.onAuthStateChanged((user) => {
     // 🌟 FIM DA INJEÇÃO DO GOD MODE
 
     if (user) {
-        // ROTA DO GESTOR (Logado no Firebase Auth)
-        carregamentoInicial = false;
-        const reqClubesGestor = (typeof consultarFirebaseComTimeoutSaaS === 'function')
-            ? consultarFirebaseComTimeoutSaaS(database.ref('Clubes'), 8000)
-            : database.ref('Clubes').once('value');
+		carregamentoInicial = false;
 
-        reqClubesGestor.then((snapshot) => {
-            let codigoClubeEncontrado = null;
-            let nomeClubeReal = "Clube";     
+		// ROTA DO JOGADOR COM CONTA: quem está logado pode ser o jogador
+		// salvo neste aparelho, e não o gestor. Confere antes.
+		const clubeSalvoId = localStorage.getItem('setpoint_jogador_clube_id');
+		const jogadorSalvoId = localStorage.getItem('jogadorLogadoId');
+		const verificarJogadorSalvo = (clubeSalvoId && jogadorSalvoId)
+			? database.ref(`Clubes/${clubeSalvoId}/sistemas/jogadores/${jogadorSalvoId}`).once('value')
+				.then((snapJogador) => {
+					const dadosJogador = snapJogador.val();
+					if (!dadosJogador) return false;
+					const ehEsteJogador = dadosJogador.authUid === user.uid ||
+						(dadosJogador.email || '').trim().toLowerCase() === (user.email || '').toLowerCase();
+					if (!ehEsteJogador) return false;
 
-            snapshot.forEach((childSnapshot) => {
-                const dadosClube = childSnapshot.val();
-                if (dadosClube.info_clube && dadosClube.info_clube.gestor_uid === user.uid) {
-                    codigoClubeEncontrado = childSnapshot.key;
-                    nomeClubeReal = dadosClube.info_clube.nome || codigoClubeEncontrado;  
-                }
-            });
+					clubeAtivoId = clubeSalvoId;
+					raizBanco = `Clubes/${clubeSalvoId}/sistemas`;
+					isGestorLogado = false;
+					if (typeof iniciarOuvinteMestreSaaS === 'function') iniciarOuvinteMestreSaaS();
 
+					if (typeof inicializarPushNotificationsSaaS === 'function') inicializarPushNotificationsSaaS();
+					const iniciarPlanilhaSegura = setInterval(() => {
+						if (typeof abrirVisaoQuadras === 'function') {
+							clearInterval(iniciarPlanilhaSegura);
+							abrirVisaoQuadras();
+						}
+					}, 50);
+					return true;
+				})
+				.catch(() => false)
+			: Promise.resolve(false);
+
+		verificarJogadorSalvo.then((ehJogador) => {
+			if (ehJogador) return;
+
+		// ROTA DO GESTOR (Logado no Firebase Auth)
+        localizarClubeGestorSaaS(user).then(({ codigoClubeEncontrado, nomeClubeReal, infoClube }) => {
             if (codigoClubeEncontrado) {
-                const dadosClubeAuto = snapshot.child(codigoClubeEncontrado).val();
-                
                 // 🛑 TRAVA MESTRE DO DESENVOLVEDOR (KILL SWITCH NO AUTO-LOGIN)
-                if (dadosClubeAuto.info_clube && dadosClubeAuto.info_clube.ativo === false) {
+                if (infoClube && infoClube.ativo === false) {
                     navegarApp('tela-manutencao');
                     return;
                 }
 
                 clubeAtivoId = codigoClubeEncontrado;
-                raizBanco = `Clubes/${codigoClubeEncontrado}/sistemas`; 
-                isGestorLogado = true;
+				raizBanco = `Clubes/${codigoClubeEncontrado}/sistemas`; 
+				isGestorLogado = true;
+				localStorage.removeItem('jogadorLogadoId');
+				localStorage.removeItem('jogadorLogadoNome');
+				localStorage.removeItem('jogadorLogadoSocio');
+				localStorage.removeItem('jogadorLogadoClasse');
+				localStorage.removeItem('jogadorLogadoPerfis');
                 
                 if (typeof iniciarOuvinteMestreSaaS === 'function') iniciarOuvinteMestreSaaS();
                 
@@ -143,58 +165,54 @@ auth.onAuthStateChanged((user) => {
                 navegarApp('tela-boas-vindas');
             }
         }).catch(() => navegarApp('tela-boas-vindas')); // Fuga em caso de falha de rede
-        
+        });
+		
     } else {
-        // ROTA DO JOGADOR (Não usa Firebase Auth, usa Memória Local)
-        carregamentoInicial = false;
-        const clubeSalvoId = localStorage.getItem('setpoint_jogador_clube_id');
-        const clubeSalvoNome = localStorage.getItem('setpoint_jogador_clube_nome');
-        const jogadorSalvoId = localStorage.getItem('jogadorLogadoId');
+		// SEM CONTA LOGADA: ninguém entra direto. Se há clube salvo
+		// neste aparelho, abre a tela de login dele; senão, tela inicial.
+		carregamentoInicial = false;
+		const clubeSalvoId = localStorage.getItem('setpoint_jogador_clube_id');
+		const clubeSalvoNome = localStorage.getItem('setpoint_jogador_clube_nome');
 
-        if (clubeSalvoId && clubeSalvoNome) {
-            clubeAtivoId = clubeSalvoId;
-            raizBanco = `Clubes/${clubeSalvoId}/sistemas`;
-            
-            if (typeof iniciarOuvinteMestreSaaS === 'function') iniciarOuvinteMestreSaaS();
-            
-            // 🛑 CHECAGEM DE LICENÇA NO AUTO-LOGIN DO F5 (Blindado contra Offline / Timeout)
-            const reqLicencaJogador = (typeof consultarFirebaseComTimeoutSaaS === 'function')
-                ? consultarFirebaseComTimeoutSaaS(database.ref(`Clubes/${clubeSalvoId}/info_clube/ativo`), 8000)
-                : database.ref(`Clubes/${clubeSalvoId}/info_clube/ativo`).once('value');
+		if (clubeSalvoId && clubeSalvoNome) {
+			clubeAtivoId = clubeSalvoId;
+			raizBanco = `Clubes/${clubeSalvoId}/sistemas`;
 
-            reqLicencaJogador.then((snapAtivo) => {
-                if (snapAtivo.val() === false && !localStorage.getItem('god_mode_clube')) {
-                    navegarApp('tela-manutencao'); 
-                    return;
-                }
-				
-				// 🔔 CHAMA O MOTOR DE NOTIFICAÇÕES NATIVAS DO CAPACITOR (AUTO-LOGIN)
-                if (typeof inicializarPushNotificationsSaaS === 'function') {
-                    inicializarPushNotificationsSaaS();
-                }
+			// 🛑 CHECAGEM DE LICENÇA (Blindado contra Offline / Timeout)
+			const reqLicencaJogador = (typeof consultarFirebaseComTimeoutSaaS === 'function')
+				? consultarFirebaseComTimeoutSaaS(database.ref(`Clubes/${clubeSalvoId}/info_clube/ativo`), 8000)
+				: database.ref(`Clubes/${clubeSalvoId}/info_clube/ativo`).once('value');
 
-                if (jogadorSalvoId) {
-                    const iniciarPlanilhaSegura = setInterval(() => {
-                        if (typeof abrirVisaoQuadras === 'function') {
-                            clearInterval(iniciarPlanilhaSegura);
-                            abrirVisaoQuadras();
-                        }
-                    }, 50);
-                    return; 
-                }
-                
-                document.getElementById('nome-clube-encontrado').textContent = clubeSalvoNome;
-                carregarDropdownLoginsSocio();
-                navegarApp('tela-jogador-login');
-            }).catch((errStartup) => {
-                console.warn('📡 [Startup Offline/Timeout] Falha ao validar ambiente do jogador:', errStartup);
-                if (typeof exibirTelaFalhaConexaoStartupSaaS === 'function') {
-                    exibirTelaFalhaConexaoStartupSaaS('Não foi possível conectar ao servidor da arena. Verifique sua internet e tente novamente.');
-                } else {
-                    navegarApp('tela-boas-vindas');
-                }
-            });
-        } else {
+			reqLicencaJogador.then((snapAtivo) => {
+				if (snapAtivo.val() === false && !localStorage.getItem('god_mode_clube')) {
+					navegarApp('tela-manutencao');
+					return;
+				}
+
+				document.getElementById('nome-clube-encontrado').textContent = clubeSalvoNome;
+				navegarApp('tela-jogador-login');
+				const emailPushCadastro = localStorage.getItem('setpoint_push_cadastro_email');
+				if (emailPushCadastro) {
+					localStorage.removeItem('setpoint_push_cadastro_email');
+					if (typeof trocarTabJogadorLogin === 'function') trocarTabJogadorLogin('login');
+					const campoEmailPush = document.getElementById('login-jogador-email');
+					if (campoEmailPush) campoEmailPush.value = emailPushCadastro;
+					const campoSenhaPush = document.getElementById('acesso_user');
+					if (campoSenhaPush) {
+						campoSenhaPush.value = '';
+						campoSenhaPush.focus();
+					}
+				}
+
+			}).catch((errStartup) => {
+				console.warn('📡 [Startup Offline/Timeout] Falha ao validar ambiente do jogador:', errStartup);
+				if (typeof exibirTelaFalhaConexaoStartupSaaS === 'function') {
+					exibirTelaFalhaConexaoStartupSaaS('Não foi possível conectar ao servidor da arena. Verifique sua internet e tente novamente.');
+				} else {
+					navegarApp('tela-boas-vindas');
+				}
+			});
+		} else {
             // Checa conectividade real mesmo no primeiro acesso do zero
             const reqPingBoot = (typeof consultarFirebaseComTimeoutSaaS === 'function')
                 ? consultarFirebaseComTimeoutSaaS(database.ref('Clubes/SaaS_Config/versao_web'), 5000)
@@ -220,9 +238,31 @@ auth.onAuthStateChanged((user) => {
     }
 });
 
+
 // ==========================================
 // 2. FUNÇÕES DE AUTENTICAÇÃO GESTOR (SaaS)
 // ==========================================
+
+async function localizarClubeGestorSaaS(user) {
+    const snapIndice = await database.ref(`Gestores/${user.uid}`).once('value').catch(() => null);
+    const codigoIndice = snapIndice ? snapIndice.val() : null;
+
+    if (codigoIndice) {
+        const snapInfo = await database.ref(`Clubes/${codigoIndice}/info_clube`).once('value').catch(() => null);
+        const info = snapInfo ? snapInfo.val() : null;
+        if (info && info.gestor_uid === user.uid) {
+            return {
+                codigoClubeEncontrado: codigoIndice,
+                nomeClubeReal: info.nome || codigoIndice,
+                infoClube: info
+            };
+        }
+    }
+
+    return { codigoClubeEncontrado: null, nomeClubeReal: "Clube", infoClube: null };
+}
+
+
 function loginGestorAuth() { 
     const email = document.getElementById('login-email').value.trim();
     const senderSenha = document.getElementById('login-senha').value;
@@ -230,20 +270,10 @@ function loginGestorAuth() {
     
     auth.signInWithEmailAndPassword(email, senderSenha).then((userCredential) => {
         const user = userCredential.user;
-        database.ref('Clubes').once('value').then((snapshot) => {
-            let codigoClubeEncontrado = null;
-            let nomeClubeReal = "Clube";
-            snapshot.forEach((childSnapshot) => {
-                const dados = childSnapshot.val();  
-                if (dados.info_clube && dados.info_clube.gestor_uid === user.uid) {
-                    codigoClubeEncontrado = childSnapshot.key;
-                    nomeClubeReal = dados.info_clube.nome || codigoClubeEncontrado;
-                }
-            });
+        localizarClubeGestorSaaS(user).then(({ codigoClubeEncontrado, nomeClubeReal, infoClube }) => {
             if (codigoClubeEncontrado) {
                 // 🛑 TRAVA MESTRE DO DESENVOLVEDOR (KILL SWITCH)
-                const dadosClubeFinal = snapshot.child(codigoClubeEncontrado).val();
-                if (dadosClubeFinal.info_clube && dadosClubeFinal.info_clube.ativo === false) {
+                if (infoClube && infoClube.ativo === false) {
                     return showToast('Acesso suspenso. Entre em contato com o suporte do SetPoint.', 'error');
                 }
 
@@ -310,20 +340,21 @@ function cadastrarNovoClube() {
     const senha = document.getElementById('cad-senha').value;
 
     // Extrai apenas os números para validação
-    const whatsLimpo = whatsapp.replace(/\D/g, '');
+    const whatsLimpo = normalizarWhatsAppSaaS(whatsapp);
+    const whatsValido = whatsLimpo.length === 11 ||
+        (whatsapp.startsWith('+') && whatsLimpo.length >= 12 && whatsLimpo.length <= 15);
 
     if (!nomeClube || !codigoClube || !email || !senha) {
         return showToast('Preencha os campos obrigatórios.', 'warning');
     }
 
-    // Trava de Segurança: Exige exatamente 11 dígitos (DDD + 9 números)
-    if (whatsLimpo.length !== 11) {
+    if (!whatsValido) {
         return showToast('Digite um WhatsApp válido com DDD (ex: 41999998888).', 'warning');
     }
 	
     if (senha.length < 6) return showToast('A senha deve ter pelo menos 6 caracteres.', 'warning');
 
-    database.ref(`Clubes/${codigoClube}`).once('value').then((snapshot) => {
+    database.ref(`Clubes/${codigoClube}/info_clube`).once('value').then((snapshot) => {		
         if (snapshot.exists()) {
             showToast('Este Código de Clube já está em uso.', 'error');
         } else {
@@ -334,7 +365,7 @@ function cadastrarNovoClube() {
                         nome: nomeClube, 
                         gestor_uid: userCredential.user.uid, 
                         email_contato: email,
-                        whatsapp: whatsapp || 'Não informado',
+                        whatsapp: whatsLimpo,
                         plano_b2b: 'starter',
                         valor_mensal: 0,
                         dia_vencimento: 10,
@@ -346,20 +377,34 @@ function cadastrarNovoClube() {
                             Abrir: true,
                             limiteIaDiario: 5, // Cota inicial automática injetada para novos clubes
                             Perfis: {
-                                Admin: {
-                                    abreviacao: "Admin",
-                                    cor: "#dc3545",
-                                    descricao: "Perfil padrão do sistema",
-                                    permissoes: {
-                                        super_admin: true,
-                                        gestao_jogadores: false,
-                                        gerir_reservas: false,
-                                        gestor_aulas: false,
-                                        gestor_torneios: false,
-                                        controle_quadras: false
-                                    }
-                                }
-                            }
+								Admin: {
+									abreviacao: "Admin",
+									cor: "#dc3545",
+									descricao: "Perfil padrão do sistema",
+									permissoes: Object.assign(
+										{ super_admin: true },
+										Object.fromEntries(CATALOGO_PERMISSOES.map(p => [p.chave, false]))
+									)
+								},
+								Secretaria: {
+									abreviacao: "Sec",
+									cor: "#0d6efd",
+									descricao: "Perfil padrão do sistema",
+									permissoes: Object.assign(
+										{ super_admin: false }, 
+										Object.fromEntries(CATALOGO_PERMISSOES.map(p => [p.chave, ['aprovar_cadastros', 'gestao_jogadores', 'gerir_reservas'].includes(p.chave)]))
+									)
+								},
+								Professor: {
+									abreviacao: "Prof",
+									cor: "#198754",
+									descricao: "Perfil padrão do sistema",
+									permissoes: Object.assign(
+										{ super_admin: false },
+										Object.fromEntries(CATALOGO_PERMISSOES.map(p => [p.chave, p.chave === 'gestor_aulas']))
+									)
+								}
+							}
                         }, 
                         jogadores: {}, 
                         reservas: {} 
@@ -367,6 +412,7 @@ function cadastrarNovoClube() {
                 };
                 
                 database.ref(`Clubes/${codigoClube}`).set(estruturaInicial).then(() => {
+                    database.ref(`Gestores/${userCredential.user.uid}`).set(codigoClube).catch(() => {});
                     clubeAtivoId = codigoClube;
                     raizBanco = `Clubes/${codigoClube}/sistemas`;
                     document.getElementById('txt-nome-clube').textContent = nomeClube;
@@ -423,23 +469,23 @@ function verificarCodigoClube() {
     };
 
     const reqBuscaClube = (typeof consultarFirebaseComTimeoutSaaS === 'function')
-        ? consultarFirebaseComTimeoutSaaS(database.ref(`Clubes/${codigo}`), 6000)
-        : database.ref(`Clubes/${codigo}`).once('value');
+        ? consultarFirebaseComTimeoutSaaS(database.ref(`Clubes/${codigo}/info_clube`), 6000)
+        : database.ref(`Clubes/${codigo}/info_clube`).once('value');
 
     reqBuscaClube.then((snapshot) => {
         restaurarBtn();
         if (snapshot.exists()) {
-            const dados = snapshot.val();
+            const infoClube = snapshot.val();
 
             // 🛑 TRAVA MESTRE DO DESENVOLVEDOR (KILL SWITCH)
-            if (dados.info_clube && dados.info_clube.ativo === false) {
+            if (infoClube && infoClube.ativo === false) {
                 return showToast('Esta arena está com o acesso suspenso temporariamente.', 'error');
             }
 
             clubeAtivoId = codigo;
-            
+
             raizBanco = `Clubes/${codigo}/sistemas`; 
-            const nomeRealClube = (dados.info_clube && dados.info_clube.nome) || `Clube: ${codigo}`;
+            const nomeRealClube = (infoClube && infoClube.nome) || `Clube: ${codigo}`;
             
             localStorage.setItem('setpoint_jogador_clube_id', codigo);
             localStorage.setItem('setpoint_jogador_clube_nome', nomeRealClube);
@@ -451,13 +497,6 @@ function verificarCodigoClube() {
             const campoSenha = document.getElementById('acesso_user');
             if (campoSenha) campoSenha.value = "";
 
-            // --- INJEÇÃO DA CORREÇÃO (SSOT) ---
-            // Acorda o Ouvinte Mestre assim que o clube é reconhecido para preencher a RAM
-            if (typeof iniciarOuvinteMestreSaaS === 'function') {
-                iniciarOuvinteMestreSaaS();
-            }
-
-            carregarDropdownLoginsSocio();
             navegarApp('tela-jogador-login');
         } else {
             showToast('Clube não encontrado. Verifique o código.', 'error');
@@ -468,34 +507,6 @@ function verificarCodigoClube() {
     });
 }
 
-function carregarDropdownLoginsSocio() {
-    database.ref(`${raizBanco}/jogadores`).once('value').then((snapshot) => {
-        const select = document.getElementById('jogadorSelect');
-        if (!select) return;
-
-        select.innerHTML = '<option value="">Selecione seu nome...</option>';
-        let qtdAtletas = 0;
-
-        if (snapshot.exists()) {
-            const jogs = snapshot.val();
-            Object.entries(jogs)
-                .sort((a, b) => (a[1].nomeCompleto || "").localeCompare(b[1].nomeCompleto || ""))
-                .forEach(([id, j]) => {
-                    if (j.ativo !== false) {
-                        qtdAtletas++;
-                        select.innerHTML += `<option value="${id}">${j.nomeCompleto}</option>`;
-                    }
-                });
-        }
-
-        // Zero State: Se não houver nenhum atleta ativo no clube
-        if (qtdAtletas === 0) {
-            trocarTabJogadorLogin('solicitar', true);
-        } else {
-            trocarTabJogadorLogin('login', false);
-        }
-    });
-}
 
 function trocarTabJogadorLogin(abaTarget, arenaVazia = false) {
     const btnLogin = document.getElementById('btn-tab-login');
@@ -521,7 +532,10 @@ function trocarTabJogadorLogin(abaTarget, arenaVazia = false) {
 
     if (btnLogin) btnLogin.style.display = 'block';
     if (btnSolicitar) btnSolicitar.style.display = 'block';
-    if (subtitulo) subtitulo.textContent = "Selecione seu nome e digite a senha.";
+    if (subtitulo) {
+		subtitulo.textContent = "Digite seu e-mail e sua senha.";
+		subtitulo.style.display = (abaTarget === 'solicitar') ? 'none' : '';
+	}
     if (txtWhats) {
         txtWhats.innerHTML = "Ainda não encontra seu nome na lista?<br>Fale com a recepção para solicitar a liberação do seu acesso.";
     }
@@ -562,7 +576,7 @@ function solicitarCadastroWhats() {
             return showToast('O WhatsApp da secretaria não foi cadastrado.', 'warning');
         }
 
-        const numFinal = numLimpo.startsWith('55') ? numLimpo : '55' + numLimpo;
+        const numFinal = numLimpo.length > 11 ? numLimpo : '55' + numLimpo;
         const idLogado = localStorage.getItem('jogadorLogadoId');
         const nomeAtleta = (localStorage.getItem('jogadorLogadoNome') || '').trim();
 
@@ -587,12 +601,34 @@ function solicitarCadastroWhats() {
     });
 }
 
-function fazerLoginJogador() { 
-    const idJogador = document.getElementById('jogadorSelect').value;
+// entra
+async function avisarSecretariaNovoCadastroSaaS(emailPedido) {
+    try {
+        const snapAprovadores = await database.ref(`${raizBanco}/aprovadoresPush`).once('value');
+        const aprovadores = snapAprovadores.val() || {};
+        const tokens = new Set();
+
+        Object.values(aprovadores).forEach(tokensJogador => {
+            Object.keys(tokensJogador || {}).forEach(token => tokens.add(token));
+        });
+
+        if (tokens.size && typeof dispararPushCloudflare === 'function') {
+            tokens.forEach(token => {
+                dispararPushCloudflare(token, '🎾 Novo cadastro aguardando aprovação', `Pedido de ${emailPedido} entrou na fila.`, { tipo: 'NOVO_CADASTRO', email: emailPedido }, null);
+            });
+            return;
+        }
+
+        } catch (e) { console.warn('[Push] Aviso à secretaria falhou:', e); }
+}
+
+
+async function fazerLoginJogador() {
+    const email = document.getElementById('login-jogador-email').value.trim().toLowerCase();
     const senhaDigitada = document.getElementById('acesso_user').value.trim();
 
-    if (!idJogador || !senhaDigitada) {
-        return showToast('Por favor, selecione seu nome e digite a senha.', 'warning');
+    if (!email || !senhaDigitada) {
+        return showToast('Por favor, digite seu e-mail e sua senha.', 'warning');
     }
 
     const btnEntrar = document.querySelector('#tela-jogador-login .btn-jogador');
@@ -601,67 +637,380 @@ function fazerLoginJogador() {
         btnEntrar.textContent = "Validando...";
         btnEntrar.disabled = true;
     }
-
-    const reqLoginJog = (typeof consultarFirebaseComTimeoutSaaS === 'function')
-        ? consultarFirebaseComTimeoutSaaS(database.ref(`${raizBanco}/jogadores/${idJogador}`), 6000)
-        : database.ref(`${raizBanco}/jogadores/${idJogador}`).once('value');
-
-    reqLoginJog.then((snapshot) => {
+    const restaurarBtn = () => {
         if (btnEntrar) {
             btnEntrar.textContent = txtOriginal;
             btnEntrar.disabled = false;
         }
+    };
 
-        if (snapshot.exists()) {
-            const dados = snapshot.val();
-            let senhaCorreta = dados.senha ? dados.senha.trim() : "";
-            
-            if (!senhaCorreta && dados.niver) {
-                senhaCorreta = dados.niver.replace(/\D/g, ''); 
+    try {
+        const cred = await auth.signInWithEmailAndPassword(email, senhaDigitada);
+        await cred.user.reload();
+
+        let idJogador = null;
+        let dados = null;
+
+        const snapMembro = await database.ref(`${raizBanco}/membros/${cred.user.uid}`).once('value').catch(() => null);
+        if (snapMembro && snapMembro.val()) {
+            idJogador = snapMembro.val();
+            const snapJogador = await database.ref(`${raizBanco}/jogadores/${idJogador}`).once('value').catch(() => null);
+            dados = snapJogador ? snapJogador.val() : null;
+            if (!dados) idJogador = null;
+        }
+
+        if (!dados) {
+            const chaveEmail = await impressaoDigitalSenhaSaaS(email);
+            const snapPrimeiro = await database.ref(`${raizBanco}/primeiroAcesso/${chaveEmail}`).once('value').catch(() => null);
+            const primeiro = snapPrimeiro ? snapPrimeiro.val() : null;
+            if (primeiro && primeiro.jogadorId && (primeiro.email || '').trim().toLowerCase() === email) {
+                idJogador = primeiro.jogadorId;
+                await database.ref(`${raizBanco}/membros/${cred.user.uid}`).set(idJogador).catch(() => {});
+                const snapJogador = await database.ref(`${raizBanco}/jogadores/${idJogador}`).once('value').catch(() => null);
+                dados = snapJogador ? snapJogador.val() : null;
+                if (!dados) idJogador = null;
             }
+        }
 
-            if (senhaCorreta === "") {
-                return showToast('Seu cadastro não possui senha ou data de nascimento. Procure a secretaria.', 'error');
+        if (dados) {
+            if (dados.ativo === false) {
+                await auth.signOut().catch(() => {});
+                restaurarBtn();
+                return showToast('Seu cadastro está inativo. Procure a secretaria.', 'error');
             }
-
-            if (senhaDigitada.trim() === String(senhaCorreta).trim()) {
-                // PERSISTÊNCIA COMPLETA (SSOT)
-                localStorage.setItem('jogadorLogadoId', idJogador);
-                localStorage.setItem('jogadorLogadoNome', dados.nomeCompleto);
-                localStorage.setItem('jogadorLogadoSocio', dados.socio || 'titular');
-                localStorage.setItem('jogadorLogadoClasse', dados.classe || '');
-                localStorage.setItem('jogadorLogadoPerfis', dados.perfis ? JSON.stringify(dados.perfis) : '{}');
-				
-				// 🔔 CHAMA O MOTOR DE NOTIFICAÇÕES NATIVAS DO CAPACITOR
-                if (typeof inicializarPushNotificationsSaaS === 'function') {
-                    inicializarPushNotificationsSaaS();
-                }
-                
-                // Sincroniza a preferência de notificações vinda da nuvem
-                if (dados.receber_notificacoes !== undefined) {
-                    localStorage.setItem('setpoint_notificacoes_ativas', dados.receber_notificacoes ? 'true' : 'false');
-                }
-                
-                if (typeof sincronizarPresencaOnlineSaaS === 'function') {
-                    sincronizarPresencaOnlineSaaS();
-                }
-
-                console.log("🟢 [Login] Autenticação concluída! Indo para a planilha...");
-                showToast(`Bem-vindo, ${dados.apelido || dados.nomeCompleto}!`, 'success');
-                if(typeof abrirVisaoQuadras === 'function') abrirVisaoQuadras();
-            } else {
-                showToast('Senha incorreta.', 'error');
+            if (!dados.authUid || dados.authUid !== cred.user.uid) {
+                dados.authUid = cred.user.uid;
+                dados.senhaTemporariaHash = null;
+                await database.ref(`${raizBanco}/membros/${cred.user.uid}`).set(idJogador).catch(() => {});
+                await database.ref(`${raizBanco}/jogadores/${idJogador}`).update({
+                    authUid: cred.user.uid,
+                    senhaTemporariaHash: null
+                }).catch(() => {});
+                await sincronizarPrimeiroAcessoSaaS(idJogador, dados).catch(() => {});
             }
+            concluirLoginJogadorSaaS(idJogador, dados, restaurarBtn);
+            return;
+        }
+
+        const snapPedido = await database.ref(`${raizBanco}/cadastros_pendentes/${cred.user.uid}`).once('value').catch(() => null);
+        const pedido = snapPedido ? snapPedido.val() : null;
+        if (!pedido) {
+            await auth.signOut().catch(() => {});
+            restaurarBtn();
+            return showToast('E-mail não encontrado neste clube. Confira o e-mail ou faça um novo cadastro.', 'error');
+        }
+
+        if (cred.user.emailVerified) {
+            const jaConfirmado = pedido.emailConfirmado === true;
+            await database.ref(`${raizBanco}/cadastros_pendentes/${cred.user.uid}/emailConfirmado`).set(true);
+            const fcmTokenPedido = typeof obterEnderecoPushAutocadastroSaaS === 'function'
+                ? await obterEnderecoPushAutocadastroSaaS().catch(() => null)
+                : null;
+            if (fcmTokenPedido) {
+                await database.ref(`${raizBanco}/cadastros_pendentes/${cred.user.uid}/fcmToken`).set(fcmTokenPedido).catch(() => {});
+            }
+            if (!jaConfirmado) avisarSecretariaNovoCadastroSaaS(email);
+            restaurarBtn();
+            showToast('E-mail confirmado! Seu cadastro aguarda liberação da secretaria.', 'warning');
         } else {
-            showToast('Cadastro não encontrado.', 'error');
+            restaurarBtn();
+            showToast('Confirme seu e-mail pelo link que mandamos e tente entrar de novo.', 'warning');
         }
-    }).catch(() => {
-        if (btnEntrar) {
-            btnEntrar.textContent = txtOriginal;
-            btnEntrar.disabled = false;
+        await auth.signOut().catch(() => {});
+    } catch (erroLogin) {
+        try {
+            const chaveEmail = await impressaoDigitalSenhaSaaS(email);
+            const snapPrimeiro = await database.ref(`${raizBanco}/primeiroAcesso/${chaveEmail}`).once('value').catch(() => null);
+            const primeiro = snapPrimeiro ? snapPrimeiro.val() : null;
+
+            if (primeiro && primeiro.senhaTemporariaHash) {
+                if (primeiro.ativo === false) {
+                    restaurarBtn();
+                    return showToast('Seu cadastro está inativo. Procure a secretaria.', 'error');
+                }
+                const impressao = await impressaoDigitalSenhaSaaS(senhaDigitada.toUpperCase());
+                if (impressao === primeiro.senhaTemporariaHash) {
+                    restaurarBtn();
+                    mostrarJanelaTrocaSenhaSaaS(primeiro.jogadorId, primeiro);
+                    return;
+                }
+                restaurarBtn();
+                return showToast('E-mail ou senha incorretos.', 'error');
+            }
+
+            restaurarBtn();
+            showToast('E-mail ou senha incorretos.', 'error');
+        } catch (erro) {
+            restaurarBtn();
+            showToast('Sem conexão com a internet. Verifique sua rede e tente novamente.', 'error');
         }
-        showToast('Sem conexão com a internet. Verifique sua rede e tente novamente.', 'error');
-    });
+    }
+}
+
+function concluirLoginJogadorSaaS(idJogador, dados, restaurarBtn) {
+    if (restaurarBtn) restaurarBtn();
+
+    localStorage.setItem('jogadorLogadoId', idJogador);
+    localStorage.setItem('jogadorLogadoNome', dados.nomeCompleto);
+    localStorage.setItem('jogadorLogadoSocio', dados.socio || 'titular');
+    localStorage.setItem('jogadorLogadoClasse', dados.classe || '');
+    localStorage.setItem('jogadorLogadoPerfis', dados.perfis ? JSON.stringify(dados.perfis) : '{}');
+
+    if (auth.currentUser && dados.authUid === auth.currentUser.uid) {
+        database.ref(`${raizBanco}/membros/${auth.currentUser.uid}`).set(idJogador).catch(() => {});
+    }
+
+    if (typeof iniciarOuvinteMestreSaaS === 'function') iniciarOuvinteMestreSaaS();
+
+    if (typeof inicializarPushNotificationsSaaS === 'function') {
+        inicializarPushNotificationsSaaS();
+    }
+    if (dados.receber_notificacoes !== undefined) {
+        localStorage.setItem('setpoint_notificacoes_ativas', dados.receber_notificacoes ? 'true' : 'false');
+    }
+    if (typeof sincronizarPresencaOnlineSaaS === 'function') {
+        sincronizarPresencaOnlineSaaS();
+    }
+
+    showToast(`Bem-vindo, ${dados.apelido || dados.nomeCompleto}!`, 'success');
+    if (typeof abrirVisaoQuadras === 'function') abrirVisaoQuadras();
+}
+
+// Janela da troca obrigatória: jogador com senha temporária cria a
+// senha definitiva dele antes de entrar. Sem fechar sem trocar.
+function mostrarJanelaTrocaSenhaSaaS(idJogador, dados) {
+    const antiga = document.getElementById('janela-troca-senha');
+    if (antiga) antiga.remove();
+
+    const janela = document.createElement('div');
+    janela.id = 'janela-troca-senha';
+    janela.style.cssText = 'position:fixed; inset:0; background:rgba(0,0,0,.55); display:flex; align-items:center; justify-content:center; z-index:999999; padding:16px;';
+    janela.innerHTML = `
+        <div style="background:${document.body.classList.contains('dark-mode') ? '#1f2937' : '#fff'}; border-radius:20px; overflow:hidden; width:100%; max-width:420px; text-align:center; box-shadow:0 20px 50px rgba(0,0,0,.3);">
+            <div style="background:linear-gradient(135deg,#166534 0%,#22c55e 100%); color:#fff; padding:22px; font-size:22px; font-weight:800;">Você já usa o SetPoint?</div>
+            <div style="padding:24px;">
+                <div style="color:${document.body.classList.contains('dark-mode') ? '#d1d5db' : '#555'}; margin-bottom:18px;">Olá, <b>${dados.apelido || dados.nomeCompleto}</b>! Se você já joga em outro clube pelo app, sua senha é a mesma aqui. Não precisa criar outra.</div>
+                <button id="btn-ja-tenho-senha" type="button" style="width:100%; padding:15px; border:none; border-radius:12px; background:linear-gradient(135deg,#166534 0%,#22c55e 100%); color:#fff; font-size:17px; font-weight:800; cursor:pointer;">Já tenho senha, quero entrar</button>
+                <div id="btn-sou-novo" style="margin-top:16px; color:#166534; font-size:15px; font-weight:700; cursor:pointer;">Sou novo no app, criar minha senha</div>
+                <div id="bloco-criar-senha" style="display:none; margin-top:18px;">
+                    <input id="nova-senha-definitiva" type="password" placeholder="Nova senha" style="width:100%; box-sizing:border-box; padding:14px; border:1.5px solid #ccc; border-radius:12px; font-size:16px; margin-bottom:10px;">
+                    <input id="nova-senha-repetir" type="password" placeholder="Repita a nova senha" style="width:100%; box-sizing:border-box; padding:14px; border:1.5px solid #ccc; border-radius:12px; font-size:16px; margin-bottom:18px;">
+                    <button id="btn-salvar-nova-senha" type="button" style="width:100%; padding:15px; border:none; border-radius:12px; background:linear-gradient(135deg,#166534 0%,#22c55e 100%); color:#fff; font-size:17px; font-weight:800; cursor:pointer;">Salvar nova senha</button>
+                </div>
+				<div id="btn-criar-senha-depois" style="margin-top:16px; color:#888; font-size:15px; cursor:pointer;">Criar depois</div>
+            </div>
+        </div>`;
+    document.body.appendChild(janela);
+	
+    document.getElementById('btn-ja-tenho-senha').onclick = () => {
+        janela.remove();
+        const campoSenha = document.getElementById('acesso_user');
+        if (campoSenha) { campoSenha.value = ''; campoSenha.focus(); }
+        showToast('Entre com a senha que você já usa no outro clube.', 'warning');
+    };
+
+    document.getElementById('btn-sou-novo').onclick = () => {
+        document.getElementById('bloco-criar-senha').style.display = 'block';
+        document.getElementById('btn-sou-novo').style.display = 'none';
+    };
+
+    document.getElementById('btn-salvar-nova-senha').onclick = async () => {
+        const novaSenha = document.getElementById('nova-senha-definitiva').value;
+        const repetir = document.getElementById('nova-senha-repetir').value;
+        if (novaSenha.length < 6) {
+            return showToast('A senha deve ter pelo menos 6 caracteres.', 'warning');
+        }
+        if (novaSenha !== repetir) {
+            return showToast('As senhas não são iguais. Confira e tente de novo.', 'warning');
+        }
+        try {
+            // Primeira entrada: cria a conta já com a senha definitiva
+            const cred = await auth.createUserWithEmailAndPassword(dados.email, novaSenha);
+            dados.authUid = cred.user.uid;
+            await database.ref(`${raizBanco}/membros/${cred.user.uid}`).set(idJogador);
+            await database.ref(`${raizBanco}/jogadores/${idJogador}`).update({
+                authUid: cred.user.uid,
+                senhaTemporariaHash: null
+            });
+            dados.senhaTemporariaHash = null;
+            await sincronizarPrimeiroAcessoSaaS(idJogador, dados).catch(() => {});
+            janela.remove();
+            showToast('Senha criada com sucesso!', 'success');
+            concluirLoginJogadorSaaS(idJogador, dados, null);
+        } catch (e) {
+            if (e.code === 'auth/email-already-in-use') {
+                janela.remove();
+                showToast('Você já tem conta. Entre com sua senha atual.', 'warning');
+            } else {
+                showToast('Não foi possível trocar a senha. Saia, entre de novo e tente outra vez.', 'error');
+            }
+        }
+    };
+
+document.getElementById('btn-criar-senha-depois').onclick = () => {
+	janela.remove();
+	auth.signOut().catch(() => {});
+	showToast('Tudo bem. Entre de novo com a senha temporária quando quiser criar a sua senha.', 'warning');
+	};
+}
+
+function esqueciSenhaJogador() {
+    const email = document.getElementById('login-jogador-email').value.trim().toLowerCase();
+    if (!email) {
+        return showToast('Digite seu e-mail no campo acima para receber o link de nova senha.', 'warning');
+    }
+    auth.sendPasswordResetEmail(email)
+        .then(() => showToast('Enviamos um link para seu e-mail. Abra e crie uma nova senha.', 'success'))
+        .catch(() => showToast('Não foi possível enviar. Confira o e-mail digitado.', 'error'));
+}
+
+async function fazerAutocadastroJogador() {
+    const nome = document.getElementById('auto-nome').value.trim();
+    const apelido = document.getElementById('auto-apelido').value.trim();
+    const email = document.getElementById('auto-email').value.trim().toLowerCase();
+    const whatsapp = document.getElementById('auto-whatsapp').value.trim();
+    const nascimento = document.getElementById('auto-nascimento').value;
+    const classe = document.getElementById('auto-classe').value;
+    const senha = document.getElementById('auto-senha').value;
+
+    if (!nome || !apelido || !email || !whatsapp || !nascimento || !senha) {
+        return showToast('Preencha todos os campos para enviar seu cadastro.', 'warning');
+    }
+    if (senha.length < 6) {
+        return showToast('A senha deve ter pelo menos 6 caracteres.', 'warning');
+    }
+    const whatsLimpo = normalizarWhatsAppSaaS(whatsapp);
+    const whatsValido = whatsLimpo.length === 11 ||
+        (whatsapp.startsWith('+') && whatsLimpo.length >= 12 && whatsLimpo.length <= 15);
+    if (!whatsValido) {
+        return showToast('Digite um WhatsApp válido com DDD (ex: 41999998888).', 'warning');
+    }
+    if (!clubeAtivoId || !raizBanco) {
+        return showToast('Clube não identificado. Volte e informe o código do clube.', 'warning');
+    }
+
+    try {
+        // 1. Cria a conta. Se o e-mail já tem conta de outro clube,
+        // entra com a senha informada para provar que é a dona.
+        let uid;
+        try {
+            const cred = await auth.createUserWithEmailAndPassword(email, senha);
+            uid = cred.user.uid;
+            await cred.user.sendEmailVerification();
+        } catch (erroCriacao) {
+            if (erroCriacao.code !== 'auth/email-already-in-use') throw erroCriacao;
+            const cred = await auth.signInWithEmailAndPassword(email, senha);
+            uid = cred.user.uid;
+        }
+
+        // 2. Já é jogador neste clube? Barra na hora, sem entrar na fila.
+        const snapMembro = await database.ref(`${raizBanco}/membros/${uid}`).once('value').catch(() => null);
+        const chaveEmail = await impressaoDigitalSenhaSaaS(email);
+        const snapPrimeiro = await database.ref(`${raizBanco}/primeiroAcesso/${chaveEmail}`).once('value').catch(() => null);
+        if ((snapMembro && snapMembro.val()) || (snapPrimeiro && snapPrimeiro.val())) {
+            await auth.signOut().catch(() => {});
+            return showToast('Você já tem cadastro neste clube. Faça login com seu e-mail e senha, ou fale com a secretaria.', 'warning');
+        }
+
+        // 3. Pede permissão e pega o endereço deste aparelho para avisar depois
+        const fcmTokenPedido = typeof obterEnderecoPushAutocadastroSaaS === 'function'
+            ? await obterEnderecoPushAutocadastroSaaS().catch(() => null)
+            : null;
+
+        // 4. Grava o pedido na fila de aprovação do clube
+        const partes = nascimento.split('-');
+        const niver = `${partes[2]}/${partes[1]}/${partes[0]}`;
+        await database.ref(`${raizBanco}/cadastros_pendentes/${uid}`).set({
+            nomeCompleto: nome.toUpperCase(),
+            apelido: apelido,
+            email: email,
+            whatsapp: normalizarWhatsAppSaaS(whatsapp),
+            niver: niver,
+            classe: classe,
+            authUid: uid,
+            solicitadoEm: Date.now(),
+            emailConfirmado: auth.currentUser ? auth.currentUser.emailVerified : false,
+            ...(fcmTokenPedido ? { fcmToken: fcmTokenPedido } : {})
+        });
+
+        await auth.signOut();
+        showToast('Cadastro enviado! Confirme seu e-mail pelo link que mandamos e aguarde a aprovação da secretaria.', 'success');
+        trocarTabJogadorLogin('login');
+        document.getElementById('login-jogador-email').value = email;
+        document.getElementById('acesso_user').value = '';
+    } catch (erro) {
+        if (erro.code === 'auth/invalid-email') {
+            showToast('E-mail inválido. Confira e tente de novo.', 'error');
+        } else if (erro.code === 'auth/wrong-password' || erro.code === 'auth/invalid-credential') {
+            showToast('Este e-mail já tem conta e a senha não confere. Use a senha que você já tem ou recupere pelo "Esqueci minha senha".', 'error');
+        } else {
+            showToast('Não foi possível enviar o cadastro. Tente novamente.', 'error');
+        }
+    }
+}
+
+// Máscara de telefone: brasileiro formata (41) 99917-6972;
+// começando com +, trata como internacional.
+function mascaraTelefoneSaaS(campo) {
+    campo.classList.remove('campo-obrigatorio-pendente');
+    let valor = campo.value;
+    const internacional = valor.trim().startsWith('+');
+    let digitos = valor.replace(/\D/g, '');
+
+    if (internacional) {
+        digitos = digitos.slice(0, 15);
+        if (digitos.startsWith('55') && digitos.length > 4) {
+            const nacional = digitos.slice(2, 13);
+            campo.value = '+55 (' + nacional.slice(0, 2) + ') ' +
+                (nacional.length > 6
+                    ? nacional.slice(2, 7) + '-' + nacional.slice(7)
+                    : nacional.slice(2));
+            return;
+        }
+        campo.value = '+' + digitos.replace(/(\d{1,3})(\d{0,3})(\d{0,5})(\d{0,4})/, (m, a, b, c, d) =>
+            [a, b, c, d].filter(Boolean).join(' '));
+        return;
+    }
+
+    // Colou com o 55 do Brasil na frente: tira o código do país
+    if (digitos.length > 11 && digitos.startsWith('55')) {
+        digitos = digitos.slice(2);
+    }
+
+    digitos = digitos.slice(0, 11);
+    if (digitos.length <= 2) {
+        campo.value = digitos ? `(${digitos}` : '';
+    } else if (digitos.length <= 6) {
+        campo.value = `(${digitos.slice(0, 2)}) ${digitos.slice(2)}`;
+    } else if (digitos.length <= 10) {
+        campo.value = `(${digitos.slice(0, 2)}) ${digitos.slice(2, 6)}-${digitos.slice(6)}`;
+    } else {
+        campo.value = `(${digitos.slice(0, 2)}) ${digitos.slice(2, 7)}-${digitos.slice(7)}`;
+    }
+}
+
+// WhatsApp no banco: só dígitos. Brasileiro sem código do país,
+// internacional com código do país. Exibição formata na tela.
+function normalizarWhatsAppSaaS(valor) {
+    const texto = (valor || '').trim();
+    let digitos = texto.replace(/\D/g, '');
+    if (digitos.length > 11 && digitos.startsWith('55')) digitos = digitos.slice(2);
+    return digitos;
+}
+
+function formatarWhatsAppSaaS(valor) {
+    const digitos = (valor || '').replace(/\D/g, '');
+    if (digitos.length === 11) {
+        return `(${digitos.slice(0, 2)}) ${digitos.slice(2, 7)}-${digitos.slice(7)}`;
+    }
+    if (digitos.length === 10) {
+        return `(${digitos.slice(0, 2)}) ${digitos.slice(2, 6)}-${digitos.slice(6)}`;
+    }
+    if (digitos.length > 11 && digitos.startsWith('55')) {
+        const nacional = digitos.slice(2);
+        return `+55 (${nacional.slice(0, 2)}) ${nacional.slice(2, 7)}-${nacional.slice(7)}`;
+    }
+    return digitos ? '+' + digitos : '';
 }
 
 
@@ -697,20 +1046,22 @@ function fazerLogout() {
         localStorage.removeItem('jogadorLogadoSocio');
         localStorage.removeItem('jogadorLogadoClasse');
         localStorage.removeItem('jogadorLogadoPerfis');
-        // Redireciona limpando os parâmetros da URL (?god_mode_clube)
+		localStorage.removeItem('setpoint_jogador_clube_id');
+		localStorage.removeItem('setpoint_jogador_clube_nome');
+		// Redireciona limpando os parâmetros da URL (?god_mode_clube)
         window.location.href = window.location.pathname;  
     }); 
 }
 
-function trocarDeClubeJogador() { 
-    localStorage.removeItem('setpoint_jogador_clube_id'); 
+function trocarDeClubeJogador() {
+    localStorage.removeItem('setpoint_jogador_clube_id');
     localStorage.removeItem('setpoint_jogador_clube_nome');
     localStorage.removeItem('jogadorLogadoId');
     localStorage.removeItem('jogadorLogadoNome');
     localStorage.removeItem('jogadorLogadoSocio');
     localStorage.removeItem('jogadorLogadoClasse');
     localStorage.removeItem('jogadorLogadoPerfis');
-    location.reload(); 
+    auth.signOut().catch(() => {}).finally(() => location.reload());
 }
 
 

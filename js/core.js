@@ -22,7 +22,41 @@ if (!firebase.apps.length) {
 const database = firebase.database();       
 const auth = firebase.auth();   
 
+// Impressão digital da senha temporária do jogador: o banco guarda
+// só isto, nunca a senha aberta. Cadastro e login usam a mesma função.
+async function impressaoDigitalSenhaSaaS(senha) {
+    const dados = new TextEncoder().encode('setpoint:' + senha);
+    const resumo = await crypto.subtle.digest('SHA-256', dados);
+    return Array.from(new Uint8Array(resumo))
+        .map(b => b.toString(16).padStart(2, '0')).join('');
+}
 
+async function sincronizarPrimeiroAcessoSaaS(idJogador, dados) {
+    if (!raizBanco || !idJogador || !dados || !dados.email) return;
+    const chaveEmail = await impressaoDigitalSenhaSaaS(dados.email.trim().toLowerCase());
+    if (!dados.senhaTemporariaHash || dados.authUid) {
+        await database.ref(`${raizBanco}/primeiroAcesso/${chaveEmail}`).remove().catch(() => {});
+        return;
+    }
+    await database.ref(`${raizBanco}/primeiroAcesso/${chaveEmail}`).set({
+        jogadorId: idJogador,
+        email: dados.email.trim().toLowerCase(),
+        apelido: dados.apelido || '',
+        nomeCompleto: dados.nomeCompleto || '',
+        ativo: dados.ativo !== false,
+        senhaTemporariaHash: dados.senhaTemporariaHash
+    }).catch(() => {});
+}
+
+
+// Gera uma senha temporária nova (4 letras + 4 números) e a
+// impressão digital dela, para guardar no cadastro do jogador.
+async function gerarSenhaTemporariaJogadorSaaS() {
+    const senhaTemporaria = Math.random().toString(36).slice(2, 6).toUpperCase() +
+        Math.floor(1000 + Math.random() * 9000);
+    const senhaTemporariaHash = await impressaoDigitalSenhaSaaS(senhaTemporaria);
+    return { senhaTemporaria, senhaTemporariaHash };
+}
 
 // ==========================================
 // 1. ESTADO GLOBAL DA APLICAÇÃO (Memória RAM do Sistema)
@@ -55,6 +89,7 @@ let DiasLimpezaLogs = 15;       // Parâmetro mestre de retenção de logs no Gi
 let diasLimpezaDatasEspeciaisGlobal = 7; // Prazo de retenção de Datas Especiais vencidas (Padrão: 7 dias)
 
 let jogadoresGlobal = {};       // 🔥 DECLARAÇÃO GARANTIDA: Banco de dados de atletas na memória RAM
+let cadastrosPendentesGlobal = {}; // Espelho local da fila de autocadastros aguardando aprovação
 let jogadoresGlobalAlterado = false; // 🔥 INTERRUPTOR INTELIGENTE: Controla se houve mudanças online no Firebase
 
 let rankingTabelasGlobal = {}; // Espelho local das tabelas do ranking na memória RAM
@@ -636,9 +671,14 @@ function navegarApp(idDestino) {
     });
     
     const telaDestino = document.getElementById(idDestino);  
-    if (telaDestino) {
-        telaDestino.classList.add('ativa');
-    }
+	if (telaDestino) {
+		telaDestino.classList.add('ativa');
+	}
+
+	// Painel parcial: filtra os cartões pela chave de quem entrou
+	if (idDestino === 'tela-gestor-dashboard' && typeof filtrarCartoesPainelSaaS === 'function') {
+		filtrarCartoesPainelSaaS();
+	}
     
     const btnBack = document.getElementById('btn-floating-back-qg');
     if (btnBack) {
@@ -809,6 +849,10 @@ function abrirManualGestorSaaS() {
 }
 
 function abrirModalConfig(idModal) { 
+    // Trava do painel parcial: Horários & Grades é da chave Gestor de Aulas;
+    // Regras de Reserva é só do gestor e do desenvolvedor.
+    if (idModal === 'modal-horarios' && !exigirPermissaoPainelSaaS('gestor_aulas')) return;
+    if (idModal === 'modal-regras' && !exigirPermissaoPainelSaaS('somente_gestor')) return;
     const modal = document.getElementById(idModal);
     if (modal) {
         // 1. Mostra a janela primeiro (necessário para o navegador calcular o tamanho do conteúdo)
@@ -1189,6 +1233,14 @@ function iniciarOuvinteMestreSaaS() {
         }
         
         console.log(`✓ [Core] ${Object.keys(jogadoresGlobal).length} jogadores sincronizados na memória RAM.`);
+        sincronizarAprovadoresPushSaaS();
+    });
+	
+	// --- 4.4. OUVINTE DA FILA DE AUTOCADASTROS PENDENTES ---
+    database.ref(`${raizBanco}/cadastros_pendentes`).on('value', (snapshot) => {
+        cadastrosPendentesGlobal = snapshot.val() || {};
+		if (typeof atualizarBadgePendentesSaaS === 'function') atualizarBadgePendentesSaaS();
+		if (typeof atualizarFaixaPendentesSaaS === 'function') atualizarFaixaPendentesSaaS();
     });
 	
 	// --- 4.5. OUVINTE MESTRE DAS TABELAS DE RANKING ---
@@ -1325,6 +1377,9 @@ function iniciarOuvinteMestreSaaS() {
     database.ref(`${raizBanco}/config`).on('value', (snapshot) => {
         if (snapshot.exists()) {
             configRegrasGlobal = snapshot.val();
+			
+            if (typeof atualizarCrachasCabecalhoSocioSaaS === 'function') atualizarCrachasCabecalhoSocioSaaS();
+            sincronizarAprovadoresPushSaaS();
             
             // 🧠 INTEGRAÇÃO GAVETA 2: Atualiza os Dias de Antecedência na Memória RAM
             DiasParaLimpar = parseInt(configRegrasGlobal.DiasParaLimpar) || 3;
@@ -1927,7 +1982,7 @@ function obterChaveStorageSessaoAcessoSaaS(idJogador) {
 }
 
 function executarAutoFaxinaLogsAcessoSaaS() {
-    if (!raizBanco || !clubeAtivoId) return;
+    if (!raizBanco || !clubeAtivoId || !isGestorLogado) return;
 
     const hojeStr = obterDataLocalYMDSaaS();
     const chaveControle = `setpoint_faxina_logs_acesso_${clubeAtivoId}`;
@@ -2457,6 +2512,17 @@ function avaliarConvitesPendentesSnapshotSaaS(todasAsReservas) {
             timerConfirmacaoConvitesSaaS = null;
             if (!servidorFirebaseConectadoSaaS) return;
 
+            const telaQuadras = document.getElementById('tela-visao-quadras');
+            if (!telaQuadras || !telaQuadras.classList.contains('ativa')) {
+                timerConfirmacaoConvitesSaaS = setTimeout(() => {
+                    timerConfirmacaoConvitesSaaS = null;
+                    if (ultimoSnapshotReservasConvitesSaaS !== null) {
+                        avaliarConvitesPendentesSnapshotSaaS(ultimoSnapshotReservasConvitesSaaS);
+                    }
+                }, 300);
+                return;
+            }
+
             const agoraCheck = Date.now();
             const convitesConfirmados = meusConvites.filter(c =>
                 c.dados &&
@@ -2871,11 +2937,64 @@ function processarCliqueNotificacaoPushSaaS(dados = {}) {
     if (!dados || typeof dados !== 'object') return;
 	
 	// Convites de partida, validação de súmula e julgamento de contestação possuem radares próprios que abrem suas gavetas
-    if (dados.tipo === 'NOVO_CONVITE' || dados.tipo === 'RESULTADO_INFORMADO' || dados.tipo === 'SUMULA_CONTESTADA') {
+    if (dados.tipo === 'NOVO_CADASTRO') {
+        let tentativas = 0;
+        const abrirAprovacao = () => {
+            tentativas++;
+            const podeAbrir = typeof temPermissaoSaaS !== 'function' || temPermissaoSaaS('gestao_jogadores');
+            const entrada = Object.entries(cadastrosPendentesGlobal || {})
+                .find(([uid, pedido]) => pedido && String(pedido.email || '').toLowerCase() === String(dados.email || '').toLowerCase());
+            if ((!podeAbrir || (dados.email && !entrada)) && tentativas < 20) {
+                setTimeout(abrirAprovacao, 500);
+                return;
+            }
+            if (typeof abrirModuloJogadores === 'function') abrirModuloJogadores();
+            if (entrada && typeof abrirCadastroPendenteSaaS === 'function') {
+                abrirCadastroPendenteSaaS(entrada[0]);
+            } else if (typeof renderizarListaPendentesSaaS === 'function') {
+                renderizarListaPendentesSaaS();
+                const lista = document.getElementById('lista-pendentes-cadastro');
+                if (lista) lista.style.display = '';
+            }
+        };
+        abrirAprovacao();
+        return;
+    }
+	
+    if (dados.tipo === 'CADASTRO_APROVADO' || dados.tipo === 'CADASTRO_RECUSADO') {
+        const emailPedido = String(dados.email || '').trim().toLowerCase();
+        const emailAtual = auth.currentUser ? String(auth.currentUser.email || '').trim().toLowerCase() : '';
+
+        if (emailPedido && emailAtual === emailPedido && localStorage.getItem('jogadorLogadoId')) {
+            return;
+        }
+
+        if (emailPedido) {
+            localStorage.setItem('setpoint_push_cadastro_email', emailPedido);
+        }
+        localStorage.removeItem('jogadorLogadoId');
+        localStorage.removeItem('jogadorLogadoNome');
+        localStorage.removeItem('jogadorLogadoSocio');
+        localStorage.removeItem('jogadorLogadoClasse');
+        localStorage.removeItem('jogadorLogadoPerfis');
+        isGestorLogado = false;
+
+        auth.signOut().catch(() => {}).finally(() => {
+            window.location.reload();
+        });
         return;
     }
 
-   
+
+    // Tipos com gaveta própria: radar abre a gaveta, sem Central atrás
+    if (dados.tipo === 'NOVO_CONVITE' || dados.tipo === 'RESULTADO_INFORMADO' || dados.tipo === 'SUMULA_CONTESTADA') {
+        window.aberturaViaPushPendente = false;
+        if (typeof verificarLiberacaoTelaLoadingSaaS === 'function') {
+            verificarLiberacaoTelaLoadingSaaS();
+        }
+        return;
+    }
+
     // 🛡️ COBERTURA IMEDIATA (0MS): Pré-carrega os dados do push na RAM e abre o card pronto
     window.aberturaViaPushPendente = true;
     setTimeout(() => {
@@ -3092,6 +3211,9 @@ async function inicializarWebPushPwaSaaS() {
                 updates[`${raizBanco}/jogadores/${idLogado}/fcmToken`] = currentToken;
                 updates[`${raizBanco}/jogadores/${idLogado}/fcmTokens/${currentToken}`] = true;
 
+                await removerEnderecoPushOutrosJogadoresSaaS(currentToken, idLogado);
+                await removerEnderecoPushPedidosPendentesSaaS(currentToken);
+
                 database.ref().update(updates)
                     .then(() => {
                         console.log("[Push Web] Carteira de Dispositivos sincronizada no Firebase (Web/iOS).");
@@ -3115,6 +3237,149 @@ async function inicializarWebPushPwaSaaS() {
         console.error("[Push Web] Erro na inicialização de Web Push:", err);
     }
 }
+
+function sincronizarAprovadoresPushSaaS() {
+    if (!raizBanco || !jogadoresGlobal || !configRegrasGlobal) return;
+    if (!isGestorLogado && !(typeof temPermissaoSaaS === 'function' && temPermissaoSaaS('aprovar_cadastros'))) return;
+
+    const perfisClube = configRegrasGlobal.Perfis || {};
+    const aprovadores = {};
+
+    Object.entries(jogadoresGlobal).forEach(([id, jogador]) => {
+        if (!jogador || jogador.ativo === false) return;
+        const perfis = jogador.perfis || {};
+        const podeAprovar = perfis['Admin'] === true || Object.keys(perfis).some(nome =>
+            perfis[nome] === true &&
+            perfisClube[nome] &&
+            perfisClube[nome].permissoes &&
+            perfisClube[nome].permissoes.aprovar_cadastros === true
+        );
+        if (!podeAprovar) return;
+
+        const tokens = {};
+        if (jogador.fcmToken) tokens[jogador.fcmToken] = true;
+        Object.keys(jogador.fcmTokens || {}).forEach(token => { tokens[token] = true; });
+        if (Object.keys(tokens).length) aprovadores[id] = tokens;
+    });
+
+    database.ref(`${raizBanco}/aprovadoresPush`).set(aprovadores).catch(() => {});
+}
+
+
+async function removerEnderecoPushOutrosJogadoresSaaS(tokenAparelho, idAtual = null) {
+    if (!tokenAparelho || !raizBanco) return;
+
+    const snapDono = await database.ref(`${raizBanco}/donoAparelho/${tokenAparelho}`).once('value').catch(() => null);
+    const donoAnterior = snapDono ? snapDono.val() : null;
+
+    if (donoAnterior && donoAnterior.jogadorId && donoAnterior.jogadorId !== idAtual) {
+        const updates = {};
+        updates[`${raizBanco}/jogadores/${donoAnterior.jogadorId}/fcmTokens/${tokenAparelho}`] = null;
+        const snapToken = await database.ref(`${raizBanco}/jogadores/${donoAnterior.jogadorId}/fcmToken`).once('value').catch(() => null);
+        if (snapToken && snapToken.val() === tokenAparelho) {
+            updates[`${raizBanco}/jogadores/${donoAnterior.jogadorId}/fcmToken`] = null;
+        }
+        await database.ref().update(updates).catch(() => {});
+    }
+
+    await database.ref(`${raizBanco}/donoAparelho/${tokenAparelho}`).set({
+        jogadorId: idAtual || null,
+        authUid: (typeof auth !== 'undefined' && auth.currentUser) ? auth.currentUser.uid : null,
+        atualizadoEm: Date.now()
+    }).catch(() => {});
+}
+
+
+async function removerEnderecoPushPedidosPendentesSaaS(tokenAparelho) {
+    if (!tokenAparelho || !raizBanco || !localStorage.getItem('jogadorLogadoId')) return;
+
+    try {
+        const snapDono = await database.ref(`${raizBanco}/donoAparelho/${tokenAparelho}`).once('value').catch(() => null);
+        const dono = snapDono ? snapDono.val() : null;
+
+        if (dono && dono.authUid && !dono.jogadorId) {
+            const snapPedido = await database.ref(`${raizBanco}/cadastros_pendentes/${dono.authUid}/fcmToken`).once('value').catch(() => null);
+            if (snapPedido && snapPedido.val() === tokenAparelho) {
+                await database.ref(`${raizBanco}/cadastros_pendentes/${dono.authUid}/fcmToken`).remove().catch(() => {});
+            }
+            return;
+        }
+
+        return;
+    } catch (erro) {
+        console.warn('[Push] Não foi possível limpar endereço de pedido pendente:', erro);
+    }
+}
+
+
+async function obterEnderecoPushAutocadastroSaaS() {
+    if (localStorage.getItem('jogadorLogadoId')) return null;
+
+    const tokenConhecido = localStorage.getItem('setpoint_aparelho_fcm_token');
+    if (tokenConhecido) {
+        const nativo = window.Capacitor && window.Capacitor.isNativePlatform();
+        if (nativo) {
+            const PushNotifications = window.Capacitor.Plugins && window.Capacitor.Plugins.PushNotifications;
+            const permissao = PushNotifications
+                ? await PushNotifications.checkPermissions().catch(() => null)
+                : null;
+            if (permissao && permissao.receive === 'granted') {
+                await removerEnderecoPushOutrosJogadoresSaaS(tokenConhecido);
+                return tokenConhecido;
+            }
+        } else if ('Notification' in window && Notification.permission === 'granted') {
+            await removerEnderecoPushOutrosJogadoresSaaS(tokenConhecido);
+            return tokenConhecido;
+        }
+    }
+
+    localStorage.removeItem('setpoint_aparelho_fcm_token');
+    if (typeof inicializarPushNotificationsSaaS !== 'function') return null;
+
+    inicializarPushNotificationsSaaS().catch(() => {});
+
+    const limite = Date.now() + 30000;
+    while (Date.now() < limite) {
+        const token = localStorage.getItem('setpoint_aparelho_fcm_token');
+        if (token) {
+            await removerEnderecoPushOutrosJogadoresSaaS(token);
+            return token;
+        }
+
+        const nativo = window.Capacitor && window.Capacitor.isNativePlatform();
+        if (nativo) {
+            const PushNotifications = window.Capacitor.Plugins && window.Capacitor.Plugins.PushNotifications;
+            if (!PushNotifications) return null;
+            const permissao = await PushNotifications.checkPermissions().catch(() => null);
+            if (permissao && permissao.receive === 'denied') return null;
+        } else {
+            if (!('Notification' in window) || !('serviceWorker' in navigator)) return null;
+            if (Notification.permission === 'denied') return null;
+        }
+
+        await new Promise(resolve => setTimeout(resolve, 500));
+    }
+
+    return localStorage.getItem('setpoint_aparelho_fcm_token') || null;
+}
+
+function registrarOuvinteCliquePushNativoSaaS() {
+    if (window.ouvintePushAcaoRegistrado) return;
+    if (!window.Capacitor || !window.Capacitor.isNativePlatform()) return;
+
+    const PushNotifications = window.Capacitor.Plugins && window.Capacitor.Plugins.PushNotifications;
+    if (!PushNotifications) return;
+
+    window.ouvintePushAcaoRegistrado = true;
+    PushNotifications.addListener('pushNotificationActionPerformed', (notification) => {
+        console.log("[Push] Usuário tocou na notificação externa:", notification);
+        const dados = notification?.notification?.data || {};
+        processarCliqueNotificacaoPushSaaS(dados);
+    });
+}
+
+registrarOuvinteCliquePushNativoSaaS();
+
 
 async function inicializarPushNotificationsSaaS() {
     // 1. Rota Web / PWA (Safari iOS 16.4+ e navegadores desktop)
@@ -3143,21 +3408,28 @@ async function inicializarPushNotificationsSaaS() {
             return;
         }
 
-        // 3. Registra o aparelho no Google Cloud Messaging (FCM)
-        await PushNotifications.register();
+        // 3. Jogador logado assume o aparelho: limpa pedidos pendentes na hora
+        const tokenConhecido = localStorage.getItem('setpoint_aparelho_fcm_token');
+        if (tokenConhecido && localStorage.getItem('jogadorLogadoId')) {
+            await removerEnderecoPushOutrosJogadoresSaaS(tokenConhecido, localStorage.getItem('jogadorLogadoId'));
+            await removerEnderecoPushPedidosPendentesSaaS(tokenConhecido);
+        }
 
         // 4. Ouvinte: Captura o Token FCM exclusivo deste aparelho e grava no Firebase
-        PushNotifications.addListener('registration', (token) => {
+        PushNotifications.addListener('registration', async (token) => {
             console.log("[Push] Token FCM obtido com sucesso:", token.value);
             
             // 💾 GUARDA O TOKEN LOCALMENTE PARA LIMPEZA NO LOGOUT
-            localStorage.setItem('setpoint_aparelho_fcm_token', token.value);
+            localStorage.setItem('setpoint_aparelho_fcm_token', token.value); 
             
-            const idLogado = localStorage.getItem('jogadorLogadoId');
-            if (idLogado && raizBanco) {
+                const idLogado = localStorage.getItem('jogadorLogadoId');
+                if (idLogado && raizBanco) {
+                    await removerEnderecoPushOutrosJogadoresSaaS(token.value, idLogado);
+                    await removerEnderecoPushPedidosPendentesSaaS(token.value);
+
                 // 💼 CARTEIRA DE DISPOSITIVOS: Mantém retrocompatibilidade, mas adiciona ao nó Multi-Device
                 const updates = {};
-                updates[`${raizBanco}/jogadores/${idLogado}/fcmToken`] = token.value; 
+                updates[`${raizBanco}/jogadores/${idLogado}/fcmToken`] = token.value;
                 updates[`${raizBanco}/jogadores/${idLogado}/fcmTokens/${token.value}`] = true;
                 
                 database.ref().update(updates)
@@ -3170,16 +3442,11 @@ async function inicializarPushNotificationsSaaS() {
             console.error("[Push] Erro ao registrar aparelho no FCM:", error);
         });
 
-        // 5. Ouvinte: Usuário clicou na notificação nativa na barra do celular (Android Capacitor)
-        if (!window.ouvintePushAcaoRegistrado) {
-            window.ouvintePushAcaoRegistrado = true;
-            
-            PushNotifications.addListener('pushNotificationActionPerformed', (notification) => {
-                console.log("[Push] Usuário tocou na notificação externa:", notification);
-                const dados = notification?.notification?.data || {};
-                processarCliqueNotificacaoPushSaaS(dados);
-            });
-        }
+        // 5. Registra o aparelho no Google Cloud Messaging (FCM)
+        await PushNotifications.register();
+
+        // 6. Ouvinte de clique já registrado na abertura do aplicativo
+        registrarOuvinteCliquePushNativoSaaS();
 
     } catch (err) {
         console.error("[Push] Exceção na inicialização de Push:", err);

@@ -2178,7 +2178,8 @@ function validarEAgendarPartidaSaas() {
                 const cNome = (campoDinamico.dataset.convidadoNome || '').trim();
                 const cWhats = (campoDinamico.dataset.convidadoWhats || '').trim();
 
-                if (!cNome || cWhats.length !== 11) {
+                if (!cNome || !(cWhats.length === 11 ||
+                    (cWhats.length >= 12 && cWhats.length <= 15))) {
                     showToast(`Por favor, identifique os dados do Convidado no campo ${i}.`, "warning");
                     abrirModalIdentificacaoConvidadoSaaS(campoDinamico);
                     return;
@@ -2746,7 +2747,7 @@ function abrirModalIdentificacaoConvidadoSaaS(selectEl) {
     if (inpNome) inpNome.value = selectEl.dataset.convidadoNome || '';
     if (inpWhats) {
         inpWhats.value = selectEl.dataset.convidadoWhats || '';
-        mascaraTelefoneConvidadoSaaS(inpWhats);
+        mascaraTelefoneSaaS(inpWhats);
     }
 
     const modal = document.getElementById('modal-dados-convidado');
@@ -2785,14 +2786,16 @@ function confirmarDadosConvidadoSaaS() {
 
     const nome = (document.getElementById('inp-convidado-nome')?.value || '').trim();
     const whats = (document.getElementById('inp-convidado-whats')?.value || '').trim();
-    const whatsLimpo = whats.replace(/\D/g, '');
+    const whatsLimpo = normalizarWhatsAppSaaS(whats);
+    const whatsValido = whatsLimpo.length === 11 ||
+        (whats.startsWith('+') && whatsLimpo.length >= 12 && whatsLimpo.length <= 15);
 
     if (!nome || nome.length < 3) {
         showToast("Informe o nome completo do convidado.", "warning");
         return;
     }
 
-    if (whatsLimpo.length !== 11) {
+    if (!whatsValido) {
         showToast("Digite um WhatsApp válido com DDD (ex: 41999998888).", "warning");
         return;
     }
@@ -2815,26 +2818,6 @@ function confirmarDadosConvidadoSaaS() {
 
     showToast(`Convidado ${nome.split(' ')[0]} confirmado!`, "success");
 }
-
-/**
- * Máscara estrita de telefone (DDD + 9 dígitos)
- */
-function mascaraTelefoneConvidadoSaaS(el) {
-    if (!el) return;
-    let valor = el.value.replace(/\D/g, "");
-    if (valor.length > 11) valor = valor.substring(0, 11);
-    if (valor.length > 10) {
-        valor = valor.replace(/^(\d{2})(\d{5})(\d{4})$/, "($1) $2-$3");
-    } else if (valor.length > 5) {
-        valor = valor.replace(/^(\d{2})(\d{4})(\d{0,4})$/, "($1) $2-$3");
-    } else if (valor.length > 2) {
-        valor = valor.replace(/^(\d{2})(\d{0,5})$/, "($1) $2");
-    } else if (valor.length > 0) {
-        valor = valor.replace(/^(\d*)$/, "($1");
-    }
-    el.value = valor;
-}
-
 
 // ====================================================================
 // 💳 MÓDULO CONVIDADOS: MOTOR DO CHECK-OUT PROVISÓRIO & WHATSAPP
@@ -3187,13 +3170,7 @@ function enviarComprovanteWhatsAppSaaS() {
         let nomeConv = (item.nomeCompleto || c).replace(/\s*\(.*?\)\s*/g, '').trim();
         nomeConv = nomeConv.toLowerCase().replace(/(?:^|\s)\S/g, a => a.toUpperCase());
 
-        const foneRaw = (item.whatsapp || '').replace(/\D/g, '');
-        let foneFmt = item.whatsapp || '';
-        if (foneRaw.length === 11) {
-            foneFmt = `(${foneRaw.substring(0, 2)}) ${foneRaw.substring(2, 7)}-${foneRaw.substring(7)}`;
-        } else if (foneRaw.length === 10) {
-            foneFmt = `(${foneRaw.substring(0, 2)}) ${foneRaw.substring(2, 6)}-${foneRaw.substring(6)}`;
-        }
+        const foneFmt = formatarWhatsAppSaaS(item.whatsapp);
 
         return `• ${nomeConv} - ${foneFmt}`;
     }).join('\n');
@@ -3309,18 +3286,7 @@ function cobrarConvidadoWhatsAppSaaS(convidadoItem) {
     const recebedor = (dadosConfigQ.Recebedor || confGeral.Recebedor || "Secretaria").trim();
 
     // 8. Formatação do WhatsApp da Secretaria para exibição direta
-    const whatsSecRaw = (dadosConfigQ.Whatsapp || dadosConfigQ.WhatsApp || dadosConfigQ.whatsapp || confGeral.Whatsapp || confGeral.WhatsApp || '').replace(/\D/g, '');
-    let whatsSecFormatado = dadosConfigQ.Whatsapp || confGeral.Whatsapp || '';
-
-    if (whatsSecRaw.length === 11) {
-        whatsSecFormatado = `(${whatsSecRaw.substring(0, 2)}) ${whatsSecRaw.substring(2, 7)}-${whatsSecRaw.substring(7)}`;
-    } else if (whatsSecRaw.length === 10) {
-        whatsSecFormatado = `(${whatsSecRaw.substring(0, 2)}) ${whatsSecRaw.substring(2, 6)}-${whatsSecRaw.substring(6)}`;
-    } else if (whatsSecRaw.length === 13 && whatsSecRaw.startsWith('55')) {
-        whatsSecFormatado = `(${whatsSecRaw.substring(2, 4)}) ${whatsSecRaw.substring(4, 9)}-${whatsSecRaw.substring(9)}`;
-    } else if (whatsSecRaw.length === 12 && whatsSecRaw.startsWith('55')) {
-        whatsSecFormatado = `(${whatsSecRaw.substring(2, 4)}) ${whatsSecRaw.substring(4, 8)}-${whatsSecRaw.substring(8)}`;
-    }
+    const whatsSecFormatado = formatarWhatsAppSaaS(dadosConfigQ.Whatsapp || dadosConfigQ.WhatsApp || dadosConfigQ.whatsapp || confGeral.Whatsapp || confGeral.WhatsApp || '');
 
     // 9. Mensagem de cobrança e convite para o Visitante
     const textoMensagemConvidado = 
