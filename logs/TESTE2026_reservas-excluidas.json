@@ -1503,5 +1503,26 @@
     "jogadores": "Carla",
     "jogadores_completo": "CARLA DE TESTE (titular)",
     "slotsExcluidos": []
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-26T12:18:12.875Z",
+    "dataLocal": "26/12/2026, 09:18:12",
+    "autor": "Administração (Gestor)",
+    "acao": "EXCLUSÃO_CONTA",
+    "motivo": "Cadastro do sócio CARLA DE TESTE excluído permanentemente pela administração da arena.",
+    "clube": "TESTE2026",
+    "quadra": "Cadastro de Atletas",
+    "horario": "Painel Administrativo",
+    "duracao": "Conta Encerrada",
+    "data": "26-12-2026",
+    "statusNoMomentoDaExclusao": "conta_excluida",
+    "organizadorDaReserva": "CARLA DE TESTE",
+    "confirmacoes": {
+      "Carla": true
+    },
+    "jogadores": "Carla",
+    "jogadores_completo": "CARLA DE TESTE (titular)",
+    "slotsExcluidos": []
   }
 ]
