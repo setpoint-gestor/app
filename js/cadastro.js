@@ -973,6 +973,7 @@ async function salvarJogador() {
             document.getElementById('busca-jogador').value = "";
         }
         await sincronizarJogadorRankingSaaS(idJogador, dadosSalvar);
+        await sincronizarPrimeiroAcessoSaaS(idJogador, dadosSalvar);
         showToast(modoEdicao ? "Cadastro atualizado!" : "Jogador cadastrado!", "success");
         fecharFormularioJogador();
         if (senhaTemporaria) mostrarSenhaTemporariaSaaS(dadosSalvar, senhaTemporaria);
@@ -992,6 +993,7 @@ async function gerarNovaSenhaTemporariaSaaS() {
     try {
         await database.ref(`${raizBanco}/jogadores/${idJogador}/senhaTemporariaHash`)
             .set(gerada.senhaTemporariaHash);
+        await sincronizarPrimeiroAcessoSaaS(idJogador, { ...jogador, senhaTemporariaHash: gerada.senhaTemporariaHash });
         fecharFormularioJogador();
         mostrarSenhaTemporariaSaaS(jogador, gerada.senhaTemporaria);
     } catch (e) {
@@ -1054,6 +1056,10 @@ function confirmarExclusaoJogador(id, nome) {
                 : `${localStorage.getItem('jogadorLogadoNome') || "Administrador"} (Admin)`;
 
             await database.ref(`${raizBanco}/jogadores/${id}`).remove();
+            if (atletaObj.authUid) {
+                database.ref(`${raizBanco}/membros/${atletaObj.authUid}`).remove().catch(() => {});
+            }
+            await sincronizarPrimeiroAcessoSaaS(id, { ...atletaObj, senhaTemporariaHash: null }).catch(() => {});
             database.ref(`${raizBanco}/usuariosOnline/${id}`).remove().catch(() => {});
 
             const logExclusaoAdmin = {
