@@ -1597,5 +1597,26 @@
     "jogadores": "Heitor",
     "jogadores_completo": "HEITOR DE TESTE (titular)",
     "slotsExcluidos": []
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-27T00:05:19.850Z",
+    "dataLocal": "26/12/2026, 21:05:19",
+    "autor": "BRUNO DE TESTE",
+    "acao": "RECUSA_CONVITE_PARCIAL",
+    "motivo": "Convite recusado por Bruno. O atleta foi removido e a reserva foi MANTIDA para os demais jogadores.",
+    "clube": "TESTE2026",
+    "quadra": "Quadra 1",
+    "horario": "12:00 - 13:00",
+    "duracao": "1 Hora",
+    "data": "27-12-2026",
+    "statusNoMomentoDaExclusao": "confirmada",
+    "organizadorDaReserva": "CARLOS TITULAR",
+    "confirmacoes": {
+      "Carlos": true
+    },
+    "jogadores": "Carlos",
+    "jogadores_completo": "CARLOS TITULAR",
+    "slotsExcluidos": []
   }
 ]
