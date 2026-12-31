@@ -1451,5 +1451,26 @@
         "hora": 7
       }
     ]
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2026-12-31T10:53:36.990Z",
+    "dataLocal": "31/12/2026, 07:53:36",
+    "autor": "Administração (Gestor)",
+    "acao": "EXCLUSÃO_CONTA",
+    "motivo": "Cadastro do sócio <IMG SRC=X ONERROR=\"ALERT('XSS FILA')\"> excluído permanentemente pela administração da arena.",
+    "clube": "TESTE2026",
+    "quadra": "Cadastro de Atletas",
+    "horario": "Painel Administrativo",
+    "duracao": "Conta Encerrada",
+    "data": "31-12-2026",
+    "statusNoMomentoDaExclusao": "conta_excluida",
+    "organizadorDaReserva": "<IMG SRC=X ONERROR=\"ALERT('XSS FILA')\">",
+    "confirmacoes": {
+      "Teste": true
+    },
+    "jogadores": "Teste",
+    "jogadores_completo": "<IMG SRC=X ONERROR=\"ALERT('XSS FILA')\"> (titular)",
+    "slotsExcluidos": []
   }
 ]
