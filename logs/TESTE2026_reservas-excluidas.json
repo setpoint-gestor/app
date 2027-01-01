@@ -1130,5 +1130,26 @@
     "jogadores": "Teste",
     "jogadores_completo": "<IMG SRC=X ONERROR=\"ALERT('XSS FILA')\"> (titular)",
     "slotsExcluidos": []
+  },
+  {
+    "origem": "manual",
+    "timestamp": "2027-01-01T21:26:21.501Z",
+    "dataLocal": "01/01/2027, 18:26:21",
+    "autor": "Administração (Gestor)",
+    "acao": "EXCLUSÃO_CONTA",
+    "motivo": "Cadastro do sócio TESTE excluído permanentemente pela administração da arena.",
+    "clube": "TESTE2026",
+    "quadra": "Cadastro de Atletas",
+    "horario": "Painel Administrativo",
+    "duracao": "Conta Encerrada",
+    "data": "01-01-2027",
+    "statusNoMomentoDaExclusao": "conta_excluida",
+    "organizadorDaReserva": "TESTE",
+    "confirmacoes": {
+      "Teste": true
+    },
+    "jogadores": "Teste",
+    "jogadores_completo": "TESTE (titular)",
+    "slotsExcluidos": []
   }
 ]
